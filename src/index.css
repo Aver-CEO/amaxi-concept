@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", monospace;
+  --color-ink-950: #0d0f12;
+  --color-ink-900: #14171c;
+  --color-ink-800: #1d2128;
+  --color-ink-600: #4a515c;
+  --color-ink-400: #8b93a0;
+  --color-paper-0: #ffffff;
+  --color-paper-50: #f6f5f1;
+  --color-paper-200: #e4e2da;
+  --color-amaxi-400: #ffc400;
+  --color-amaxi-500: #e6af00;
+  --radius-field: 12px;
+  --radius-card: 20px;
+  --radius-panel: 28px;
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 84px; }
+body { font-family: var(--font-sans); background: var(--color-paper-50); color: var(--color-ink-950); -webkit-font-smoothing: antialiased; }
+
+:focus-visible { outline: 2px solid var(--color-amaxi-400); outline-offset: 2px; }
+
+.container-x { max-width: 1200px; margin-inline: auto; padding-inline: 16px; }
+@media (min-width: 640px) { .container-x { padding-inline: 24px; } }
+@media (min-width: 1024px) { .container-x { padding-inline: 32px; } }
+
+.hero-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at 70% 30%, #000 20%, transparent 75%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.spin-slow { animation: spin-slow 60s linear infinite; transform-origin: 120px 92px; }
+@media (prefers-reduced-motion: reduce) { .spin-slow { animation: none; } }
