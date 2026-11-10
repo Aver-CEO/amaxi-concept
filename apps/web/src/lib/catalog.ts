@@ -1,6 +1,6 @@
 import { CATALOG_CATEGORIES, type Product } from '../data/products'
 import { getProducts, inventoryStore } from './store'
-import { LOCATIONS, availableOf, totalAvailable, type StockLevel, type InventoryService } from '../domain/inventory'
+import { LOCATIONS, availableOf, totalAvailable, type StockLevel, type InventoryService } from '@amaxi/domain'
 
 export const fmtPrice = (n: number) => `${n.toLocaleString('ru-RU')} ₽`
 export const getProduct = (id: string) => getProducts().find((p) => p.id === id)

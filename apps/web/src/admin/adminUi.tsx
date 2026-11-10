@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { availableOf, LOCATIONS, type LocationId, type MovementType, type StockLevel, type StockMovement } from '../domain/inventory'
-import { LOW_STOCK_THRESHOLD, levelOf, totalAvailableOf } from '../domain/ledger'
+import { availableOf, LOCATIONS, type LocationId, type MovementType, type StockLevel, type StockMovement } from '@amaxi/domain'
+import { LOW_STOCK_THRESHOLD, levelOf, totalAvailableOf } from '@amaxi/domain'
 import type { Product } from '../data/products'
 import { PartArt } from '../components/Parts'
 

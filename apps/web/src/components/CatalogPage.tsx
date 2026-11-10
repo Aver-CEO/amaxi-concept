@@ -92,8 +92,8 @@ export default function CatalogPage({ onLead }: { onLead: (prefill?: string) => 
 
   const update = (patch: Partial<CatalogQuery>) => replaceSearch(buildSearch({ ...f, ...patch }))
   const reset = () => replaceSearch(buildSearch({ view: f.view, sort: f.sort }))
-  const inv = useInventory()
-  const results = useMemo(() => filterProducts(f), [f, inv])
+  useInventory() // перерисовка при изменении остатков в админке
+  const results = filterProducts(f)
 
   const cat = getCategory(f.cat)
   const sub = getSub(f.cat, f.sub)

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { PRODUCTS, type Product } from '../data/products'
-import { applyOperation, validateProductEdit, type InventoryState, type OpResult, type Operation, type ProductEdit } from '../domain/ledger'
+import { applyOperation, validateProductEdit, type InventoryState, type OpResult, type Operation, type ProductEdit } from '@amaxi/domain'
 import { STORAGE_KEY, localInventoryRepository, type InventoryRepository } from '../storage/inventoryRepository'
 
 /**

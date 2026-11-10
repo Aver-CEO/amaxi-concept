@@ -3,9 +3,9 @@
  * серверным API: достаточно написать другую реализацию (например, HttpInventoryRepository).
  * localStorage здесь — ТОЛЬКО демонстрационный механизм, не многопользовательская база.
  */
-import { MAX_HISTORY, isValidLevel, type InventoryState, type ProductEdit } from '../domain/ledger'
+import { MAX_HISTORY, isValidLevel, type InventoryState, type ProductEdit } from '@amaxi/domain'
 import { createSeedState } from '../domain/seed'
-import type { StockLevel, StockMovement } from '../domain/inventory'
+import type { StockLevel, StockMovement } from '@amaxi/domain'
 
 export const SCHEMA_VERSION = 1
 export const STORAGE_KEY = 'amaxi-demo-inventory'

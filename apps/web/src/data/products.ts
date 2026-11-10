@@ -3,7 +3,7 @@
  * и не являются предложениями AMAXI. Совместимость с автомобилями не заявляется.
  */
 import type { ArtKey } from '../components/Parts'
-import type { StockLevel } from '../domain/inventory'
+import type { StockLevel } from '@amaxi/domain'
 
 export type Sub = { slug: string; title: string }
 export type CatalogCategory = { slug: string; title: string; art: ArtKey; subs: Sub[] }

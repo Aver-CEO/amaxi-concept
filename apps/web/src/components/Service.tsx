@@ -65,6 +65,10 @@ const field =
   'h-13 w-full rounded-field border border-paper-200 bg-paper-50 px-4 text-base outline-none transition focus:border-ink-950 focus:bg-white focus:ring-4 focus:ring-amaxi-400/30'
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/
 
+function FieldError({ msg }: { msg?: string }) {
+  return msg ? <p role="alert" className="mt-1 text-sm text-red-600">{msg}</p> : null
+}
+
 function BookingForm({ service, onService }: { service: string; onService: (v: string) => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [sent, setSent] = useState(false)
@@ -97,7 +101,6 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
       </div>
     )
 
-  const Err = ({ k }: { k: string }) => (errors[k] ? <p role="alert" className="mt-1 text-sm text-red-600">{errors[k]}</p> : null)
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
@@ -107,7 +110,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
           {SERVICES.map((s) => <option key={s.id} value={s.title}>{s.title}</option>)}
           <option value="Другое / нужна консультация">Другое / нужна консультация</option>
         </select>
-        <Err k="service" />
+        <FieldError msg={errors.service} />
       </div>
       <div>
         <label htmlFor="b-date" className="mb-1.5 block text-sm font-semibold">Желаемая дата</label>
@@ -123,22 +126,22 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
       <div>
         <label htmlFor="b-car" className="mb-1.5 block text-sm font-semibold">Автомобиль</label>
         <input id="b-car" name="car" placeholder="Марка, модель, год" autoComplete="off" className={field} aria-invalid={!!errors.car} />
-        <Err k="car" />
+        <FieldError msg={errors.car} />
       </div>
       <div>
         <label htmlFor="b-vin" className="mb-1.5 block text-sm font-semibold">VIN <span className="font-normal text-ink-600">(по желанию)</span></label>
         <input id="b-vin" name="vin" placeholder="17 символов" autoComplete="off" spellCheck={false} className={`${field} font-mono`} aria-invalid={!!errors.vin} />
-        <Err k="vin" />
+        <FieldError msg={errors.vin} />
       </div>
       <div>
         <label htmlFor="b-name" className="mb-1.5 block text-sm font-semibold">Имя</label>
         <input id="b-name" name="name" autoComplete="name" className={field} aria-invalid={!!errors.name} />
-        <Err k="name" />
+        <FieldError msg={errors.name} />
       </div>
       <div>
         <label htmlFor="b-phone" className="mb-1.5 block text-sm font-semibold">Телефон</label>
         <input id="b-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7" className={field} aria-invalid={!!errors.phone} />
-        <Err k="phone" />
+        <FieldError msg={errors.phone} />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="b-comment" className="mb-1.5 block text-sm font-semibold">Что случилось</label>
@@ -149,7 +152,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
           <input type="checkbox" name="consent" className="mt-0.5 size-5 shrink-0 accent-ink-950" />
           <span>Согласен на обработку персональных данных. <span className="text-ink-600">В демо данные не обрабатываются.</span></span>
         </label>
-        <Err k="consent" />
+        <FieldError msg={errors.consent} />
       </div>
       <button type="submit" className="inline-flex h-14 items-center justify-center gap-2 rounded-field bg-amaxi-400 px-8 font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98] sm:col-span-2">
         <CalendarCheck size={20} /> Записаться в автосервис

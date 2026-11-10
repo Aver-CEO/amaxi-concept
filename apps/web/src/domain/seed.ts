@@ -1,5 +1,5 @@
 import { STOCK } from '../data/products'
-import type { InventoryState } from './ledger'
+import type { InventoryState } from '@amaxi/domain'
 
 /** Начальное состояние берётся из тех же тестовых данных, что и публичный каталог. */
 export function createSeedState(): InventoryState {

@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { getProducts, useInventory } from '../lib/store'
 import { matchesQuery } from '../lib/catalog'
-import { MAX_HISTORY } from '../domain/ledger'
+import { MAX_HISTORY } from '@amaxi/domain'
 import { PageHead, TYPE_LABEL, TypeBadge, field, fmtDateTime, panel, placeLabel } from './adminUi'
-import type { MovementType } from '../domain/inventory'
+import type { MovementType } from '@amaxi/domain'
 
 export default function HistoryAdmin() {
   const inv = useInventory()

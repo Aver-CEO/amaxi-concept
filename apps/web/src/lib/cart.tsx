@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { useInventory } from './store'
 import { availableQty, getProduct } from './catalog'
 
@@ -41,8 +41,30 @@ type Action =
   | { type: 'remove'; productId: string }
   | { type: 'clear' }
   | { type: 'replace'; lines: CartLine[] }
+  | { type: 'sync' } // остатки изменились: привести корзину к доступному количеству
+  | { type: 'dismiss' }
 
-function reducer(state: CartLine[], a: Action): CartLine[] {
+type CartState = { lines: CartLine[]; notice: string | null }
+
+function reducer(state: CartState, a: Action): CartState {
+  if (a.type === 'dismiss') return state.notice ? { ...state, notice: null } : state
+  if (a.type === 'sync') {
+    const fixed = sanitize(state.lines)
+    const byId = new Map(fixed.map((l) => [l.productId, l.qty]))
+    const changed = state.lines.filter((l) => (byId.get(l.productId) ?? 0) !== l.qty)
+    if (!changed.length) return state
+    const notice = 'Количество в корзине изменено по текущим остаткам: ' + changed.map((l) => {
+      const name = getProduct(l.productId)?.name ?? l.productId
+      const now = byId.get(l.productId) ?? 0
+      return name + (now === 0 ? ' — нет в наличии, удалён из корзины' : ` — было ${l.qty}, стало ${now}`)
+    }).join('; ')
+    return { lines: fixed, notice }
+  }
+  const lines = linesReducer(state.lines, a)
+  return lines === state.lines ? state : { ...state, lines }
+}
+
+function linesReducer(state: CartLine[], a: Exclude<Action, { type: 'sync' } | { type: 'dismiss' }>): CartLine[] {
   switch (a.type) {
     case 'add': {
       if (!getProduct(a.productId)) return state
@@ -78,23 +100,11 @@ type CartCtx = {
 const Ctx = createContext<CartCtx | null>(null)
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [lines, dispatch] = useReducer(reducer, undefined, load)
+  const [{ lines, notice }, dispatch] = useReducer(reducer, undefined, (): CartState => ({ lines: load(), notice: null }))
   const inv = useInventory()
-  const [notice, setNotice] = useState<string | null>(null)
 
   // Остатки могли измениться (в админке или другой вкладке): приводим корзину к доступному количеству.
-  useEffect(() => {
-    const fixed = sanitize(lines)
-    const byId = new Map(fixed.map((l) => [l.productId, l.qty]))
-    const changed = lines.filter((l) => (byId.get(l.productId) ?? 0) !== l.qty)
-    if (!changed.length) return
-    dispatch({ type: 'replace', lines: fixed })
-    setNotice('Количество в корзине изменено по текущим остаткам: ' + changed.map((l) => {
-      const name = getProduct(l.productId)?.name ?? l.productId
-      const now = byId.get(l.productId) ?? 0
-      return name + (now === 0 ? ' — нет в наличии, удалён из корзины' : ` — было ${l.qty}, стало ${now}`)
-    }).join('; '))
-  }, [inv, lines])
+  useEffect(() => { dispatch({ type: 'sync' }) }, [inv])
 
   useEffect(() => {
     try { window.localStorage.setItem(KEY, JSON.stringify(lines)) } catch { /* хранилище недоступно */ }
@@ -116,7 +126,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     count: lines.reduce((n, l) => n + l.qty, 0),
     total: lines.reduce((s, l) => s + l.qty * (getProduct(l.productId)?.price ?? 0), 0),
     qtyOf: (id) => lines.find((l) => l.productId === id)?.qty ?? 0,
-    add, setQty, remove, clear, notice, dismissNotice: () => setNotice(null),
+    add, setQty, remove, clear, notice, dismissNotice: () => dispatch({ type: 'dismiss' }),
   }), [lines, add, setQty, remove, clear, notice])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
@@ -127,3 +137,6 @@ export function useCart(): CartCtx {
   if (!c) throw new Error('useCart вне CartProvider')
   return c
 }
+
+/** Экспорт только для модульных тестов. */
+export { reducer as cartReducer, sanitize as sanitizeCart }

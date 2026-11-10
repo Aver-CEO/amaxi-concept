@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Link } from '../lib/route'
 import { getProducts, useInventory } from '../lib/store'
-import { LOW_STOCK_THRESHOLD } from '../domain/ledger'
+import { LOW_STOCK_THRESHOLD } from '@amaxi/domain'
 import { PageHead, StatusBadge, Thumb, TypeBadge, fmtDateTime, panel, placeLabel, statusOf, stockRow } from './adminUi'
 
 export default function Overview() {
