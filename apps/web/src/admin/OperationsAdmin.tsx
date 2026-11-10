@@ -2,6 +2,9 @@ import { useMemo, useState, type FormEvent } from 'react'
 import { CheckCircle2 } from 'lucide-react'
 import { availableOf, LOCATIONS, type LocationId } from '@amaxi/domain'
 import { applyOperation, levelOf, parseQuantity, type Operation, type OperationType } from '@amaxi/domain'
+
+/** Операции этой формы — с количеством (корректировка остатка выполняется импортом). */
+type QuantityOperation = Exclude<Operation, { type: 'adjustment' }>
 import { getProducts, inventoryStore, useInventory } from '../lib/store'
 import { matchesQuery } from '../lib/catalog'
 import { useSearch } from '../lib/route'
@@ -32,7 +35,7 @@ export default function OperationsAdmin() {
   const product = products.find((p) => p.id === productId)!
   const options = useMemo(() => products.filter((p) => p.id === productId || matchesQuery(p, filter)), [products, filter, productId])
 
-  const op = (): Operation => {
+  const op = (): QuantityOperation => {
     const base = { productId, quantity: Number(qty), comment }
     if (type === 'transfer') return { ...base, type, from, to }
     if (type === 'writeoff') return { ...base, type, locationId: loc, reason }
@@ -45,7 +48,7 @@ export default function OperationsAdmin() {
     const q = parseQuantity(qty)
     if (!q.ok) return { error: q.error }
     const base = { productId, quantity: q.value, comment: '' }
-    const o: Operation = type === 'transfer' ? { ...base, type, from, to } : type === 'writeoff' ? { ...base, type, locationId: loc, reason } : { ...base, type, locationId: loc }
+    const o: QuantityOperation = type === 'transfer' ? { ...base, type, from, to } : type === 'writeoff' ? { ...base, type, locationId: loc, reason } : { ...base, type, locationId: loc }
     const r = applyOperation(inv, o, { now: '', id: 'preview', actor: '', knownProductIds: new Set([productId]) })
     return r.ok ? { state: r.state } : { error: r.error }
   }, [inv, qty, productId, type, from, to, loc, reason])

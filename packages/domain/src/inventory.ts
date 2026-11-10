@@ -68,6 +68,9 @@ export interface StockMovement {
   reason?: string
   comment?: string
   documentRef?: string
+  /** Для корректировки: физический остаток до и после операции. */
+  before?: number
+  after?: number
 }
 
 export interface ReservationLine {

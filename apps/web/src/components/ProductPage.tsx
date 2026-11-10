@@ -35,7 +35,7 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
           <Breadcrumbs items={[
             { label: 'Главная', href: '/' }, { label: 'Каталог', href: '/catalog' },
             { label: cat?.title ?? '', href: catalogUrl({ cat: p.category }) },
-            { label: sub?.title ?? '', href: catalogUrl({ cat: p.category, sub: p.sub }) },
+            ...(sub ? [{ label: sub.title, href: catalogUrl({ cat: p.category, sub: p.sub }) }] : []),
             { label: p.article },
           ]} />
         </div>

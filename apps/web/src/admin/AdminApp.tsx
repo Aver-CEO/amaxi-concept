@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, ArrowLeftRight, ArrowLeft, Boxes, History, LayoutDashboard, Package, RotateCcw, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, ArrowLeft, Boxes, FileUp, History, LayoutDashboard, Package, RotateCcw, type LucideIcon } from 'lucide-react'
 import { Link, usePath } from '../lib/route'
 import { inventoryStore } from '../lib/store'
 import { Modal } from '../components/ui'
@@ -9,6 +9,7 @@ import ProductsAdmin from './ProductsAdmin'
 import StockAdmin from './StockAdmin'
 import OperationsAdmin from './OperationsAdmin'
 import HistoryAdmin from './HistoryAdmin'
+import ImportAdmin from './ImportAdmin'
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/admin', label: 'Обзор', icon: LayoutDashboard },
@@ -16,6 +17,7 @@ const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/admin/stock', label: 'Остатки', icon: Boxes },
   { href: '/admin/transfers', label: 'Перемещения', icon: ArrowLeftRight },
   { href: '/admin/history', label: 'История операций', icon: History },
+  { href: '/admin/import', label: 'Импорт товаров', icon: FileUp },
 ]
 
 export default function AdminApp() {
@@ -29,6 +31,7 @@ export default function AdminApp() {
   else if (path === '/admin/stock') page = <StockAdmin />
   else if (path === '/admin/transfers') page = <OperationsAdmin />
   else if (path === '/admin/history') page = <HistoryAdmin />
+  else if (path === '/admin/import') page = <ImportAdmin />
   else page = <p className="p-6">Раздел не найден. <Link href="/admin" className="font-bold underline">К обзору</Link></p>
 
   return (
@@ -69,7 +72,7 @@ export default function AdminApp() {
       </div>
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title="Сбросить демо-базу?">
-        <p className="text-sm text-ink-600">Остатки вернутся к начальным значениям, история операций и локальные правки товаров будут удалены. Корзина покупателя хранится отдельно и не удаляется (количество в ней будет приведено к остаткам).</p>
+        <p className="text-sm text-ink-600">Остатки вернутся к начальным значениям, история операций, локальные правки и товары, добавленные импортом, будут удалены. Корзина покупателя хранится отдельно и не удаляется (количество в ней будет приведено к остаткам).</p>
         <div className="mt-6 flex gap-3">
           <button onClick={() => { inventoryStore.resetDemo(); setConfirmReset(false) }} className="h-11 flex-1 rounded-lg bg-red-600 font-bold text-white transition hover:bg-red-700">Сбросить</button>
           <button onClick={() => setConfirmReset(false)} className={`${btnGhost} h-11 flex-1`}>Отмена</button>

@@ -45,7 +45,11 @@ export default function HistoryAdmin() {
                   <td className="px-2 py-2"><TypeBadge type={m.type} /></td>
                   <td className="px-2 py-2"><p className="max-w-[260px] truncate font-semibold">{p?.name}</p><p className="font-mono text-xs text-ink-600">{p?.article}</p></td>
                   <td className="whitespace-nowrap px-2 py-2">{placeLabel(m)}</td>
-                  <td className="px-2 py-2 text-right font-mono font-semibold">{m.quantity}</td>
+                  <td className="px-2 py-2 text-right font-mono font-semibold">
+                    {m.type === 'adjustment' && m.before !== undefined && m.after !== undefined
+                      ? <span title="Остаток до → после корректировки">{m.after > m.before ? '+' : '−'}{m.quantity}<span className="block text-xs font-normal text-ink-600">{m.before} → {m.after}</span></span>
+                      : m.quantity}
+                  </td>
                   <td className="px-3 py-2 text-ink-600">{[m.reason, m.comment].filter(Boolean).join(' — ') || '—'}</td>
                 </tr>
               )
