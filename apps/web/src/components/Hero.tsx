@@ -175,13 +175,17 @@ function SearchPanel({ onLead }: Props) {
   )
 }
 
-/** Чертёж тормозного узла: проявляется один раз при загрузке. */
+/**
+ * Чертёж тормозного узла: при загрузке проявляется и «докатывается» на место,
+ * дальше ротор медленно вращается (оборот в минуту). При уменьшенном движении — статичен.
+ */
 function HeroArt() {
   return (
     <figure className="relative mx-auto w-full max-w-[500px]" aria-hidden>
-      <div className="art-dark art-reveal">
-        <PartArt name="disc" className="w-full" />
-      </div>
+      <motion.div className="art-dark art-reveal" initial={{ opacity: 0, scale: 0.94, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
+        transition={{ duration: 1.1, ease: [0.2, 0.7, 0.2, 1], delay: 0.1 }}>
+        <PartArt name="heroDisc" className="w-full" />
+      </motion.div>
       <figcaption className="mt-2 text-center text-xs text-ink-400">Иллюстрация: тормозной диск с суппортом</figcaption>
     </figure>
   )

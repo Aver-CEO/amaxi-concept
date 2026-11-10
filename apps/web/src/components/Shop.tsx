@@ -68,7 +68,9 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
   const list = view === 'list'
 
   return (
-    <article className={`group relative flex overflow-hidden rounded-card border border-paper-200 bg-paper-0 transition-colors duration-200 hover:border-ink-400 ${list ? 'flex-row' : 'flex-col'}`}>
+    // layout="position": при смене фильтров и сортировки карточки плавно переезжают на новые места, новые — проявляются.
+    <motion.article layout="position" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.2, 0.7, 0.2, 1] }}
+      className={`group relative flex overflow-hidden rounded-card border border-paper-200 bg-paper-0 transition-colors duration-200 hover:border-ink-400 ${list ? 'flex-row' : 'flex-col'}`}>
       <Link href={href} aria-label={p.name} className={list ? 'w-28 shrink-0 sm:w-44' : ''}>
         <ProductTile p={p} className={list ? 'h-full min-h-32' : 'aspect-[4/3]'} />
       </Link>
@@ -98,7 +100,7 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
           </div>
         </div>
       </div>
-    </article>
+    </motion.article>
   )
 }
 

@@ -61,7 +61,7 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 }
 @utility btn-primary {
   background: var(--color-amaxi-400); color: var(--color-ink-950);
-  &:hover:not(:disabled) { background: var(--color-amaxi-500); }
+  &:hover:not(:disabled) { background: var(--color-amaxi-500); transform: translateY(-1px); }
   &:disabled { background: var(--color-paper-100); color: var(--color-ink-600); }
 }
 @utility btn-dark {
@@ -98,14 +98,37 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .art-dark { --art-fill: var(--color-ink-900); --art-bg: var(--color-ink-950); --art-accent: var(--color-amaxi-400); color: #c3c9d2; }
 .art .art-cl { opacity: 0.35; transition: opacity .3s; }
 .group:hover .art .art-cl, .art-tile:hover .art .art-cl { opacity: 0.8; }
-.art { transition: transform .4s cubic-bezier(.2,.7,.2,1); }
-.group:hover .art-tile .art { transform: translateY(-3px); }
+.art { transition: transform .45s cubic-bezier(.2,.7,.2,1); transform-origin: 50% 55%; }
+/* Наведение на карточку: деталь чуть приближается и поворачивается, как на витрине. */
+.group:hover .art-tile .art, .group:hover .art-dark .art { transform: scale(1.06) rotate(-1.5deg); }
+
+/* Карточки-ссылки (категории, услуги): подъём при наведении. */
+.lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .2s, background-color .2s; }
+.lift:hover { transform: translateY(-4px); }
 
 /* Проявление чертежа на первом экране — один раз при загрузке. */
 @keyframes art-reveal { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
 .art-reveal { animation: art-reveal 1.4s cubic-bezier(.3,.6,.2,1) both .15s; }
 
+/* Ротор тормозного диска на первом экране: оборот за минуту, суппорт неподвижен. */
+@keyframes art-spin { to { transform: rotate(360deg); } }
+.art-spin { animation: art-spin 60s linear infinite; transform-box: view-box; transform-origin: 120px 92px; }
+
+/* Автомобиль на странице автосервиса: один раз въезжает, колёса докатываются. */
+@keyframes art-roll { from { transform: rotate(-300deg); } to { transform: rotate(0deg); } }
+.art-drive .art-wheel { transform-box: view-box; animation: art-roll 1s cubic-bezier(.25,.8,.3,1) both .1s; }
+
+/*
+ * Уменьшенное движение: убираем перемещения, вращения и масштаб,
+ * но оставляем короткие смены цвета и прозрачности — обратная связь на наведение остаётся.
+ */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, opacity, box-shadow, outline-color !important;
+    transition-duration: .15s !important;
+  }
+  .art-spin { animation: none !important; }
+  .lift:hover, .group:hover .art-tile .art, .group:hover .art-dark .art, .btn:hover, .btn:active { transform: none !important; }
 }

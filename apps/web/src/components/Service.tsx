@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react'
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, CalendarCheck, CheckCircle2, Headset, Info, Phone } from 'lucide-react'
 import { CONTACTS, SERVICES } from '../data/content'
 import { PartArt } from './Parts'
 import { SectionHead } from './Sections'
 import { Link, navigate } from '../lib/route'
+import { revealItem, revealList, revealViewport } from '../lib/motion'
 
 /** Блок на главной: «Автосервис AMAXI» */
 export function ServiceTeaser() {
@@ -24,18 +25,19 @@ export function ServiceTeaser() {
           </div>
         </div>
 
-        <ul className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-800 bg-ink-800 lg:grid-cols-4">
+        <motion.ul className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-800 bg-ink-800 lg:grid-cols-4"
+          initial="hidden" whileInView="show" viewport={revealViewport} variants={revealList}>
           {SERVICES.map((s) => (
-            <li key={s.id} className="bg-ink-950">
+            <motion.li key={s.id} variants={revealItem} className="bg-ink-950">
               <Link href="/service#services" className="group flex h-full flex-col p-4 transition-colors hover:bg-ink-900 sm:p-5">
                 <span className="art-dark relative block aspect-[16/10]">
                   <PartArt name={s.art} className="absolute inset-0 m-auto h-full w-full" />
                 </span>
                 <span className="mt-3 text-sm font-semibold leading-tight sm:text-base">{s.title}</span>
               </Link>
-            </li>
+            </motion.li>
           ))}
-          <li className="bg-ink-950">
+          <motion.li variants={revealItem} className="bg-ink-950">
             <Link href="/service#booking" className="group flex h-full min-h-40 flex-col justify-between bg-amaxi-400 p-5 text-ink-950 transition-colors hover:bg-amaxi-500">
               <CalendarCheck size={26} />
               <span>
@@ -43,14 +45,28 @@ export function ServiceTeaser() {
                 <span className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold">Заполнить форму <ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
               </span>
             </Link>
-          </li>
-        </ul>
+          </motion.li>
+        </motion.ul>
       </div>
     </section>
   )
 }
 
 const field = 'field'
+
+/** Подпись карточки услуги: при выборе плавно сменяется на «Выбрано для записи». */
+function PickLabel({ on }: { on: boolean }) {
+  return (
+    <span className="mt-3 inline-flex h-5 items-center overflow-hidden text-sm font-semibold">
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span key={on ? 'on' : 'off'} className="inline-flex items-center gap-1.5"
+          initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.16 }}>
+          {on ? <><CheckCircle2 size={16} /> Выбрано для записи</> : <>Записаться <ArrowRight size={16} className="transition group-hover:translate-x-1" /></>}
+        </motion.span>
+      </AnimatePresence>
+    </span>
+  )
+}
 const OTHER = 'Другое / нужна консультация'
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/
 
@@ -182,7 +198,11 @@ export function ServicePage() {
             </ul>
           </motion.div>
           <figure className="hidden lg:block" aria-hidden>
-            <div className="art-dark art-reveal"><PartArt name="svcBody" className="w-full" /></div>
+            {/* Автомобиль один раз въезжает в кадр, колёса докатываются (CSS .art-drive). */}
+            <motion.div className="art-dark art-drive" initial={{ opacity: 0, x: -48 }} animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1, ease: [0.25, 0.8, 0.3, 1], delay: 0.1 }}>
+              <PartArt name="svcBody" className="w-full" />
+            </motion.div>
             <figcaption className="mt-2 text-center text-xs text-ink-400">Иллюстрация</figcaption>
           </figure>
         </div>
@@ -191,41 +211,37 @@ export function ServicePage() {
       <section id="services" className="py-14 sm:py-20">
         <div className="container-x">
           <SectionHead title="Направления" text="Выберите услугу — она подставится в форму записи. Стоимость и сроки работ сервис называет после осмотра." />
-          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          <motion.ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4" initial="hidden" whileInView="show" viewport={revealViewport} variants={revealList}>
             {SERVICES.map((s) => {
               const on = service === s.title
               return (
-                <li key={s.id}>
+                <motion.li key={s.id} variants={revealItem}>
                   <button onClick={() => pick(s.title)} aria-pressed={on}
-                    className={`group flex h-full w-full overflow-hidden rounded-card border bg-paper-0 text-left transition-colors duration-200 sm:flex-col ${on ? 'border-ink-950' : 'border-paper-200 hover:border-ink-400'}`}>
+                    className={`lift group flex h-full w-full overflow-hidden rounded-card border bg-paper-0 text-left sm:flex-col ${on ? 'border-ink-950' : 'border-paper-200 hover:border-ink-400'}`}>
                     <span className="art-tile w-32 shrink-0 sm:aspect-[16/9] sm:w-auto">
                       <PartArt name={s.art} className="absolute inset-0 m-auto h-[82%] w-[82%]" />
                     </span>
                     <span className="flex flex-1 flex-col p-4 sm:p-5">
                       <span className="text-base font-bold leading-tight sm:text-lg">{s.title}</span>
                       <span className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-600">{s.text}</span>
-                      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
-                        {on ? <><CheckCircle2 size={16} /> Выбрано для записи</> : <>Записаться <ArrowRight size={16} className="transition group-hover:translate-x-1" /></>}
-                      </span>
+                      <PickLabel on={on} />
                     </span>
                   </button>
-                </li>
+                </motion.li>
               )
             })}
-            <li>
+            <motion.li variants={revealItem}>
               <button onClick={() => pick(OTHER)} aria-pressed={service === OTHER}
-                className={`group flex h-full min-h-36 w-full flex-col justify-between rounded-card p-5 text-left text-white transition-colors ${service === OTHER ? 'bg-ink-800 ring-2 ring-amaxi-400' : 'bg-ink-950 hover:bg-ink-800'}`}>
+                className={`lift group flex h-full min-h-36 w-full flex-col justify-between rounded-card p-5 text-left text-white ${service === OTHER ? 'bg-ink-800 ring-2 ring-amaxi-400' : 'bg-ink-950 hover:bg-ink-800'}`}>
                 <Headset size={24} className="text-amaxi-400" />
                 <span>
                   <span className="block text-base font-bold leading-tight sm:text-lg">Другая работа или консультация</span>
                   <span className="mt-1.5 block text-sm text-ink-400">Опишите задачу в форме — сервис подскажет, что нужно.</span>
-                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
-                    {service === OTHER ? <><CheckCircle2 size={16} /> Выбрано для записи</> : <>Записаться <ArrowRight size={16} className="transition group-hover:translate-x-1" /></>}
-                  </span>
+                  <PickLabel on={service === OTHER} />
                 </span>
               </button>
-            </li>
-          </ul>
+            </motion.li>
+          </motion.ul>
         </div>
       </section>
 

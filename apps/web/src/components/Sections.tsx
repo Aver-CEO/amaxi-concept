@@ -1,5 +1,7 @@
 import { ArrowRight, MessageCircle, Phone, Search, Headset, UserCheck, MapPin, Clock, Mail, AlertCircle, CheckCircle2 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { motion } from 'motion/react'
+import { revealItem, revealList, revealViewport } from '../lib/motion'
 import { CATEGORIES, STEPS, CONTACTS } from '../data/content'
 import { CATALOG_CATEGORIES } from '../data/products'
 import { getProducts } from '../lib/store'
@@ -27,14 +29,14 @@ export function Categories() {
       <div className="container-x">
         <SectionHead title="Категории товаров" text="Расходники, детали ходовой и всё для комплектации автомобиля. Товары в каталоге тестовые."
           action={<Link href="/catalog" className="btn btn-outline h-11 self-start text-sm sm:self-auto">Весь каталог <ArrowRight size={16} /></Link>} />
-        <ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <motion.ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" initial="hidden" whileInView="show" viewport={revealViewport} variants={revealList}>
           {CATEGORIES.map(({ title, art, slug }) => {
             const cat = CATALOG_CATEGORIES.find((c) => c.slug === slug)
             const count = getProducts().filter((p) => p.category === slug).length
             return (
-              <li key={slug}>
+              <motion.li key={slug} variants={revealItem}>
                 <Link href={catalogUrl({ cat: slug })}
-                  className="group flex h-full flex-col overflow-hidden rounded-card border border-paper-200 bg-paper-0 transition-colors duration-200 hover:border-ink-400">
+                  className="lift group flex h-full flex-col overflow-hidden rounded-card border border-paper-200 bg-paper-0 hover:border-ink-400">
                   <span className="art-tile aspect-[16/11]">
                     <PartArt name={art} className="absolute inset-0 m-auto h-[78%] w-[78%]" />
                   </span>
@@ -46,10 +48,10 @@ export function Categories() {
                     <span className="mt-1.5 hidden text-[13px] leading-relaxed text-ink-600 sm:block">{cat?.subs.map((s) => s.title).join(', ')}</span>
                   </span>
                 </Link>
-              </li>
+              </motion.li>
             )
           })}
-        </ul>
+        </motion.ul>
       </div>
     </section>
   )

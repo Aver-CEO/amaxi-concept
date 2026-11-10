@@ -12,7 +12,7 @@ export type ServiceArtKey = 'svcWrench' | 'svcMaint' | 'svcGlass' | 'svcElectric
 type DrawingKey =
   | 'canister' | 'bottle' | 'battery' | 'charger' | 'spinFilter' | 'panelFilter' | 'fuelFilter' | 'pads' | 'disc' | 'hose'
   | 'aerosol' | 'blade' | 'bulb' | 'shock' | 'link' | 'belt' | 'plug' | 'triangle' | 'firstAid' | 'extinguisher' | 'compressor'
-export type ArtKey = PartKey | ServiceArtKey | DrawingKey
+export type ArtKey = PartKey | ServiceArtKey | DrawingKey | 'heroDisc'
 
 
 const F = 'var(--art-fill, #fff)'
@@ -151,19 +151,22 @@ function Pads() {
   return <>{pad(-14)}{pad(36)}</>
 }
 
-function Disc({ withCaliper = true }: { withCaliper?: boolean }) {
+/** spin — медленное вращение ротора (только на первом экране); суппорт неподвижен, как на машине. */
+function Disc({ withCaliper = true, spin = false }: { withCaliper?: boolean; spin?: boolean }) {
   const holes = Array.from({ length: 12 }, (_, i) => i * 30)
   const bolts = [0, 72, 144, 216, 288]
   return (
     <>
       <Axis x1={36} y1={92} x2={204} y2={92} />
       <Axis x1={120} y1={8} x2={120} y2={176} />
-      <circle cx="120" cy="92" r="72" fill={F} />
-      <circle cx="120" cy="92" r="66" {...D} />
-      <circle cx="120" cy="92" r="34" fill={F} />
-      {holes.map((a) => <circle key={a} cx="120" cy="42" r="3" transform={`rotate(${a + 15} 120 92)`} {...D} />)}
-      {bolts.map((a) => <circle key={a} cx="120" cy="72" r="4.5" fill={F} transform={`rotate(${a} 120 92)`} />)}
-      <circle cx="120" cy="92" r="10" fill={F} />
+      <g className={spin ? 'art-spin' : undefined}>
+        <circle cx="120" cy="92" r="72" fill={F} />
+        <circle cx="120" cy="92" r="66" {...D} />
+        <circle cx="120" cy="92" r="34" fill={F} />
+        {holes.map((a) => <circle key={a} cx="120" cy="42" r="3" transform={`rotate(${a + 15} 120 92)`} {...D} />)}
+        {bolts.map((a) => <circle key={a} cx="120" cy="72" r="4.5" fill={F} transform={`rotate(${a} 120 92)`} />)}
+        <circle cx="120" cy="92" r="10" fill={F} />
+      </g>
       {withCaliper && <path d="M170 36q38 56 0 112l16 8q46-64 0-128z" fill={A} />}
       {withCaliper && <path d="M190 64v56" {...D} />}
     </>
@@ -435,7 +438,10 @@ function Body() {
       <path d="M134 98h40l-6 26h-34z" fill={A} />
       <path d="M128 74v50" {...D} />
       {[67, 157].map((x) => (
-        <g key={x}><circle cx={x} cy="126" r="20" fill={F} /><circle cx={x} cy="126" r="8" /></g>
+        <g key={x} className="art-wheel" style={{ transformOrigin: `${x}px 126px` }}>
+          <circle cx={x} cy="126" r="20" fill={F} /><circle cx={x} cy="126" r="8" />
+          {[0, 90, 180, 270].map((a) => <circle key={a} cx={x} cy="114" r="1.6" fill="currentColor" stroke="none" transform={`rotate(${a} ${x} 126)`} />)}
+        </g>
       ))}
     </>
   )
@@ -465,6 +471,7 @@ const ART: Record<ArtKey, () => ReactNode> = {
   oil: Canister, filter: SpinFilter, brake: () => <Disc />, chem: Aerosol, wiper: Blade, suspension: Shock, acc: Triangle,
   // автосервис
   svcWrench: Tools, svcMaint: Maint, svcGlass: Glass, svcElectric: Electric, svcAc: Ac, svcBody: Body, svcTuning: Wheel,
+  heroDisc: () => <Disc spin />,
 }
 
 /** Иллюстрация по подкатегории товара: лампа рисуется лампой, а не щёткой своей категории. */
