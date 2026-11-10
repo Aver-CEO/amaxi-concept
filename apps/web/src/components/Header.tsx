@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { Menu, Phone, X, ArrowUpRight } from 'lucide-react'
 import { CONTACTS } from '../data/content'
@@ -37,12 +37,26 @@ export default function Header({ onLead }: { onLead: () => void }) {
     return () => window.removeEventListener('scroll', f)
   }, [])
 
+  // Мобильное меню — модальное: фокус переходит внутрь, Tab не выходит наружу, Esc закрывает, фокус возвращается на кнопку.
+  const menuRef = useRef<HTMLElement>(null)
+  const toggleRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     if (!open) return
     document.body.style.overflow = 'hidden'
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    const focusables = () => [...(menuRef.current?.querySelectorAll<HTMLElement>('a[href], button') ?? [])]
+    const t = window.setTimeout(() => focusables()[0]?.focus(), 50)
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(false); return }
+      if (e.key !== 'Tab') return
+      const f = focusables(); if (!f.length) return
+      const first = f[0], last = f[f.length - 1]
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      else if (!menuRef.current?.contains(document.activeElement)) { e.preventDefault(); first.focus() }
+    }
     document.addEventListener('keydown', k)
-    return () => { document.body.style.overflow = ''; document.removeEventListener('keydown', k) }
+    const toggle = toggleRef.current
+    return () => { window.clearTimeout(t); document.body.style.overflow = ''; document.removeEventListener('keydown', k); toggle?.focus() }
   }, [open])
 
   return (
@@ -69,7 +83,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
           <button onClick={onLead} className="hidden whitespace-nowrap rounded-field bg-amaxi-400 px-4 py-2.5 text-sm font-bold text-ink-950 transition hover:bg-amaxi-500 sm:block">
             Подобрать запчасть
           </button>
-          <button onClick={() => setOpen(true)} aria-label="Открыть меню" aria-expanded={open}
+          <button ref={toggleRef} onClick={() => setOpen(true)} aria-label="Открыть меню" aria-expanded={open}
             className="grid size-10 place-items-center rounded-lg text-white transition hover:bg-ink-800 lg:hidden">
             <Menu size={22} />
           </button>
@@ -80,7 +94,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
         {open && (
           <motion.div className="fixed inset-0 z-[70] lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
             <div className="absolute inset-0 bg-black/60" onClick={() => setOpen(false)} />
-            <motion.aside role="dialog" aria-modal="true" aria-label="Меню"
+            <motion.aside ref={menuRef} role="dialog" aria-modal="true" aria-label="Меню"
               className="absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-ink-950 p-5 shadow-2xl"
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'tween', duration: 0.25 }}>
               <div className="mb-6 flex items-center justify-between">

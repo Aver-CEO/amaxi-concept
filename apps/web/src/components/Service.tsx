@@ -180,7 +180,7 @@ export function ServicePage() {
         <div className="container-x grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-16">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
             <h1 className="text-display font-bold">Автосервис AMAXI</h1>
-            <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-ink-400 sm:text-lg">
+            <p className="mt-4 max-w-[28.4em] text-base leading-relaxed text-ink-400 sm:text-lg">
               Ремонт и обслуживание автомобилей. Выберите услугу и оставьте предварительную заявку — время согласуем отдельно.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">

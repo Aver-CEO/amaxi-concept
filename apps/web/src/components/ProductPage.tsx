@@ -91,7 +91,7 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
                         <td className="px-4 py-2.5 font-medium">{loc.name}</td>
                         <td className="px-2 py-2.5 text-right">{l?.onHand ?? 0}</td>
                         <td className="px-2 py-2.5 text-right text-ink-600">{l?.reserved ?? 0}</td>
-                        <td className={`px-4 py-2.5 text-right font-semibold ${a === 0 ? 'text-ink-400' : ''}`}>{a}</td>
+                        <td className={`px-4 py-2.5 text-right font-semibold ${a === 0 ? 'text-ink-500' : ''}`}>{a}</td>
                       </tr>
                     )
                   })}
@@ -124,7 +124,7 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
           </section>
           <section className="rounded-card border border-paper-200 bg-paper-0 p-5">
             <h2 className="text-lg font-bold">Описание</h2>
-            <p className="mt-3 max-w-[60ch] leading-relaxed text-ink-600">{p.description}</p>
+            <p className="mt-3 max-w-[37.5em] leading-relaxed text-ink-600">{p.description}</p>
           </section>
         </div>
       </div>

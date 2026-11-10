@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Файл | `apps/web/public/hero/hero-car.webp` (1600×1066, WebP, 63 КБ) |
+| Файлы | `apps/web/public/hero/`: исходник `hero-car-1600.webp` (1600×1066, 63 КБ); производные, сделаны локально через ffmpeg: `hero-car-1600.avif` (14 КБ), `hero-car-960.avif` (8 КБ), `hero-car-960.webp` (14 КБ), `hero-car-1200.jpg` (1200×630, 33 КБ, превью для соцсетей) |
 | Что на снимке | Чёрный автомобиль с включённой фарой в сумерках. Логотипов и номеров не видно. |
 | Источник | https://unsplash.com/photos/Be9l24zYaa4 |
 | Автор | @oneminch (https://unsplash.com/@oneminch) |

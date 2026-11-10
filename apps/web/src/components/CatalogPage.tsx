@@ -11,7 +11,7 @@ import { Breadcrumbs, DemoNote, ProductCard } from './Shop'
 function Group({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section className="border-t border-paper-200 pt-5 first:border-t-0 first:pt-0">
-      <h3 className="mb-3 text-[13px] font-semibold text-ink-600">{title}</h3>
+      <h2 className="mb-3 text-[13px] font-semibold text-ink-600">{title}</h2>
       {children}
     </section>
   )
@@ -33,14 +33,14 @@ function Filters({ f, update, onReset }: { f: CatalogQuery; update: (p: Partial<
         <ul className="space-y-0.5">
           <li>
             <button onClick={() => update({ cat: '', sub: '', brands: [] })} aria-current={!f.cat ? 'true' : undefined} className={row(!f.cat)}>
-              Все товары <span className={`num text-xs ${!f.cat ? 'text-ink-400' : 'text-ink-400'}`}>{getProducts().length}</span>
+              Все товары <span className={`num text-xs ${!f.cat ? 'text-ink-400' : 'text-ink-500'}`}>{getProducts().length}</span>
             </button>
           </li>
           {CATALOG_CATEGORIES.map((c) => (
             <li key={c.slug}>
               <button onClick={() => update({ cat: c.slug, sub: '', brands: [] })} aria-current={f.cat === c.slug ? 'true' : undefined} className={row(f.cat === c.slug)}>
                 {c.title}
-                <span className="num text-xs text-ink-400">{getProducts().filter((p) => p.category === c.slug).length}</span>
+                <span className={`num text-xs ${f.cat === c.slug ? 'text-ink-400' : 'text-ink-500'}`}>{getProducts().filter((p) => p.category === c.slug).length}</span>
               </button>
               {f.cat === c.slug && (
                 <ul className="mb-1 ml-2.5 mt-1 space-y-0.5 border-l border-paper-200 pl-2">
@@ -64,7 +64,7 @@ function Filters({ f, update, onReset }: { f: CatalogQuery; update: (p: Partial<
               <label className="flex cursor-pointer items-center gap-3 rounded-md px-1 py-1.5 text-sm hover:bg-paper-100">
                 <input type="checkbox" checked={f.brands.includes(b)} onChange={() => toggle(b)} className="size-4 rounded accent-ink-950" />
                 {b}
-                <span className="num ml-auto text-xs text-ink-400">{scoped.filter((p) => p.brand === b).length}</span>
+                <span className="num ml-auto text-xs text-ink-500">{scoped.filter((p) => p.brand === b).length}</span>
               </label>
             </li>
           ))}
@@ -223,6 +223,7 @@ export default function CatalogPage({ onLead }: { onLead: (prefill?: string) => 
               </div>
             ) : (
               <div className={`mt-5 grid gap-3 sm:gap-4 ${f.view === 'list' ? 'grid-cols-1' : 'grid-cols-2 xl:grid-cols-3'}`}>
+                <h2 className="sr-only">Товары</h2>
                 {results.map((p) => <ProductCard key={p.id} p={p} view={f.view} />)}
               </div>
             )}

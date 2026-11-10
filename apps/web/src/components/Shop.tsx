@@ -77,9 +77,9 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
       <div className="flex min-w-0 flex-1 flex-col p-4">
         <div className="flex items-baseline justify-between gap-3 text-xs">
           <span className="font-semibold text-ink-600">{p.brand}</span>
-          <span className="truncate font-mono text-ink-400">{p.article}</span>
+          <span className="truncate font-mono text-ink-500">{p.article}</span>
         </div>
-        <Link href={href} className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug hover:underline">{p.name}</Link>
+        <h3 className="mt-1.5 line-clamp-2 text-[15px] font-semibold leading-snug tracking-normal"><Link href={href} className="hover:underline">{p.name}</Link></h3>
         <div className="mt-2"><StockBadge qty={avail} compact /></div>
         <div className="mt-auto flex flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="leading-none">

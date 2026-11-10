@@ -43,7 +43,7 @@ export function Categories() {
                   <span className="flex flex-1 flex-col p-3.5 sm:p-4">
                     <span className="flex items-baseline justify-between gap-2">
                       <span className="text-[15px] font-bold leading-tight sm:text-base">{title}</span>
-                      <span className="num shrink-0 text-xs text-ink-400">{count}</span>
+                      <span className="num shrink-0 text-xs text-ink-500">{count}</span>
                     </span>
                     <span className="mt-1.5 hidden text-[13px] leading-relaxed text-ink-600 sm:block">{cat?.subs.map((s) => s.title).join(', ')}</span>
                   </span>
@@ -67,7 +67,7 @@ export function HowToOrder({ onLead }: { onLead: () => void }) {
           {STEPS.map((s, i) => (
             <li key={s.n} className="relative border-t-2 border-paper-200 pt-5">
               <span className={`absolute -top-[2px] left-0 h-[2px] ${i === 0 ? 'w-full bg-amaxi-400' : 'w-10 bg-ink-950'}`} aria-hidden />
-              <span className="num text-sm font-semibold text-ink-400">Шаг {i + 1}</span>
+              <span className="num text-sm font-semibold text-ink-500">Шаг {i + 1}</span>
               <h3 className="mt-1.5 text-lg font-bold">{s.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-600">{s.text}</p>
             </li>
@@ -157,8 +157,8 @@ export function Footer() {
           <div className="text-sm">
             <b className="mb-3 block font-semibold text-white">Связь</b>
             <ul className="space-y-2">
-              <li><a href={CONTACTS.phoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a> <span className="text-ink-400/70">— магазин</span></li>
-              <li><a href={CONTACTS.servicePhoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a> <span className="text-ink-400/70">— автосервис</span></li>
+              <li><a href={CONTACTS.phoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a> <span className="text-ink-400">— магазин</span></li>
+              <li><a href={CONTACTS.servicePhoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a> <span className="text-ink-400">— автосервис</span></li>
               <li><a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-amaxi-400">WhatsApp</a></li>
               <li><a href={CONTACTS.site} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-amaxi-400">{CONTACTS.siteLabel}</a></li>
             </ul>

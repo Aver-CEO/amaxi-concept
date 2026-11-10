@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
 import { HeroVisual } from './HeroScene'
 import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, Phone, ArrowDown, ArrowRight, CheckCircle2 } from 'lucide-react'
@@ -97,6 +97,17 @@ function SearchPanel({ onLead }: Props) {
     return { status: 'catalog', query: q, results: all.slice(0, 4), total: all.length }
   }
   const submit = (e: FormEvent) => { e.preventDefault(); setOut(search(value)) }
+  // Вкладки по шаблону ARIA: стрелки переключают режим, Home/End — к крайним, фокус следует за выбором.
+  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const ids = ROUTES.map((r) => r.id)
+    const i = ids.indexOf(route)
+    const next = e.key === 'ArrowRight' ? ids[(i + 1) % ids.length] : e.key === 'ArrowLeft' ? ids[(i - 1 + ids.length) % ids.length]
+      : e.key === 'Home' ? ids[0] : e.key === 'End' ? ids[ids.length - 1] : null
+    if (!next) return
+    e.preventDefault()
+    pickRoute(next)
+    document.getElementById(`route-tab-${next}`)?.focus()
+  }
   const isVin = route === 'vin'
 
   return (
@@ -105,7 +116,8 @@ function SearchPanel({ onLead }: Props) {
         {ROUTES.map(({ id, icon: Icon, title, sub }) => {
           const on = route === id
           return (
-            <button key={id} role="tab" aria-selected={on} onClick={() => pickRoute(id)} title={sub}
+            <button key={id} id={`route-tab-${id}`} role="tab" aria-selected={on} aria-controls="route-panel" tabIndex={on ? 0 : -1}
+              onClick={() => pickRoute(id)} onKeyDown={onTabKey} title={sub}
               className={`relative flex items-center justify-center gap-2 rounded-[7px] px-2 py-2.5 text-[13px] font-semibold transition-colors sm:text-sm ${on ? 'text-ink-950' : 'text-ink-600 hover:text-ink-950'}`}>
               {on && <motion.span layoutId="route-pill" className="absolute inset-0 rounded-[7px] border border-paper-200 bg-paper-0" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
               <Icon size={17} className="relative shrink-0" />
@@ -118,7 +130,7 @@ function SearchPanel({ onLead }: Props) {
       <div className="p-2 pt-3 sm:p-3">
         {/* Смена режима: старое содержимое уходит вверх, новое приходит снизу; высота панели подстраивается. */}
         <AnimatePresence mode="wait" initial={false}>
-        <motion.div key={route} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: 'easeOut' }}>
+        <motion.div key={route} id="route-panel" role="tabpanel" aria-labelledby={`route-tab-${route}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: 'easeOut' }}>
         {route === 'car' ? (
           <div className="flex flex-col gap-3 rounded-field border border-dashed border-paper-200 p-4 text-sm text-ink-600 sm:flex-row sm:items-center sm:justify-between">
             Марку, модель и год выберите в блоке подбора ниже.
@@ -191,8 +203,8 @@ export default function Hero({ onLead }: Props) {
 
       <div className="container-x relative pb-28 pt-40 sm:pt-48 lg:flex lg:min-h-[660px] lg:items-center lg:pb-32 lg:pt-16">
         <motion.div className="lg:max-w-[600px]" variants={intro} initial="hidden" animate="show">
-          <motion.h1 variants={introItem} className="max-w-[15ch] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
-          <motion.p variants={introItem} className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-400 sm:text-lg">
+          <motion.h1 variants={introItem} className="max-w-[9.9em] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
+          <motion.p variants={introItem} className="mt-4 max-w-[34.6em] text-base leading-relaxed text-ink-400 sm:text-lg">
             Ищите по артикулу, марке автомобиля или VIN. Если сомневаетесь в подборе, его проверит специалист магазина.
           </motion.p>
           <motion.div variants={introItem} className="mt-7 shadow-[0_30px_60px_-28px_rgba(0,0,0,0.9)]"><SearchPanel onLead={onLead} /></motion.div>

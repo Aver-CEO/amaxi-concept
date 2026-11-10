@@ -1,7 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { CartProvider } from './lib/cart'
-import { usePath } from './lib/route'
+import { usePath, useSearch } from './lib/route'
+import { applyMeta, metaFor } from './lib/head'
 import { useInventory } from './lib/store'
 import Header from './components/Header'
 import Hero from './components/Hero'
@@ -22,25 +23,17 @@ const AccountPage = lazy(() => import('./components/AccountPage'))
 
 const pageFallback = <div className="container-x py-24 text-center text-sm text-ink-600">Загрузка…</div>
 
-function titleFor(path: string): string {
-  if (path.startsWith('/admin')) return 'Админ-панель AMAXI (демо)'
-  if (path === '/service') return 'Автосервис — AMAXI, Крымск'
-  if (path === '/catalog') return 'Каталог — AMAXI'
-  if (path === '/cart') return 'Корзина — AMAXI'
-  if (path === '/checkout') return 'Оформление заявки — AMAXI'
-  if (path === '/account') return 'Мои заявки — AMAXI'
-  if (path.startsWith('/product/')) return 'Товар — AMAXI'
-  return 'AMAXI — автозапчасти и автосервис в Крымске'
-}
-
 export default function App() {
   const [lead, setLead] = useState<LeadTopic>(null)
   useInventory() // перерисовка публичных страниц при изменении остатков
   const raw = usePath()
+  const search = useSearch()
   const path = raw.length > 1 ? raw.replace(/\/$/, '') : raw
 
+  // Метаданные страницы: title, description, robots, canonical, Open Graph, Schema.org (lib/head.ts).
+  useEffect(() => { applyMeta(metaFor(path, search)) }, [path, search])
+
   useEffect(() => {
-    document.title = titleFor(path)
     const h = window.location.hash.slice(1)
     if (h) window.setTimeout(() => document.getElementById(h)?.scrollIntoView(), 100)
   }, [path])
@@ -84,8 +77,12 @@ export default function App() {
   return (
     <CartProvider>
       <MotionConfig reducedMotion="user">
+        <a href="#main" onClick={(e) => { e.preventDefault(); const m = document.getElementById('main'); m?.focus(); m?.scrollIntoView() }}
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-field focus:bg-amaxi-400 focus:px-4 focus:py-2.5 focus:font-semibold focus:text-ink-950">
+          Перейти к содержимому
+        </a>
         <Header onLead={() => openLead()} />
-        <main>{page}</main>
+        <main id="main" tabIndex={-1} className="outline-none">{page}</main>
         <Footer />
         <LeadModal topic={lead} onClose={closeLead} />
       </MotionConfig>
