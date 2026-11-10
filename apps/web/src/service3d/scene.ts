@@ -1,104 +1,74 @@
 /**
- * 3D-сцена первого экрана автосервиса. Загружается отдельным чанком (import()) только
- * на странице «Автосервис», вместе с three.js.
+ * 3D-сцена первого экрана автосервиса: настоящая GLB-модель автомобиля в студийном свете.
+ * Загружается отдельным чанком (import()) только на странице «Автосервис» и только если
+ * задан CAR_MODEL_URL. Своей геометрии автомобиля здесь нет: без модели сцена не создаётся.
  *
- * Принципы производительности:
- *  - один направленный свет + окружение RoomEnvironment (считается один раз), без теней и постэффектов;
+ * Производительность:
+ *  - окружение RoomEnvironment считается один раз; три источника света, без теней в реальном времени
+ *    (мягкая тень — заранее нарисованная текстура под машиной), без постэффектов;
  *  - pixelRatio ограничен (1,5 / 1,25), на слабых устройствах — без сглаживания;
- *  - кадры рисуются только пока блок виден и вкладка активна;
- *  - при prefers-reduced-motion — без анимации, перерисовка только по действию пользователя.
+ *  - кадр рисуется только по событию (загрузка, смена зоны, движение мыши, изменение размера)
+ *    и только пока блок виден. Бесконечной анимации нет.
  */
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
-import { CAR_LENGTH, CAR_MODEL_URL, ZONES, type Quality, type ZoneId } from './config'
-import { buildPlaceholderCar } from './placeholderCar'
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js'
+import { CAMERA, MODEL, ZONES, type Quality, type ZoneId } from './config'
 
 export type SceneOptions = {
+  modelUrl: string
   quality: Quality
   reducedMotion: boolean
-  /** Метки зон (HTML-кнопки): сцена каждый кадр ставит их над нужной точкой автомобиля. */
+  /** Метки зон (HTML-кнопки): сцена ставит их над нужной точкой автомобиля. */
   hotspots: () => Map<ZoneId, HTMLElement>
-  /** Модель не загрузилась или WebGL потерян — оболочка переключится на статичный вариант. */
+  /** Модель показана. */
+  onReady: () => void
+  /** Модель не загрузилась или WebGL потерян — оболочка покажет статичный вариант. */
   onFail: (reason: string) => void
-  /** Сообщает, что показано: финальная модель или схематичная заготовка. */
-  onReady: (kind: 'model' | 'placeholder') => void
 }
 
 export type ServiceScene = { setActive(id: ZoneId | null): void; dispose(): void }
 
-const ACCENT = new THREE.Color(0xffc400)
-/** Цвет подсветки зоны: жёлтый акцент с умеренной яркостью, без «неона». */
-const GLOW = ACCENT.clone().multiplyScalar(0.34)
+/** Подсветка зоны: жёлтый акцент AMAXI с умеренной яркостью, без «неона». */
+const GLOW = new THREE.Color(0xffc400).multiplyScalar(0.3)
 
-/** Кольцо-подложка с мягкой тенью и тонкой разметкой — «пост» автосервиса. */
-function floor(quality: Quality) {
-  const size = 256
-  const c = document.createElement('canvas')
-  c.width = c.height = size
-  const g = c.getContext('2d')!
-  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
-  grad.addColorStop(0, 'rgba(0,0,0,0.75)')
-  grad.addColorStop(0.45, 'rgba(0,0,0,0.35)')
-  grad.addColorStop(1, 'rgba(0,0,0,0)')
-  g.fillStyle = grad
-  g.fillRect(0, 0, size, size)
-  const tex = new THREE.CanvasTexture(c)
-  tex.colorSpace = THREE.SRGBColorSpace
-  const group = new THREE.Group()
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(7, 4), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }))
-  shadow.rotation.x = -Math.PI / 2
-  shadow.position.y = 0.002
-  group.add(shadow)
-  const ring = new THREE.Mesh(
-    new THREE.RingGeometry(3.05, 3.08, quality === 'high' ? 128 : 64),
-    new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0.35, depthWrite: false }),
-  )
-  ring.rotation.x = -Math.PI / 2
-  ring.position.y = 0.001
-  group.add(ring)
-  const grid = new THREE.GridHelper(12, 24, 0x3a3f47, 0x2a2e35)
-  const gm = grid.material as THREE.Material
-  gm.transparent = true
-  gm.opacity = 0.35
-  gm.depthWrite = false
-  group.add(grid)
-  return group
-}
+const FORWARD_ROT: Record<typeof MODEL.forward, number> = { '+x': 0, '-x': Math.PI, '+z': Math.PI / 2, '-z': -Math.PI / 2 }
 
-/** Подгоняет загруженную модель: длина CAR_LENGTH, центр между осями, колёса на земле. */
+/** Приводит модель к виду «нос по +X, длина MODEL.length, колёса на полу, центр в начале координат». */
 function normalize(model: THREE.Object3D) {
+  model.rotation.y = FORWARD_ROT[MODEL.forward] + MODEL.extraRotationY
+  model.updateMatrixWorld(true)
   const box = new THREE.Box3().setFromObject(model)
   const size = box.getSize(new THREE.Vector3())
-  const scale = CAR_LENGTH / Math.max(size.x, size.z)
-  model.scale.multiplyScalar(scale)
-  if (size.z > size.x) model.rotation.y = -Math.PI / 2 // модель смотрит вдоль z — разворачиваем носом по x
+  model.scale.multiplyScalar(MODEL.length / Math.max(size.x, 1e-6))
+  model.updateMatrixWorld(true)
   const b2 = new THREE.Box3().setFromObject(model)
-  const center = b2.getCenter(new THREE.Vector3())
-  model.position.x -= center.x
-  model.position.z -= center.z
-  model.position.y -= b2.min.y
+  const c = b2.getCenter(new THREE.Vector3())
+  model.position.set(model.position.x - c.x, model.position.y - b2.min.y, model.position.z - c.z)
+  model.updateMatrixWorld(true)
+  return new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3())
 }
 
-async function loadModel(url: string): Promise<THREE.Group> {
-  const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([
-    import('three/examples/jsm/loaders/GLTFLoader.js'),
-    import('three/examples/jsm/libs/meshopt_decoder.module.js'),
-  ])
-  const loader = new GLTFLoader()
-  loader.setMeshoptDecoder(MeshoptDecoder)
-  const gltf = await loader.loadAsync(url)
-  const root = new THREE.Group()
-  root.name = 'service-car'
-  normalize(gltf.scene)
-  root.add(gltf.scene)
-  // соглашение об именах: меши «zone_<id>…» подсвечиваются, пустые «anchor_<id>» задают точку метки
-  gltf.scene.traverse((o) => {
-    const m = /^zone_([a-z]+)/.exec(o.name)
-    if (m) o.traverse((child) => { child.userData.zone = m[1] })
-    const a = /^anchor_([a-z]+)/.exec(o.name)
-    if (a) root.userData[`anchor_${a[1]}`] = o
-  })
-  return root
+/** Мягкая контактная тень: радиальный градиент по размеру машины (дешевле теней в реальном времени). */
+function contactShadow(size: THREE.Vector3) {
+  const px = 256
+  const c = document.createElement('canvas')
+  c.width = c.height = px
+  const g = c.getContext('2d')!
+  const grad = g.createRadialGradient(px / 2, px / 2, 0, px / 2, px / 2, px / 2)
+  grad.addColorStop(0, 'rgba(0,0,0,0.62)')
+  grad.addColorStop(0.55, 'rgba(0,0,0,0.28)')
+  grad.addColorStop(1, 'rgba(0,0,0,0)')
+  g.fillStyle = grad
+  g.fillRect(0, 0, px, px)
+  const tex = new THREE.CanvasTexture(c)
+  tex.colorSpace = THREE.SRGBColorSpace
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.35, size.z * 1.9), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }))
+  m.rotation.x = -Math.PI / 2
+  m.position.y = 0.003
+  m.renderOrder = -1
+  return m
 }
 
 type ZoneMat = THREE.MeshStandardMaterial & { userData: { base?: THREE.Color } }
@@ -109,64 +79,39 @@ export function createServiceScene(canvas: HTMLCanvasElement, opts: SceneOptions
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, quality === 'high' ? 1.5 : 1.25))
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
-  renderer.toneMappingExposure = 1.2
-  // Проверка шейдеров делает синхронные запросы к GPU (подтормаживает) и печатает в консоль шум драйверов.
+  renderer.toneMappingExposure = 1.0
+  // Проверка шейдеров делает синхронные запросы к GPU и печатает в консоль шум драйверов.
   renderer.debug.checkShaderErrors = false
 
   const scene = new THREE.Scene()
   const pmrem = new THREE.PMREMGenerator(renderer)
   const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04)
   scene.environment = envRT.texture
-  scene.environmentIntensity = 0.9
+  scene.environmentIntensity = 0.8
   pmrem.dispose()
 
-  const key = new THREE.DirectionalLight(0xffffff, 1.6)
-  key.position.set(4, 6, 5)
+  // студийный свет: рисующий спереди-сверху, мягкое заполнение, контровой сзади
+  const key = new THREE.DirectionalLight(0xffffff, 2.0)
+  key.position.set(5, 7, 6)
   scene.add(key)
-  const rim = new THREE.DirectionalLight(0xffd36a, 0.5) // тёплый контровой — фирменный жёлтый отблеск
-  rim.position.set(-6, 3, -4)
+  scene.add(new THREE.HemisphereLight(0xe8ecf2, 0x1a1c20, 0.45))
+  const rim = new THREE.DirectionalLight(0xfff1d6, 0.9)
+  rim.position.set(-6, 4, -5)
   scene.add(rim)
 
-  scene.add(floor(quality))
-  const stage = new THREE.Group() // всё, что «дышит» в idle-анимации
-  scene.add(stage)
-  let car: THREE.Group = buildPlaceholderCar(quality)
-  stage.add(car)
+  const camera = new THREE.PerspectiveCamera(CAMERA.fov, 1, 0.1, 100)
+  const target = new THREE.Vector3(...CAMERA.target)
+  const baseCam = new THREE.Vector3(...CAMERA.position)
+  const baseTarget = new THREE.Vector3(...CAMERA.target)
+  const camHome = new THREE.Vector3()
+  let radius = MODEL.length * 0.55 // радиус описанной сферы модели; уточняется после загрузки
 
-  const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60)
-  // на широком экране смещаем машину вправо: слева внизу — карточка услуги
-  const target = new THREE.Vector3(-1.1, 0.3, 0)
-  const baseCam = new THREE.Vector3(6.6, 2.4, 7.8)
-
-  // --- зоны: материалы для подсветки ---
-  const zoneMats = new Map<ZoneId, ZoneMat[]>()
-  const collectZones = () => {
-    zoneMats.clear()
-    car.traverse((o) => {
-      const id = o.userData.zone as ZoneId | undefined
-      const mesh = o as THREE.Mesh
-      if (!id || !mesh.isMesh) return
-      const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      for (const m of list) {
-        if (!(m instanceof THREE.MeshStandardMaterial)) continue
-        const zm = m as ZoneMat
-        zm.userData.base ??= zm.emissive.clone().multiplyScalar(zm.emissiveIntensity) // исходное свечение (фары и т. п.)
-        zm.emissiveIntensity = 1
-        if (!zoneMats.has(id)) zoneMats.set(id, [])
-        if (!zoneMats.get(id)!.includes(zm)) zoneMats.get(id)!.push(zm)
-      }
-    })
-  }
-  collectZones()
-  const glow = new Map<ZoneId, number>(ZONES.map((z) => [z.id, 0]))
+  let car: THREE.Object3D | null = null
+  let disposed = false
   let active: ZoneId | null = null
-
-  const anchorOf = (id: ZoneId, out: THREE.Vector3) => {
-    const obj = car.userData[`anchor_${id}`] as THREE.Object3D | undefined
-    if (obj) return obj.getWorldPosition(out)
-    const z = ZONES.find((x) => x.id === id)!
-    return car.localToWorld(out.set(...z.anchor))
-  }
+  const zoneMats = new Map<ZoneId, ZoneMat[]>()
+  const glow = new Map<ZoneId, number>(ZONES.map((z) => [z.id, 0]))
+  const anchors = new Map<ZoneId, THREE.Object3D>()
 
   // --- размеры ---
   let width = 1, height = 1
@@ -176,97 +121,86 @@ export function createServiceScene(canvas: HTMLCanvasElement, opts: SceneOptions
     height = Math.max(1, r.height)
     renderer.setSize(width, height, false)
     camera.aspect = width / height
-    // на узких экранах отодвигаем камеру, чтобы машина целиком помещалась
-    const fit = camera.aspect < 1.25 ? 1.25 / camera.aspect : 1
-    // карточка услуги лежит поверх сцены только на широких экранах (lg) — там машину сдвигаем вправо
-    const overlay = window.matchMedia('(min-width: 1024px)').matches
-    target.x = overlay ? -1.1 : 0.15
-    target.y = overlay ? 0.3 : 0.5
-    camera.position.copy(baseCam).sub(target).multiplyScalar(Math.min(fit, 1.9)).add(target)
+    const overlay = window.matchMedia('(min-width: 1024px)').matches // карточка услуги поверх сцены
+    target.copy(baseTarget)
+    if (overlay) target.x += CAMERA.wideShiftX
+    // Камера всегда смотрит с направления CAMERA.position (ракурс 3/4), а расстояние подбирается так,
+    // чтобы модель целиком помещалась в кадр по ширине и высоте (с учётом сдвига под карточку).
+    const vfov = THREE.MathUtils.degToRad(camera.fov)
+    const hfov = 2 * Math.atan(Math.tan(vfov / 2) * camera.aspect)
+    const fitR = radius + Math.abs(target.x - baseTarget.x) * 0.8
+    const dist = (fitR * CAMERA.margin) / Math.sin(Math.min(vfov, hfov) / 2)
+    camHome.copy(baseCam).sub(baseTarget).normalize().multiplyScalar(dist).add(target)
     camera.updateProjectionMatrix()
     requestRender()
   }
 
-  // --- курсор (только мышь): лёгкий параллакс камеры ---
+  // --- курсор (только мышь): небольшой параллакс, затухает сам ---
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 }
   const onPointer = (e: PointerEvent) => {
-    if (e.pointerType !== 'mouse' || reducedMotion) return
+    if (e.pointerType !== 'mouse' || reducedMotion || !CAMERA.parallax) return
     pointer.tx = (e.clientX / window.innerWidth) * 2 - 1
     pointer.ty = (e.clientY / window.innerHeight) * 2 - 1
     requestRender()
   }
   window.addEventListener('pointermove', onPointer, { passive: true })
 
-  // --- цикл отрисовки ---
-  const camPos = new THREE.Vector3()
+  // --- отрисовка по требованию ---
   const v = new THREE.Vector3()
   let last = performance.now()
   let lastDraw = 0
-  const start = last
-  // не чаще ~60 кадров/с (экраны 120–240 Гц не должны умножать нагрузку), на слабых устройствах ~30
-  const minFrameMs = quality === 'lite' ? 32 : 15
   let visible = true
   let running = false
-  let settleFrames = 0
-  let disposed = false
+  const minFrameMs = quality === 'lite' ? 32 : 15
 
-  function frame() {
+  function frame(): boolean {
     const now = performance.now()
-    const t = (now - start) / 1000
     const dt = Math.min((now - last) / 1000, 0.05)
     last = now
     let moving = false
-    if (!reducedMotion) {
-      stage.rotation.y = -0.28 + Math.sin(t * 0.32) * 0.07 // медленное «покачивание» ракурса
-      stage.position.y = Math.sin(t * 0.9) * 0.008
-      pointer.x += (pointer.tx - pointer.x) * 0.05
-      pointer.y += (pointer.ty - pointer.y) * 0.05
-      moving = true
-    } else stage.rotation.y = -0.28
-    camPos.copy(camera.position)
-    camera.position.x += pointer.x * 0.35
-    camera.position.y += -pointer.y * 0.2
+    pointer.x += (pointer.tx - pointer.x) * 0.08
+    pointer.y += (pointer.ty - pointer.y) * 0.08
+    if (Math.abs(pointer.tx - pointer.x) + Math.abs(pointer.ty - pointer.y) > 0.002) moving = true
+    camera.position.copy(camHome)
+    camera.position.x += pointer.x * CAMERA.parallax
+    camera.position.y += -pointer.y * CAMERA.parallax * 0.6
     camera.lookAt(target)
 
-    // плавная подсветка активной зоны
     for (const z of ZONES) {
       const goal = active === z.id ? 1 : 0
       const cur = glow.get(z.id)!
       const next = reducedMotion ? goal : cur + (goal - cur) * Math.min(1, dt * 9)
-      if (Math.abs(next - goal) > 0.002) moving = true
+      if (Math.abs(next - goal) > 0.003) moving = true
       glow.set(z.id, next)
       for (const m of zoneMats.get(z.id) ?? []) m.emissive.copy(m.userData.base!).lerp(GLOW, next)
     }
-
     renderer.render(scene, camera)
 
-    // метки поверх canvas
     const els = opts.hotspots()
     for (const z of ZONES) {
       const el = els.get(z.id)
       if (!el) continue
-      anchorOf(z.id, v).project(camera)
-      const x = (v.x * 0.5 + 0.5) * width
-      const y = (-v.y * 0.5 + 0.5) * height
-      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%)`
+      const a = anchors.get(z.id)
+      if (a) a.getWorldPosition(v)
+      else v.set(...z.anchor)
+      v.project(camera)
+      el.style.transform = `translate3d(${((v.x * 0.5 + 0.5) * width).toFixed(1)}px, ${((-v.y * 0.5 + 0.5) * height).toFixed(1)}px, 0) translate(-50%, -50%)`
       el.style.visibility = v.z < 1 ? 'visible' : 'hidden'
     }
-    camera.position.copy(camPos)
     return moving
   }
 
   function loop() {
     if (disposed || !running) return
-    if (!visible || document.hidden) { running = false; return } // блок не виден — не рисуем
+    if (!visible || document.hidden) { running = false; return }
     const now = performance.now()
     let moving = true
     if (now - lastDraw >= minFrameMs) { lastDraw = now; moving = frame() }
-    if (moving || settleFrames-- > 0) requestAnimationFrame(loop)
+    if (moving) requestAnimationFrame(loop)
     else running = false
   }
   function requestRender() {
-    if (disposed || !visible || document.hidden) return
-    settleFrames = reducedMotion ? 1 : 30 // без анимации достаточно одного кадра после действия
+    if (disposed || !visible || document.hidden || !car) return
     if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop) }
   }
 
@@ -278,26 +212,65 @@ export function createServiceScene(canvas: HTMLCanvasElement, opts: SceneOptions
   document.addEventListener('visibilitychange', onVis)
   const onLost = (e: Event) => { e.preventDefault(); opts.onFail('Потерян контекст WebGL') }
   canvas.addEventListener('webglcontextlost', onLost)
-  resize()
 
-  // финальная модель, если задана; при ошибке остаётся схематичная
-  if (CAR_MODEL_URL) {
-    loadModel(CAR_MODEL_URL)
-      .then((model) => {
-        if (disposed) return
-        stage.remove(car)
-        disposeObject(car)
-        car = model
-        stage.add(car)
-        collectZones()
-        opts.onReady('model')
-        requestRender()
+  // --- подбор точек меток: только dev-сервер, /service?zones-debug (в production-сборку не попадает) ---
+  let onDebugClick: ((e: MouseEvent) => void) | null = null
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('zones-debug')) {
+    const ray = new THREE.Raycaster()
+    onDebugClick = (e) => {
+      if (!car) return
+      const r = canvas.getBoundingClientRect()
+      ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), camera)
+      const hit = ray.intersectObject(car, true)[0]
+      if (hit) console.info(`[zones-debug] anchor: [${hit.point.toArray().map((n) => n.toFixed(2)).join(', ')}]  объект: ${hit.object.name || '(без имени)'}`)
+    }
+    canvas.style.pointerEvents = 'auto'
+    canvas.addEventListener('click', onDebugClick)
+  }
+
+  // --- загрузка модели ---
+  const loader = new GLTFLoader()
+  loader.setMeshoptDecoder(MeshoptDecoder)
+  loader.loadAsync(opts.modelUrl)
+    .then((gltf) => {
+      if (disposed) return
+      const model = gltf.scene
+      const size = normalize(model)
+      radius = size.length() / 2
+      // соглашение об именах: «zone_<id>…» — подсвечиваемые детали, «anchor_<id>» — точка метки
+      model.traverse((o) => {
+        const zm = /^zone_([a-z]+)/.exec(o.name)
+        if (zm) o.traverse((child) => { child.userData.zone = zm[1] })
+        const am = /^anchor_([a-z]+)/.exec(o.name)
+        if (am && ZONES.some((z) => z.id === am[1])) anchors.set(am[1] as ZoneId, o)
       })
-      .catch((err) => {
-        console.warn('Модель автомобиля не загрузилась, показана схематичная заготовка:', err)
-        opts.onReady('placeholder')
+      model.traverse((o) => {
+        const id = o.userData.zone as ZoneId | undefined
+        const mesh = o as THREE.Mesh
+        if (!id || !mesh.isMesh) return
+        // материалы деталей зоны клонируем, чтобы подсветка не перекрашивала соседние детали
+        const clone = (m: THREE.Material) => {
+          if (!(m instanceof THREE.MeshStandardMaterial)) return m
+          const c = m.clone() as ZoneMat
+          c.userData.base = c.emissive.clone().multiplyScalar(c.emissiveIntensity)
+          c.emissiveIntensity = 1
+          if (!zoneMats.has(id)) zoneMats.set(id, [])
+          zoneMats.get(id)!.push(c)
+          return c
+        }
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(clone) : clone(mesh.material)
       })
-  } else opts.onReady('placeholder')
+      scene.add(contactShadow(size))
+      scene.add(model)
+      car = model
+      resize()
+      opts.onReady()
+    })
+    .catch((err) => {
+      if (disposed) return
+      console.warn('Модель автомобиля не загрузилась, показан статичный блок:', err)
+      opts.onFail('Модель не загрузилась')
+    })
 
   return {
     setActive(id) { active = id; requestRender() },
@@ -307,6 +280,7 @@ export function createServiceScene(canvas: HTMLCanvasElement, opts: SceneOptions
       window.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', onVis)
       canvas.removeEventListener('webglcontextlost', onLost)
+      if (onDebugClick) canvas.removeEventListener('click', onDebugClick)
       disposeObject(scene)
       envRT.dispose()
       renderer.dispose()
@@ -317,12 +291,12 @@ export function createServiceScene(canvas: HTMLCanvasElement, opts: SceneOptions
 function disposeObject(root: THREE.Object3D) {
   root.traverse((o) => {
     const m = o as THREE.Mesh
-    if (!m.isMesh && !(o as THREE.LineSegments).isLineSegments) return
+    if (!m.isMesh) return
     m.geometry?.dispose()
     const mats = Array.isArray(m.material) ? m.material : [m.material]
     for (const mat of mats) {
       if (!mat) continue
-      for (const v of Object.values(mat)) if (v instanceof THREE.Texture) v.dispose()
+      for (const val of Object.values(mat)) if (val instanceof THREE.Texture) val.dispose()
       mat.dispose()
     }
   })
