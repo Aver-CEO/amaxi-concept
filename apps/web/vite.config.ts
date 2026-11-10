@@ -41,6 +41,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), seoFiles(seo)],
     build: {
+      // Единственный крупный чанк — three.js (~150 КБ gzip). Он ленивый: другие страницы его не загружают.
+      chunkSizeWarningLimit: 650,
       rolldownOptions: {
         output: {
           // Библиотеки — отдельными чанками: они меняются реже кода сайта и дольше живут в кэше браузера.
@@ -48,6 +50,9 @@ export default defineConfig(({ mode }) => {
             groups: [
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
+              // three.js загружается только на странице автосервиса (динамический import в ServiceHero3D)
+              // (только ядро: загрузчик GLB остаётся отдельным чанком и грузится, лишь если задана модель)
+              { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]/ },
             ],
           },
         },

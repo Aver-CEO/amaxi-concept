@@ -122,10 +122,6 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .2s, background-color .2s; }
 .lift:hover { transform: translateY(-4px); }
 
-/* Автомобиль на странице автосервиса: один раз въезжает, колёса докатываются. */
-@keyframes art-roll { from { transform: rotate(-300deg); } to { transform: rotate(0deg); } }
-.art-drive .art-wheel { transform-box: view-box; animation: art-roll 1s cubic-bezier(.25,.8,.3,1) both .1s; }
-
 /* ---------- Первый экран: фотография + техничная сетка ---------- */
 /* Фото — атмосфера во всю ширину: фара справа, слева под текстом почти графит. Без CSS-фильтров и анимаций. */
 .hero-bg-photo { object-position: 62% 58%; opacity: .55; }

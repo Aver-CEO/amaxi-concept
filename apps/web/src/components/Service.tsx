@@ -9,6 +9,8 @@ import { revealItem, revealList, revealViewport } from '../lib/motion'
 import { TEST_CONTACT } from '../lib/checkout'
 import { newRequestKey, requestsStore } from '../lib/requests'
 import { fmtWish } from '../lib/requestFormat'
+import ServiceHero3D from './ServiceHero3D'
+import { zoneByService, type ZoneId } from '../service3d/config'
 
 /** Блок на главной: «Автосервис AMAXI» */
 export function ServiceTeaser() {
@@ -202,6 +204,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
 /** Отдельная страница /service */
 export function ServicePage() {
   const [service, setService] = useState('')
+  const [tagZone, setTagZone] = useState<ZoneId | null>(null)
   const pick = (title: string) => {
     setService(title)
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -210,7 +213,7 @@ export function ServicePage() {
   return (
     <>
       <section className="bg-ink-950 text-white">
-        <div className="container-x grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-16">
+        <div className="container-x grid gap-8 pb-14 pt-10 sm:pt-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-10 lg:pb-16">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
             <h1 className="text-display font-bold">Автосервис AMAXI</h1>
             <p className="mt-4 max-w-[28.4em] text-base leading-relaxed text-ink-400 sm:text-lg">
@@ -230,17 +233,15 @@ export function ServicePage() {
             </p>
             <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления">
               {SERVICES.map((s) => (
-                <li key={s.id}><button onClick={() => pick(s.title)} className="rounded-full border border-ink-800 px-3 py-1.5 text-[13px] text-ink-400 transition hover:border-ink-400 hover:text-white">{s.title}</button></li>
+                <li key={s.id}><button onClick={() => pick(s.title)}
+                  onPointerEnter={(e) => { if (e.pointerType === 'mouse') setTagZone(zoneByService(s.title)?.id ?? null) }} onPointerLeave={() => setTagZone(null)}
+                  onFocus={() => setTagZone(zoneByService(s.title)?.id ?? null)} onBlur={() => setTagZone(null)} className="rounded-full border border-ink-800 px-3 py-1.5 text-[13px] text-ink-400 transition hover:border-ink-400 hover:text-white">{s.title}</button></li>
               ))}
             </ul>
           </motion.div>
-          <figure className="hidden lg:block" aria-hidden>
-            {/* Автомобиль один раз въезжает в кадр, колёса докатываются (CSS .art-drive). */}
-            <motion.div className="art-dark art-drive" initial={{ opacity: 0, x: -48 }} animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 1, ease: [0.25, 0.8, 0.3, 1], delay: 0.1 }}>
-              <PartArt name="svcBody" className="w-full" />
-            </motion.div>
-          </figure>
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}>
+            <ServiceHero3D onBook={pick} externalZone={tagZone} />
+          </motion.div>
         </div>
       </section>
 
