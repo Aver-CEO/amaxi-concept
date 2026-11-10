@@ -1,7 +1,7 @@
-import { useRef, useState, type FormEvent, type KeyboardEvent, type PointerEvent } from 'react'
-import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { useState, type FormEvent, type KeyboardEvent } from 'react'
+import { AnimatePresence, motion } from 'motion/react'
 import { HeroVisual } from './HeroScene'
-import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, Phone, ArrowDown, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, Phone, ArrowDown, ArrowRight, CheckCircle2, MapPin, Clock } from 'lucide-react'
 import { runSearch, type SearchMode, type SearchOutcome } from '../lib/search'
 import { CONTACTS } from '../data/content'
 import { Link, navigate } from '../lib/route'
@@ -181,44 +181,23 @@ const introItem = {
 }
 
 export default function Hero({ onLead }: Props) {
-  const ref = useRef<HTMLElement>(null)
-  const reduce = useReducedMotion()
-
-  // Курсор по горизонтали (−1…1) со сглаживанием: фото чуть смещается — лёгкий параллакс без перерисовок React.
-  const rawX = useMotionValue(0)
-  const mx = useSpring(rawX, { stiffness: 50, damping: 20, mass: 0.6 })
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (reduce || e.pointerType !== 'mouse' || !ref.current) return
-    const r = ref.current.getBoundingClientRect()
-    rawX.set(((e.clientX - r.left) / r.width) * 2 - 1)
-  }
-
-  // При прокрутке фото уходит медленнее текста.
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const photoY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70])
-
   return (
-    <section id="top" ref={ref} onPointerMove={onMove} onPointerLeave={() => rawX.set(0)} className="relative isolate overflow-hidden bg-ink-950 text-white">
-      <HeroVisual mx={mx} scrollY={photoY} />
+    <section id="top" className="relative isolate overflow-hidden text-white">
+      <HeroVisual />
 
-      <div className="container-x relative pb-28 pt-40 sm:pt-48 lg:flex lg:min-h-[660px] lg:items-center lg:pb-32 lg:pt-16">
-        <motion.div className="lg:max-w-[600px]" variants={intro} initial="hidden" animate="show">
-          <motion.h1 variants={introItem} className="max-w-[9.9em] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
-          <motion.p variants={introItem} className="mt-4 max-w-[34.6em] text-base leading-relaxed text-ink-400 sm:text-lg">
+      <div className="container-x relative pb-24 pt-12 sm:pt-16 lg:pb-28 lg:pt-20">
+        <motion.div className="max-w-[880px]" variants={intro} initial="hidden" animate="show">
+          <motion.h1 variants={introItem} className="max-w-[16em] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
+          <motion.p variants={introItem} className="mt-4 max-w-[36em] text-base leading-relaxed text-ink-400 sm:text-lg">
             Ищите по артикулу, марке автомобиля или VIN. Если сомневаетесь в подборе, его проверит специалист магазина.
           </motion.p>
           <motion.div variants={introItem} className="mt-7 shadow-[0_30px_60px_-28px_rgba(0,0,0,0.9)]"><SearchPanel onLead={onLead} /></motion.div>
-          <motion.div variants={introItem} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-            <Link href="/catalog" className="group inline-flex items-center gap-2 font-semibold text-white transition hover:text-amaxi-400">
-              Открыть каталог <ArrowRight size={16} className="transition group-hover:translate-x-1" />
-            </Link>
-            <button onClick={() => onLead()} className="inline-flex items-center gap-2 font-semibold text-ink-400 transition hover:text-white">
-              <Headset size={17} /> Обратиться к специалисту
-            </button>
-            <a href={CONTACTS.phoneHref} className="num inline-flex items-center gap-2 font-semibold text-ink-400 transition hover:text-white">
-              <Phone size={17} /> {CONTACTS.phoneDisplay}
-            </a>
-          </motion.div>
+          <motion.ul variants={introItem} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-sm text-ink-400" aria-label="Магазин AMAXI">
+            <li className="inline-flex items-center gap-2"><MapPin size={16} className="text-amaxi-400" /> {CONTACTS.address}</li>
+            <li className="inline-flex items-center gap-2"><Clock size={16} className="text-amaxi-400" /> {CONTACTS.hours}</li>
+            <li><a href={CONTACTS.phoneHref} className="num inline-flex items-center gap-2 font-semibold text-white transition-colors hover:text-amaxi-400"><Phone size={16} className="text-amaxi-400" /> {CONTACTS.phoneDisplay}</a></li>
+            <li className="sm:ml-auto"><Link href="/catalog" className="group inline-flex items-center gap-2 font-semibold text-white transition-colors hover:text-amaxi-400">Открыть каталог <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></Link></li>
+          </motion.ul>
         </motion.div>
       </div>
     </section>
