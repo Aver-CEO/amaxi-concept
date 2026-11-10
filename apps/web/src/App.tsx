@@ -17,12 +17,19 @@ import { Categories, HowToOrder, Contacts, Footer } from './components/Sections'
 
 // Админ-панель грузится отдельным чанком: покупатели её не скачивают.
 const AdminApp = lazy(() => import('./admin/AdminApp'))
+// Оформление и заявки тоже отдельными чанками: нужны только тем, кто дошёл до корзины.
+const CheckoutPage = lazy(() => import('./components/CheckoutPage'))
+const AccountPage = lazy(() => import('./components/AccountPage'))
+
+const pageFallback = <div className="container-x py-24 text-center text-sm text-ink-600">Загрузка…</div>
 
 function titleFor(path: string): string {
   if (path.startsWith('/admin')) return 'Админ-панель AMAXI (демо)'
   if (path === '/service') return 'Автосервис AMAXI (демо-концепт)'
   if (path === '/catalog') return 'Каталог — AMAXI (демо-концепт)'
   if (path === '/cart') return 'Корзина — AMAXI (демо-концепт)'
+  if (path === '/checkout') return 'Оформление заявки — AMAXI (демо-концепт)'
+  if (path === '/account') return 'Мои заявки — AMAXI (демо-концепт)'
   if (path.startsWith('/product/')) return 'Товар — AMAXI (демо-концепт)'
   return 'AMAXI — автозапчасти (демо-концепт)'
 }
@@ -46,6 +53,8 @@ export default function App() {
   if (path === '/service') page = (<><ServicePage /><Contacts onLead={() => openLead()} /></>)
   else if (path === '/catalog') page = <CatalogPage onLead={openLead} />
   else if (path === '/cart') page = <CartPage />
+  else if (path === '/checkout') page = <Suspense fallback={pageFallback}><CheckoutPage /></Suspense>
+  else if (path === '/account') page = <Suspense fallback={pageFallback}><AccountPage /></Suspense>
   else if (path.startsWith('/product/')) page = <ProductPage key={path} id={decodeURIComponent(path.slice('/product/'.length))} onLead={openLead} />
   else if (path === '/') page = (
     <>

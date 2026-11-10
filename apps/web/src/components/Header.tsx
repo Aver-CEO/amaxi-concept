@@ -4,7 +4,7 @@ import { Menu, Phone, X, ArrowUpRight } from 'lucide-react'
 import { CONTACTS } from '../data/content'
 import { Link, usePath } from '../lib/route'
 import { useCart } from '../lib/cart'
-import { ShoppingCart } from 'lucide-react'
+import { ClipboardList, ShoppingCart } from 'lucide-react'
 
 export const NAV = [
   { href: '/catalog', label: 'Каталог' },
@@ -48,13 +48,17 @@ export default function Header({ onLead }: { onLead: () => void }) {
   return (
     <header className={`sticky top-0 z-50 border-b transition-colors ${scrolled ? 'border-ink-800 bg-ink-950/95 backdrop-blur' : 'border-transparent bg-ink-950'}`}>
       <div className="container-x flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-3"><Logo /><span className="rounded-full border border-white/15 px-2.5 py-0.5 whitespace-nowrap text-[11px] font-semibold text-ink-400"><span className="sm:hidden">Демо-проект</span><span className="hidden sm:inline">Демонстрационный проект</span></span></div>
+        <div className="flex items-center gap-3"><Logo /><span className="rounded-full border border-white/15 px-2.5 py-0.5 whitespace-nowrap text-[11px] font-semibold text-ink-400"><span className="xl:hidden">Демо-проект</span><span className="hidden xl:inline">Демонстрационный проект</span></span></div>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Основная навигация">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined} className={`whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition hover:bg-ink-800 hover:text-white ${path === n.href ? 'text-amaxi-400' : 'text-ink-400'}`}>{n.label}</Link>
           ))}
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          <Link href="/account" aria-label="Мои заявки (демо)" title="Мои заявки (демо)" aria-current={path === '/account' ? 'page' : undefined}
+            className={`hidden size-10 place-items-center rounded-lg transition sm:grid hover:bg-ink-800 ${path === '/account' ? 'text-amaxi-400' : 'text-white'}`}>
+            <ClipboardList size={21} />
+          </Link>
           <Link href="/cart" aria-label={`Корзина, товаров: ${count}`} className="relative grid size-10 place-items-center rounded-lg text-white transition hover:bg-ink-800">
             <ShoppingCart size={22} />
             {count > 0 && <span data-testid="header-cart-count" className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-amaxi-400 px-1 text-[11px] font-extrabold leading-5 text-ink-950">{count}</span>}
@@ -90,6 +94,10 @@ export default function Header({ onLead }: { onLead: () => void }) {
                     {n.label} <ArrowUpRight size={18} className="text-amaxi-400" />
                   </Link>
                 ))}
+                <Link href="/account" onClick={() => setOpen(false)}
+                  className="flex items-center justify-between border-b border-ink-800 py-4 text-lg font-bold text-white">
+                  Мои заявки <ArrowUpRight size={18} className="text-amaxi-400" />
+                </Link>
               </nav>
               <div className="mt-auto space-y-3">
                 <a href={CONTACTS.phoneHref} className="flex items-center justify-center gap-2 rounded-field border border-ink-800 py-3.5 font-bold text-white">

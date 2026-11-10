@@ -1,4 +1,4 @@
-import { Info, ShoppingCart, Trash2 } from 'lucide-react'
+import { ArrowRight, Info, ShoppingCart, Trash2 } from 'lucide-react'
 import { availableQty, fmtPrice, getProduct } from '../lib/catalog'
 import { useCart } from '../lib/cart'
 import { Link } from '../lib/route'
@@ -71,12 +71,14 @@ export default function CartPage() {
                 <div className="flex justify-between"><dt className="text-ink-600">Товаров</dt><dd className="font-semibold" data-testid="cart-count">{cart.count} шт.</dd></div>
                 <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Сумма (демо)</dt><dd className="text-2xl font-extrabold tracking-tight" data-testid="cart-total">{fmtPrice(cart.total)}</dd></div>
               </dl>
-              <button disabled aria-disabled className="mt-5 h-13 w-full cursor-not-allowed rounded-field bg-paper-200 py-3.5 font-extrabold text-ink-600">Оформить заказ</button>
+              <Link href="/checkout" data-testid="cart-checkout" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-field bg-amaxi-400 font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98]">
+                Перейти к оформлению <ArrowRight size={18} />
+              </Link>
               <p className="mt-3 flex gap-2 rounded-field bg-amaxi-400/15 p-3 text-sm">
                 <Info size={16} className="mt-0.5 shrink-0" />
-                Оформление заказов будет доступно после подключения торговой системы.
+                Заявка будет демонстрационной: в магазин она не уйдёт, оплата не нужна.
               </p>
-              <p className="mt-3 text-xs text-ink-600">Корзина не резервирует товар и не меняет остатки.</p>
+              <p className="mt-3 text-xs text-ink-600">Корзина и заявка не резервируют товар и не меняют остатки.</p>
               <button onClick={cart.clear} className="mt-4 text-sm font-bold underline underline-offset-4 hover:text-ink-600">Очистить корзину</button>
             </aside>
           </div>
