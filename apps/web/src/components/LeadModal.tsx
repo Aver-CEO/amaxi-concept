@@ -60,7 +60,7 @@ export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClos
             <label htmlFor="lead-comment" className="mb-1.5 block text-sm font-semibold">Комментарий</label>
             <textarea id="lead-comment" name="comment" rows={3} className={field} />
           </div>
-          <button type="submit" className="w-full rounded-field bg-amaxi-400 px-6 py-3.5 font-extrabold text-ink-950 transition hover:bg-amaxi-500">
+          <button type="submit" className="w-full rounded-field bg-amaxi-400 px-6 py-3.5 font-bold text-ink-950 transition hover:bg-amaxi-500">
             Отправить (демо)
           </button>
         </form>

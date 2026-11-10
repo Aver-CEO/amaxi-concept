@@ -2,11 +2,11 @@ import { useEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { X } from 'lucide-react'
 
-export function DemoBadge({ children = 'ДЕМО', dark = false }: { children?: ReactNode; dark?: boolean }) {
+export function DemoBadge({ children = 'Демо', dark = false }: { children?: ReactNode; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider ${
-        dark ? 'bg-amaxi-400/15 text-amaxi-400' : 'bg-ink-950 text-amaxi-400'
+      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+        dark ? 'bg-amaxi-400/15 text-amaxi-400' : 'bg-amaxi-50 text-ink-950 ring-1 ring-amaxi-400/60'
       }`}
     >
       {children}
@@ -57,12 +57,12 @@ export function Modal({
           <motion.div
             ref={panelRef}
             role="dialog" aria-modal="true" aria-label={title}
-            className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-[28px] bg-paper-0 p-6 shadow-2xl sm:rounded-[28px] sm:p-8 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}
+            className={`max-h-[92dvh] w-full overflow-y-auto rounded-t-panel bg-paper-0 p-6 shadow-2xl sm:rounded-panel sm:p-8 ${wide ? 'sm:max-w-2xl' : 'sm:max-w-lg'}`}
             initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}
             transition={{ type: 'spring', damping: 28, stiffness: 320 }}
           >
             <div className="mb-5 flex items-start justify-between gap-4">
-              <h2 className="text-xl font-extrabold tracking-tight">{title}</h2>
+              <h2 className="text-xl font-bold tracking-tight">{title}</h2>
               <button onClick={onClose} aria-label="Закрыть"
                 className="grid size-9 shrink-0 place-items-center rounded-full bg-paper-50 transition hover:bg-paper-200">
                 <X size={18} />

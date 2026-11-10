@@ -36,9 +36,9 @@ export default function AdminApp() {
       <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 bg-ink-950 px-3 text-white sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden><rect width="32" height="32" rx="8" fill="#ffc400" /><path d="M6 24 16 7l10 17h-5l-5-9-5 9z" fill="#0d0f12" /></svg>
-          <span className="font-extrabold tracking-tight">AMAXI</span>
+          <span className="font-bold tracking-tight">AMAXI</span>
           <span className="hidden text-sm text-ink-400 sm:inline">Управление складом</span>
-          <span className="rounded-md bg-amaxi-400 px-2 py-0.5 text-[11px] font-extrabold text-ink-950">ДЕМО</span>
+          <span className="rounded-md bg-amaxi-400 px-2 py-0.5 text-[11px] font-bold text-ink-950">ДЕМО</span>
         </div>
         <div className="flex items-center gap-2">
           <button onClick={() => setConfirmReset(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-ink-400 transition hover:bg-ink-800 hover:text-white">

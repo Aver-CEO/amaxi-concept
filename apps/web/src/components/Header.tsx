@@ -20,7 +20,7 @@ export function Logo({ light = true }: { light?: boolean }) {
         <rect width="32" height="32" rx="9" fill="#ffc400" />
         <path d="M6 24 16 7l10 17h-5l-5-9-5 9z" fill="#0d0f12" />
       </svg>
-      <span className={`text-xl font-extrabold tracking-tight ${light ? 'text-white' : 'text-ink-950'}`}>AMAXI</span>
+      <span className={`text-xl font-bold tracking-tight ${light ? 'text-white' : 'text-ink-950'}`}>AMAXI</span>
     </Link>
   )
 }
@@ -61,12 +61,12 @@ export default function Header({ onLead }: { onLead: () => void }) {
           </Link>
           <Link href="/cart" aria-label={`Корзина, товаров: ${count}`} className="relative grid size-10 place-items-center rounded-lg text-white transition hover:bg-ink-800">
             <ShoppingCart size={22} />
-            {count > 0 && <span data-testid="header-cart-count" className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-amaxi-400 px-1 text-[11px] font-extrabold leading-5 text-ink-950">{count}</span>}
+            {count > 0 && <span data-testid="header-cart-count" className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-full bg-amaxi-400 px-1 text-[11px] font-bold leading-5 text-ink-950">{count}</span>}
           </Link>
           <a href={CONTACTS.phoneHref} className="hidden items-center gap-2 whitespace-nowrap px-2 text-sm font-bold text-white transition hover:text-amaxi-400 2xl:flex">
             <Phone size={16} /> {CONTACTS.phoneDisplay}
           </a>
-          <button onClick={onLead} className="hidden whitespace-nowrap rounded-field bg-amaxi-400 px-4 py-2.5 text-sm font-extrabold text-ink-950 transition hover:bg-amaxi-500 sm:block">
+          <button onClick={onLead} className="hidden whitespace-nowrap rounded-field bg-amaxi-400 px-4 py-2.5 text-sm font-bold text-ink-950 transition hover:bg-amaxi-500 sm:block">
             Подобрать запчасть
           </button>
           <button onClick={() => setOpen(true)} aria-label="Открыть меню" aria-expanded={open}
@@ -103,7 +103,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
                 <a href={CONTACTS.phoneHref} className="flex items-center justify-center gap-2 rounded-field border border-ink-800 py-3.5 font-bold text-white">
                   <Phone size={18} /> {CONTACTS.phoneDisplay}
                 </a>
-                <button onClick={() => { setOpen(false); onLead() }} className="w-full rounded-field bg-amaxi-400 py-3.5 font-extrabold text-ink-950">Подобрать запчасть</button>
+                <button onClick={() => { setOpen(false); onLead() }} className="w-full rounded-field bg-amaxi-400 py-3.5 font-bold text-ink-950">Подобрать запчасть</button>
               </div>
             </motion.aside>
           </motion.div>

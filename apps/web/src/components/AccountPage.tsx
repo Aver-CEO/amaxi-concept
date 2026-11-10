@@ -21,10 +21,10 @@ function OrderCard({ o, fresh }: { o: DemoOrder; fresh: boolean }) {
       className={`overflow-hidden rounded-card border bg-paper-0 ${fresh ? 'border-ink-950 shadow-[0_20px_40px_-24px_rgba(13,15,18,0.45)]' : 'border-paper-200'}`}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-paper-200 bg-paper-50/70 px-5 py-4">
         <div>
-          <p className="font-mono text-lg font-extrabold tracking-tight" data-testid="order-number">{o.number}</p>
+          <p className="font-mono text-lg font-bold tracking-tight" data-testid="order-number">{o.number}</p>
           <p className="mt-0.5 text-sm text-ink-600"><time dateTime={o.createdAt}>{fmtDate(o.createdAt)}</time></p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amaxi-500/50 bg-amaxi-400/20 px-3 py-1 text-xs font-extrabold" data-testid="order-status">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-amaxi-500/50 bg-amaxi-400/20 px-3 py-1 text-xs font-bold" data-testid="order-status">
           <span className="size-1.5 rounded-full bg-amaxi-500" /> Демо-заявка
         </span>
       </div>
@@ -38,7 +38,7 @@ function OrderCard({ o, fresh }: { o: DemoOrder; fresh: boolean }) {
             </span>
             <span className="flex items-baseline justify-between gap-4 sm:contents">
               <span className="text-ink-600">{l.qty} × {fmtPrice(l.price)}</span>
-              <span className="font-extrabold sm:w-28 sm:text-right">{fmtPrice(l.qty * l.price)}</span>
+              <span className="font-bold sm:w-28 sm:text-right">{fmtPrice(l.qty * l.price)}</span>
             </span>
           </li>
         ))}
@@ -50,7 +50,7 @@ function OrderCard({ o, fresh }: { o: DemoOrder; fresh: boolean }) {
         </span>
         <span className="text-right">
           <span className="mr-2 text-sm text-ink-600">{o.itemsCount} {plural(o.itemsCount, ['товар', 'товара', 'товаров'])}, сумма (демо)</span>
-          <span className="text-xl font-extrabold tracking-tight" data-testid="order-total">{fmtPrice(o.total)}</span>
+          <span className="text-xl font-bold tracking-tight" data-testid="order-total">{fmtPrice(o.total)}</span>
         </span>
       </div>
     </li>
@@ -69,7 +69,7 @@ export default function AccountPage() {
         <div className="container-x py-5 sm:py-7">
           <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Мои заявки' }]} />
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Мои заявки</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Мои заявки</h1>
             <span className="rounded-full border border-paper-200 px-3 py-1 text-xs font-bold text-ink-600">Локальный демо-кабинет</span>
           </div>
           {createdOrder && <CheckoutSteps current={3} />}
@@ -89,7 +89,7 @@ export default function AccountPage() {
           <div role="status" className="mt-5 flex gap-4 rounded-card border border-emerald-200 bg-emerald-50 p-5" data-testid="order-created">
             <CheckCircle2 size={28} className="shrink-0 text-emerald-700" />
             <div>
-              <p className="text-lg font-extrabold">Демо-заявка {createdOrder.number} создана</p>
+              <p className="text-lg font-bold">Демо-заявка {createdOrder.number} создана</p>
               <p className="mt-1 text-sm text-ink-600">Корзина очищена. Остатки не изменились, товар не зарезервирован, оплата не требуется.</p>
             </div>
           </div>
@@ -98,14 +98,14 @@ export default function AccountPage() {
         {orders.length === 0 ? (
           <div className="mt-8 rounded-panel border border-dashed border-paper-200 bg-paper-0 px-6 py-16 text-center" data-testid="orders-empty">
             <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-paper-50"><ClipboardList size={28} /></span>
-            <p className="text-xl font-extrabold">Заявок пока нет</p>
+            <p className="text-xl font-bold">Заявок пока нет</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-ink-600">Соберите корзину в каталоге и оформите демо-заявку. Она появится здесь.</p>
-            <Link href="/catalog" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-7 py-3.5 font-extrabold transition hover:bg-amaxi-500">Перейти в каталог</Link>
+            <Link href="/catalog" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-7 py-3.5 font-bold transition hover:bg-amaxi-500">Перейти в каталог</Link>
           </div>
         ) : (
           <>
             <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
-              <h2 className="text-lg font-extrabold">{orders.length} {plural(orders.length, ['заявка', 'заявки', 'заявок'])}</h2>
+              <h2 className="text-lg font-bold">{orders.length} {plural(orders.length, ['заявка', 'заявки', 'заявок'])}</h2>
               {confirmClear ? (
                 <span className="flex items-center gap-3 text-sm">
                   <span className="text-ink-600">Удалить все демо-заявки из браузера?</span>

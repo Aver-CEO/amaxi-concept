@@ -45,7 +45,7 @@ export default function Overview() {
       <div className="mt-5 grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
         <section className={panel}>
           <div className="flex items-center justify-between border-b border-paper-200 px-4 py-3">
-            <h2 className="font-extrabold">Последние операции</h2>
+            <h2 className="font-bold">Последние операции</h2>
             <Link href="/admin/history" className="text-sm font-bold underline underline-offset-4">Вся история</Link>
           </div>
           {inv.movements.length === 0 ? (
@@ -67,7 +67,7 @@ export default function Overview() {
 
         <section className={panel}>
           <div className="flex items-center justify-between border-b border-paper-200 px-4 py-3">
-            <h2 className="font-extrabold">Требуют внимания</h2>
+            <h2 className="font-bold">Требуют внимания</h2>
             <Link href="/admin/stock" className="text-sm font-bold underline underline-offset-4">Остатки</Link>
           </div>
           {attention.length === 0 ? <p className="p-6 text-sm text-ink-600">Все позиции в наличии.</p> : (

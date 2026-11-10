@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { availableOf, LOCATIONS, type LocationId, type MovementType, type StockLevel, type StockMovement } from '@amaxi/domain'
 import { LOW_STOCK_THRESHOLD, levelOf, totalAvailableOf } from '@amaxi/domain'
 import type { Product } from '../data/products'
-import { PartArt } from '../components/Parts'
+import { PartArt, artFor } from '../components/Parts'
 
 export const fmtDateTime = (iso: string) =>
   new Date(iso).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' })
@@ -41,8 +41,8 @@ export function StatusBadge({ available }: { available: number }) {
 
 export function Thumb({ p, size = 'size-11' }: { p: Product; size?: string }) {
   return (
-    <span className={`relative block ${size} shrink-0 overflow-hidden rounded-lg bg-[radial-gradient(circle_at_50%_35%,#2c323c,#14171c_75%)]`}>
-      <PartArt name={p.art} className="absolute inset-0 m-auto h-[88%] w-[88%]" />
+    <span className={`art-tile ${size} shrink-0 rounded-md`}>
+      <PartArt name={artFor(p)} className="absolute inset-0 m-auto h-[92%] w-[92%]" />
     </span>
   )
 }
@@ -55,7 +55,7 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: string;
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">{title}</h1>
+        <h1 className="text-xl font-bold tracking-tight sm:text-2xl">{title}</h1>
         {sub && <p className="mt-1 text-sm text-ink-600">{sub}</p>}
       </div>
       {actions}
@@ -65,7 +65,7 @@ export function PageHead({ title, sub, actions }: { title: string; sub?: string;
 
 export const panel = 'rounded-xl border border-paper-200 bg-paper-0'
 export const field = 'h-10 w-full rounded-lg border border-paper-200 bg-paper-0 px-3 text-sm outline-none transition focus:border-ink-950 focus:ring-4 focus:ring-amaxi-400/30'
-export const btnPrimary = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amaxi-400 px-4 text-sm font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98] disabled:opacity-50'
+export const btnPrimary = 'inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amaxi-400 px-4 text-sm font-bold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98] disabled:opacity-50'
 export const btnGhost = 'inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-paper-200 bg-paper-0 px-3 text-sm font-bold transition hover:border-ink-950'
 
 /** Остатки товара по обоим местам. */

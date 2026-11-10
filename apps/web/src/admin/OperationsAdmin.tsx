@@ -145,7 +145,7 @@ export default function OperationsAdmin() {
           </section>
 
           <section className={panel}>
-            <h2 className="border-b border-paper-200 px-4 py-3 text-sm font-extrabold">Последние операции по товару</h2>
+            <h2 className="border-b border-paper-200 px-4 py-3 text-sm font-bold">Последние операции по товару</h2>
             {recent.length === 0 ? <p className="p-4 text-sm text-ink-600">По этому товару операций ещё не было.</p> : (
               <ul className="divide-y divide-paper-200">
                 {recent.map((m) => (

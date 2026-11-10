@@ -24,7 +24,7 @@ function FieldError({ id, msg }: { id: string; msg?: string }) {
 function Section({ icon, title, children }: { icon: ReactNode; title: string; children: ReactNode }) {
   return (
     <fieldset className="rounded-card border border-paper-200 bg-paper-0 p-5 sm:p-6">
-      <legend className="float-left mb-4 flex w-full items-center gap-2.5 text-lg font-extrabold">
+      <legend className="float-left mb-4 flex w-full items-center gap-2.5 text-lg font-bold">
         <span className="grid size-8 place-items-center rounded-full bg-paper-50">{icon}</span>{title}
       </legend>
       <div className="clear-both">{children}</div>
@@ -42,7 +42,7 @@ export function CheckoutSteps({ current }: { current: 1 | 2 | 3 }) {
         return (
           <li key={s} className="flex items-center gap-1.5 sm:gap-2" aria-current={state === 'now' ? 'step' : undefined}>
             {i > 0 && <span className={`h-px w-3 sm:w-8 ${n <= current ? 'bg-ink-950' : 'bg-paper-200'}`} aria-hidden />}
-            <span className={`grid size-6 place-items-center rounded-full text-xs font-extrabold ${state === 'now' ? 'bg-amaxi-400 text-ink-950' : state === 'done' ? 'bg-ink-950 text-white' : 'bg-paper-200 text-ink-600'}`}>{n}</span>
+            <span className={`grid size-6 place-items-center rounded-full text-xs font-bold ${state === 'now' ? 'bg-amaxi-400 text-ink-950' : state === 'done' ? 'bg-ink-950 text-white' : 'bg-paper-200 text-ink-600'}`}>{n}</span>
             <span className={state === 'next' ? 'text-ink-600' : 'font-bold'}>{s}</span>
           </li>
         )
@@ -123,7 +123,7 @@ export default function CheckoutPage() {
       <div className="border-b border-paper-200 bg-paper-0">
         <div className="container-x py-5 sm:py-7">
           <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Корзина', href: '/cart' }, { label: 'Оформление' }]} />
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Оформление заявки</h1>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Оформление заявки</h1>
           <CheckoutSteps current={2} />
         </div>
       </div>
@@ -140,10 +140,10 @@ export default function CheckoutPage() {
         {rows.length === 0 ? (
           <div className="mt-8 rounded-panel border border-dashed border-paper-200 bg-paper-0 px-6 py-16 text-center" data-testid="checkout-empty">
             <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-paper-50"><ShoppingCart size={28} /></span>
-            <p className="text-xl font-extrabold">Оформлять пока нечего</p>
+            <p className="text-xl font-bold">Оформлять пока нечего</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-ink-600">Корзина пуста. Добавьте товары из каталога, а созданные заявки ищите в разделе «Мои заявки».</p>
             <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-              <Link href="/catalog" className="inline-flex justify-center rounded-field bg-amaxi-400 px-7 py-3.5 font-extrabold transition hover:bg-amaxi-500">Перейти в каталог</Link>
+              <Link href="/catalog" className="inline-flex justify-center rounded-field bg-amaxi-400 px-7 py-3.5 font-bold transition hover:bg-amaxi-500">Перейти в каталог</Link>
               <Link href="/account" className="inline-flex justify-center rounded-field border border-paper-200 px-7 py-3.5 font-bold transition hover:border-ink-950">Мои заявки</Link>
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function CheckoutPage() {
                           data-field={i === 0 ? 'fulfillment' : undefined} className="peer sr-only" />
                         <span className={`grid size-10 shrink-0 place-items-center rounded-full ${on ? 'bg-amaxi-400' : 'bg-paper-50'}`}>{o.icon}</span>
                         <span>
-                          <span className="block font-extrabold">{o.title}</span>
+                          <span className="block font-bold">{o.title}</span>
                           <span className="mt-0.5 block text-sm text-ink-600">{o.text}</span>
                         </span>
                         <span className="pointer-events-none absolute inset-0 rounded-card peer-focus-visible:ring-4 peer-focus-visible:ring-amaxi-400/50" aria-hidden />
@@ -232,7 +232,7 @@ export default function CheckoutPage() {
             <aside className="space-y-4 lg:sticky lg:top-24" aria-label="Ваша заявка">
               <div className="rounded-card border border-paper-200 bg-paper-0 p-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <h2 className="text-lg font-extrabold">Ваша заявка</h2>
+                  <h2 className="text-lg font-bold">Ваша заявка</h2>
                   <Link href="/cart" className="text-sm font-bold underline underline-offset-4 hover:text-ink-600">Изменить</Link>
                 </div>
                 <ul className="mt-4 divide-y divide-paper-200" data-testid="checkout-lines">
@@ -243,20 +243,20 @@ export default function CheckoutPage() {
                         <p className="text-sm font-bold leading-snug">{p.name}</p>
                         <p className="mt-0.5 text-xs text-ink-600">{qty} × {fmtPrice(p.price)}</p>
                       </div>
-                      <p className="shrink-0 text-sm font-extrabold">{fmtPrice(p.price * qty)}</p>
+                      <p className="shrink-0 text-sm font-bold">{fmtPrice(p.price * qty)}</p>
                     </li>
                   ))}
                 </ul>
                 <dl className="mt-2 space-y-2 border-t border-paper-200 pt-4 text-sm">
                   <div className="flex justify-between"><dt className="text-ink-600">Товаров</dt><dd className="font-semibold" data-testid="checkout-count">{cart.count} шт.</dd></div>
                   {form.fulfillment === 'delivery' && <div className="flex justify-between"><dt className="text-ink-600">Доставка</dt><dd className="font-semibold">не рассчитывается</dd></div>}
-                  <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Итого (демо)</dt><dd className="text-2xl font-extrabold tracking-tight" data-testid="checkout-total">{fmtPrice(cart.total)}</dd></div>
+                  <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Итого (демо)</dt><dd className="text-2xl font-bold tracking-tight" data-testid="checkout-total">{fmtPrice(cart.total)}</dd></div>
                 </dl>
               </div>
 
               {issues.length > 0 && (
                 <div role="alert" className="rounded-card border border-red-200 bg-red-50 p-4 text-sm" data-testid="checkout-issues">
-                  <p className="flex items-center gap-2 font-extrabold text-red-700"><AlertTriangle size={17} /> Не хватает товара</p>
+                  <p className="flex items-center gap-2 font-bold text-red-700"><AlertTriangle size={17} /> Не хватает товара</p>
                   <ul className="mt-2 space-y-1">
                     {issues.map((i) => (
                       <li key={i.productId}>{i.name}: в корзине {i.requested}, {i.available ? `доступно ${i.available}` : 'нет в наличии'}</li>
@@ -267,14 +267,14 @@ export default function CheckoutPage() {
               )}
 
               <div className="rounded-card bg-ink-950 p-5 text-white">
-                <p className="font-extrabold text-amaxi-400">Это демонстрационная заявка</p>
+                <p className="font-bold text-amaxi-400">Это демонстрационная заявка</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-400">
                   Она сохранится только в этом браузере и никуда не отправится. Оплата не нужна, товар не резервируется.
                   Имя, телефон, адрес и комментарий проверяются, но не сохраняются.
                 </p>
                 {saveError && <p role="alert" className="mt-3 rounded-field bg-red-500/15 p-3 text-sm text-red-200">{saveError}</p>}
                 <button type="submit" disabled={submitting} data-testid="checkout-submit"
-                  className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-field bg-amaxi-400 px-6 font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 disabled:active:scale-100">
+                  className="mt-4 inline-flex h-14 w-full items-center justify-center gap-2 rounded-field bg-amaxi-400 px-6 font-bold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98] disabled:cursor-wait disabled:opacity-80 disabled:active:scale-100">
                   {submitting ? <><Loader2 size={20} className="animate-spin" /> Сохраняем…</> : 'Создать демо-заявку'}
                 </button>
               </div>

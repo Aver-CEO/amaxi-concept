@@ -5,8 +5,7 @@ import { Car, Search, Info } from 'lucide-react'
 const BRANDS = ['Audi', 'BMW', 'Chevrolet', 'Citroën', 'Ford', 'Honda', 'Hyundai', 'Kia', 'Lada (ВАЗ)', 'Mazda', 'Mercedes-Benz', 'Mitsubishi', 'Nissan', 'Opel', 'Peugeot', 'Renault', 'Skoda', 'Subaru', 'Suzuki', 'Toyota', 'Volkswagen', 'Volvo']
 const YEARS = Array.from({ length: 2026 - 1989 }, (_, i) => 2026 - i)
 
-const field =
-  'h-13 w-full rounded-field border border-paper-200 bg-paper-50 px-4 text-base outline-none transition focus:border-ink-950 focus:bg-white focus:ring-4 focus:ring-amaxi-400/30'
+const field = 'field'
 
 export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) => void }) {
   const [done, setDone] = useState<string | null>(null)
@@ -23,12 +22,12 @@ export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) =
   return (
     <section id="vehicle" className="relative z-10 -mt-16 pb-6">
       <div className="container-x">
-        <div className="rounded-panel border border-paper-200 bg-paper-0 p-5 shadow-[0_30px_60px_-30px_rgba(13,15,18,0.35)] sm:p-8">
-          <div className="flex items-start gap-4">
-            <span className="grid size-12 shrink-0 place-items-center rounded-field bg-ink-950 text-amaxi-400"><Car size={24} /></span>
+        <div className="rounded-panel border border-paper-200 bg-paper-0 p-5 shadow-[0_24px_48px_-32px_rgba(27,30,35,0.45)] sm:p-7">
+          <div className="flex items-start gap-3.5">
+            <span className="grid size-11 shrink-0 place-items-center rounded-field bg-amaxi-400 text-ink-950"><Car size={22} /></span>
             <div>
-              <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">Подбор по автомобилю</h2>
-              <p className="mt-1 text-sm text-ink-600">Выберите автомобиль, чтобы увидеть подходящие запчасти.</p>
+              <h2 className="text-xl font-bold sm:text-[22px]">Подбор по автомобилю</h2>
+              <p className="mt-1 text-sm text-ink-600">Укажите марку, модель и год — передадим данные специалисту для подбора.</p>
             </div>
           </div>
           <form onSubmit={submit} noValidate className="mt-6 grid gap-3 md:grid-cols-[1fr_1fr_0.7fr_auto]">
@@ -50,7 +49,7 @@ export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) =
                 {YEARS.map((y) => <option key={y}>{y}</option>)}
               </select>
             </div>
-            <button type="submit" className="inline-flex h-13 items-center justify-center gap-2 self-end rounded-field bg-amaxi-400 px-7 font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98]">
+            <button type="submit" className="btn btn-dark self-end px-6">
               <Search size={18} /> Найти запчасти
             </button>
           </form>
@@ -61,7 +60,7 @@ export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) =
                 <Info size={18} className="mt-0.5 shrink-0 text-ink-950" />
                 <span>Вы выбрали <b className="text-ink-950">{done}</b>. Подбор по автомобилю здесь не выполняется и совместимость не проверялась: он появится после подключения каталога магазина (ABCP). Можно открыть тестовый каталог или передать данные специалисту.</span>
               </p>
-              <button onClick={() => onLead(done)} type="button" className="shrink-0 rounded-field bg-ink-950 px-5 py-3 text-sm font-bold text-white transition hover:bg-ink-800">Передать специалисту</button>
+              <button onClick={() => onLead(done)} type="button" className="btn btn-primary shrink-0 text-sm">Передать специалисту</button>
             </motion.div>
           )}
         </div>

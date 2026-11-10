@@ -13,7 +13,7 @@ export default function CartPage() {
       <div className="border-b border-paper-200 bg-paper-0">
         <div className="container-x py-5 sm:py-7">
           <Breadcrumbs items={[{ label: 'Главная', href: '/' }, { label: 'Корзина' }]} />
-          <h1 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">Корзина</h1>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Корзина</h1>
         </div>
       </div>
 
@@ -29,9 +29,9 @@ export default function CartPage() {
         {rows.length === 0 ? (
           <div className="mt-8 rounded-panel border border-dashed border-paper-200 bg-paper-0 px-6 py-16 text-center">
             <span className="mx-auto mb-4 grid size-16 place-items-center rounded-full bg-paper-50"><ShoppingCart size={28} /></span>
-            <p className="text-xl font-extrabold">Корзина пуста</p>
+            <p className="text-xl font-bold">Корзина пуста</p>
             <p className="mx-auto mt-2 max-w-sm text-sm text-ink-600">Найдите деталь в каталоге и добавьте её в корзину.</p>
-            <Link href="/catalog" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-7 py-3.5 font-extrabold transition hover:bg-amaxi-500">Перейти в каталог</Link>
+            <Link href="/catalog" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-7 py-3.5 font-bold transition hover:bg-amaxi-500">Перейти в каталог</Link>
           </div>
         ) : (
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px] lg:items-start">
@@ -45,7 +45,7 @@ export default function CartPage() {
                     </Link>
                     <div className="flex min-w-0 flex-1 flex-col">
                       <span className="text-xs font-bold text-ink-600">{p.brand}</span>
-                      <Link href={`/product/${p.id}`} className="font-extrabold leading-snug hover:underline">{p.name}</Link>
+                      <Link href={`/product/${p.id}`} className="font-bold leading-snug hover:underline">{p.name}</Link>
                       <span className="mt-0.5 font-mono text-xs text-ink-600">Арт. {p.article}</span>
                       <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
                         <div>
@@ -54,7 +54,7 @@ export default function CartPage() {
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-ink-600">{fmtPrice(p.price)} × {qty}</p>
-                          <p className="text-xl font-extrabold tracking-tight">{fmtPrice(p.price * qty)}</p>
+                          <p className="text-xl font-bold tracking-tight">{fmtPrice(p.price * qty)}</p>
                         </div>
                       </div>
                     </div>
@@ -65,13 +65,13 @@ export default function CartPage() {
             </ul>
 
             <aside className="rounded-card border border-paper-200 bg-paper-0 p-5 lg:sticky lg:top-24" aria-label="Итог">
-              <h2 className="text-lg font-extrabold">Итого</h2>
+              <h2 className="text-lg font-bold">Итого</h2>
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between"><dt className="text-ink-600">Позиций</dt><dd className="font-semibold">{rows.length}</dd></div>
                 <div className="flex justify-between"><dt className="text-ink-600">Товаров</dt><dd className="font-semibold" data-testid="cart-count">{cart.count} шт.</dd></div>
-                <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Сумма (демо)</dt><dd className="text-2xl font-extrabold tracking-tight" data-testid="cart-total">{fmtPrice(cart.total)}</dd></div>
+                <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Сумма (демо)</dt><dd className="text-2xl font-bold tracking-tight" data-testid="cart-total">{fmtPrice(cart.total)}</dd></div>
               </dl>
-              <Link href="/checkout" data-testid="cart-checkout" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-field bg-amaxi-400 font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98]">
+              <Link href="/checkout" data-testid="cart-checkout" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-field bg-amaxi-400 font-bold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98]">
                 Перейти к оформлению <ArrowRight size={18} />
               </Link>
               <p className="mt-3 flex gap-2 rounded-field bg-amaxi-400/15 p-3 text-sm">

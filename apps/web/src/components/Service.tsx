@@ -1,68 +1,57 @@
 import { useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
-import { ArrowRight, CalendarCheck, CheckCircle2, Info, Phone, Wrench } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CheckCircle2, Headset, Info, Phone } from 'lucide-react'
 import { CONTACTS, SERVICES } from '../data/content'
 import { PartArt } from './Parts'
+import { SectionHead } from './Sections'
 import { Link, navigate } from '../lib/route'
-
-const container = { show: { transition: { staggerChildren: 0.06 } } }
-const item = { hidden: { opacity: 0, y: 18 }, show: { opacity: 1, y: 0 } }
 
 /** Блок на главной: «Автосервис AMAXI» */
 export function ServiceTeaser() {
   return (
-    <section id="service-teaser" className="relative overflow-hidden bg-ink-950 py-16 text-white sm:py-20">
-      <div className="hero-grid pointer-events-none absolute inset-0 opacity-60" aria-hidden />
-      <div className="pointer-events-none absolute -right-32 top-10 size-[420px] rounded-full bg-amaxi-400/10 blur-3xl" aria-hidden />
-      <div className="container-x relative">
+    <section id="service-teaser" className="bg-ink-950 py-16 text-white sm:py-20">
+      <div className="container-x">
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-xl">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Автосервис AMAXI</h2>
+            <h2 className="text-[26px] font-bold leading-tight sm:text-[32px]">Автосервис AMAXI</h2>
             <p className="mt-3 text-ink-400">Не только запчасти: обслуживаем и ремонтируем автомобили. Выберите направление и запишитесь заранее.</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <button onClick={() => navigate('/service#booking')} className="inline-flex items-center justify-center gap-2 rounded-field bg-amaxi-400 px-7 py-4 font-extrabold text-ink-950 transition hover:-translate-y-0.5 hover:bg-amaxi-500">
-              <CalendarCheck size={20} /> Записаться в автосервис
+            <button onClick={() => navigate('/service#booking')} className="btn btn-primary">
+              <CalendarCheck size={19} /> Записаться в автосервис
             </button>
-            <Link href="/service" className="inline-flex items-center justify-center gap-2 rounded-field border border-white/15 px-6 py-4 font-bold transition hover:border-white">
-              Все услуги <ArrowRight size={16} />
-            </Link>
+            <Link href="/service" className="btn btn-ghost-dark">Все услуги <ArrowRight size={16} /></Link>
           </div>
         </div>
 
-        <motion.ul
-          className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4"
-          initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }} variants={container}
-        >
+        <ul className="mt-10 grid grid-cols-2 gap-px overflow-hidden rounded-card border border-ink-800 bg-ink-800 lg:grid-cols-4">
           {SERVICES.map((s) => (
-            <motion.li key={s.id} variants={item}>
-              <Link href="/service#services" className="group block h-full overflow-hidden rounded-card border border-white/10 bg-ink-900 transition duration-300 hover:-translate-y-1 hover:border-amaxi-400/60">
-                <span className="relative block aspect-[4/3] bg-[radial-gradient(circle_at_50%_35%,#2c323c,#171a1f_72%)]">
-                  <PartArt name={s.art} className="absolute inset-0 m-auto h-[86%] w-[86%] transition duration-500 group-hover:scale-110 group-hover:-rotate-2" />
+            <li key={s.id} className="bg-ink-950">
+              <Link href="/service#services" className="group flex h-full flex-col p-4 transition-colors hover:bg-ink-900 sm:p-5">
+                <span className="art-dark relative block aspect-[16/10]">
+                  <PartArt name={s.art} className="absolute inset-0 m-auto h-full w-full" />
                 </span>
-                <span className="block p-4">
-                  <span className="block text-sm font-extrabold leading-tight sm:text-base">{s.title}</span>
-                </span>
+                <span className="mt-3 text-sm font-semibold leading-tight sm:text-base">{s.title}</span>
               </Link>
-            </motion.li>
+            </li>
           ))}
-          <motion.li variants={item}>
-            <Link href="/service#booking" className="group flex h-full min-h-40 flex-col justify-between rounded-card bg-amaxi-400 p-5 text-ink-950 transition duration-300 hover:-translate-y-1 hover:bg-amaxi-500">
-              <Wrench size={28} />
+          <li className="bg-ink-950">
+            <Link href="/service#booking" className="group flex h-full min-h-40 flex-col justify-between bg-amaxi-400 p-5 text-ink-950 transition-colors hover:bg-amaxi-500">
+              <CalendarCheck size={26} />
               <span>
-                <span className="block text-lg font-extrabold leading-tight">Предварительная запись</span>
-                <span className="mt-2 inline-flex items-center gap-1.5 text-sm font-bold">Заполнить форму <ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
+                <span className="block text-base font-bold leading-tight sm:text-lg">Предварительная запись</span>
+                <span className="mt-1.5 inline-flex items-center gap-1.5 text-sm font-semibold">Заполнить форму <ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
               </span>
             </Link>
-          </motion.li>
-        </motion.ul>
+          </li>
+        </ul>
       </div>
     </section>
   )
 }
 
-const field =
-  'h-13 w-full rounded-field border border-paper-200 bg-paper-50 px-4 text-base outline-none transition focus:border-ink-950 focus:bg-white focus:ring-4 focus:ring-amaxi-400/30'
+const field = 'field'
+const OTHER = 'Другое / нужна консультация'
 const VIN_RE = /^[A-HJ-NPR-Z0-9]{17}$/
 
 function FieldError({ msg }: { msg?: string }) {
@@ -93,11 +82,11 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
     return (
       <div className="py-10 text-center">
         <CheckCircle2 size={48} className="mx-auto mb-4" />
-        <p className="text-xl font-extrabold">Так выглядела бы успешная запись</p>
+        <p className="text-xl font-bold">Так выглядела бы успешная запись</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-ink-600">
           В рабочей версии заявка уйдёт сотрудникам автосервиса, а время подтвердят отдельно. Сейчас ничего не отправлено и не сохранено.
         </p>
-        <button onClick={() => setSent(false)} className="mt-6 rounded-field bg-ink-950 px-6 py-3 font-bold text-white transition hover:bg-ink-800">Заполнить заново</button>
+        <button onClick={() => setSent(false)} className="btn btn-dark mt-6">Заполнить заново</button>
       </div>
     )
 
@@ -108,7 +97,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
         <select id="b-service" name="service" value={service} onChange={(e) => onService(e.target.value)} className={field} aria-invalid={!!errors.service}>
           <option value="" disabled>Выберите услугу</option>
           {SERVICES.map((s) => <option key={s.id} value={s.title}>{s.title}</option>)}
-          <option value="Другое / нужна консультация">Другое / нужна консультация</option>
+          <option value={OTHER}>{OTHER}</option>
         </select>
         <FieldError msg={errors.service} />
       </div>
@@ -145,7 +134,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="b-comment" className="mb-1.5 block text-sm font-semibold">Что случилось</label>
-        <textarea id="b-comment" name="comment" rows={3} className="w-full rounded-field border border-paper-200 bg-paper-50 px-4 py-3 text-base outline-none transition focus:border-ink-950 focus:bg-white focus:ring-4 focus:ring-amaxi-400/30" />
+        <textarea id="b-comment" name="comment" rows={3} className="field h-auto py-3" />
       </div>
       <div className="sm:col-span-2">
         <label className="flex cursor-pointer items-start gap-3 text-sm">
@@ -154,7 +143,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
         </label>
         <FieldError msg={errors.consent} />
       </div>
-      <button type="submit" className="inline-flex h-14 items-center justify-center gap-2 rounded-field bg-amaxi-400 px-8 font-extrabold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98] sm:col-span-2">
+      <button type="submit" className="btn btn-primary h-13 text-base sm:col-span-2">
         <CalendarCheck size={20} /> Записаться в автосервис
       </button>
     </form>
@@ -171,72 +160,86 @@ export function ServicePage() {
 
   return (
     <>
-      <section className="relative overflow-hidden bg-ink-950 text-white">
-        <div className="hero-grid pointer-events-none absolute inset-0" aria-hidden />
-        <div className="pointer-events-none absolute -left-32 top-0 size-[420px] rounded-full bg-amaxi-400/10 blur-3xl" aria-hidden />
-        <div className="container-x relative grid gap-10 pb-24 pt-12 sm:pt-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-28">
-          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
-            <h1 className="max-w-xl text-[clamp(1.85rem,3.6vw,2.9rem)] font-extrabold leading-[1.12] tracking-tight">Автосервис AMAXI</h1>
-            <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-400 sm:text-lg">
-              Ремонт и обслуживание автомобилей. Выберите услугу и оставьте предварительную заявку.
+      <section className="bg-ink-950 text-white">
+        <div className="container-x grid gap-10 pb-14 pt-10 sm:pt-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-16">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
+            <h1 className="text-display font-bold">Автосервис AMAXI</h1>
+            <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-ink-400 sm:text-lg">
+              Ремонт и обслуживание автомобилей. Выберите услугу и оставьте предварительную заявку — время согласуем отдельно.
             </p>
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <button onClick={() => pick(service)} className="inline-flex items-center justify-center gap-2 rounded-field bg-amaxi-400 px-7 py-4 font-extrabold text-ink-950 transition hover:-translate-y-0.5 hover:bg-amaxi-500">
-                <CalendarCheck size={20} /> Записаться в автосервис
+              <button onClick={() => pick(service)} className="btn btn-primary h-13 px-6 text-base">
+                <CalendarCheck size={19} /> Записаться в автосервис
               </button>
-              <a href={CONTACTS.phoneHref} className="inline-flex items-center justify-center gap-2 rounded-field border border-white/15 px-6 py-4 font-bold transition hover:border-white">
-                <Phone size={18} className="text-amaxi-400" /> {CONTACTS.phoneDisplay}
+              <a href={CONTACTS.phoneHref} className="btn btn-ghost-dark num h-13 px-6 text-base">
+                <Phone size={18} /> {CONTACTS.phoneDisplay}
               </a>
             </div>
-          </motion.div>
-          <motion.div className="hidden lg:block" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.7 }} aria-hidden>
-            <div className="relative mx-auto grid w-full max-w-[440px] grid-cols-2 gap-4">
-              {(['svcWrench', 'svcTuning', 'svcAc', 'svcBody'] as const).map((k, i) => (
-                <div key={k} className={`rounded-2xl border border-white/10 bg-ink-900/80 p-3 backdrop-blur ${i % 2 ? 'translate-y-6' : ''}`}>
-                  <PartArt name={k} className="w-full" />
-                </div>
+            <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления">
+              {SERVICES.map((s) => (
+                <li key={s.id}><button onClick={() => pick(s.title)} className="rounded-full border border-ink-800 px-3 py-1.5 text-[13px] text-ink-400 transition hover:border-ink-400 hover:text-white">{s.title}</button></li>
               ))}
-            </div>
+            </ul>
           </motion.div>
+          <figure className="hidden lg:block" aria-hidden>
+            <div className="art-dark art-reveal"><PartArt name="svcBody" className="w-full" /></div>
+            <figcaption className="mt-2 text-center text-xs text-ink-400">Иллюстрация</figcaption>
+          </figure>
         </div>
       </section>
 
-      <section id="services" className="relative z-10 -mt-12 pb-16 sm:pb-20">
+      <section id="services" className="py-14 sm:py-20">
         <div className="container-x">
-          <div className="rounded-panel border border-paper-200 bg-paper-0 p-5 shadow-[0_30px_60px_-30px_rgba(13,15,18,0.35)] sm:p-8">
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Направления</h2>
-            <p className="mt-2 max-w-xl text-ink-600">Выберите услугу, и она подставится в форму записи. Стоимость и сроки работ называет сервис после осмотра.</p>
-            <motion.ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" initial="hidden" whileInView="show" viewport={{ once: true, margin: '-60px' }} variants={container}>
-              {SERVICES.map((s) => (
-                <motion.li key={s.id} variants={item}>
-                  <button onClick={() => pick(s.title)} className="group flex h-full w-full flex-col overflow-hidden rounded-card border border-paper-200 bg-paper-0 text-left transition duration-300 hover:-translate-y-1 hover:border-ink-950/20 hover:shadow-2xl">
-                    <span className="relative block aspect-[16/10] bg-[radial-gradient(circle_at_50%_35%,#2c323c,#14171c_72%)]">
-                      <PartArt name={s.art} className="absolute inset-0 m-auto h-[88%] w-[88%] transition duration-500 group-hover:scale-110 group-hover:-rotate-2" />
+          <SectionHead title="Направления" text="Выберите услугу — она подставится в форму записи. Стоимость и сроки работ сервис называет после осмотра." />
+          <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+            {SERVICES.map((s) => {
+              const on = service === s.title
+              return (
+                <li key={s.id}>
+                  <button onClick={() => pick(s.title)} aria-pressed={on}
+                    className={`group flex h-full w-full overflow-hidden rounded-card border bg-paper-0 text-left transition-colors duration-200 sm:flex-col ${on ? 'border-ink-950' : 'border-paper-200 hover:border-ink-400'}`}>
+                    <span className="art-tile w-32 shrink-0 sm:aspect-[16/9] sm:w-auto">
+                      <PartArt name={s.art} className="absolute inset-0 m-auto h-[82%] w-[82%]" />
                     </span>
-                    <span className="flex flex-1 flex-col p-5">
-                      <span className="text-lg font-extrabold leading-tight">{s.title}</span>
+                    <span className="flex flex-1 flex-col p-4 sm:p-5">
+                      <span className="text-base font-bold leading-tight sm:text-lg">{s.title}</span>
                       <span className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-600">{s.text}</span>
-                      <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold">Записаться <ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
+                      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                        {on ? <><CheckCircle2 size={16} /> Выбрано для записи</> : <>Записаться <ArrowRight size={16} className="transition group-hover:translate-x-1" /></>}
+                      </span>
                     </span>
                   </button>
-                </motion.li>
-              ))}
-            </motion.ul>
-          </div>
+                </li>
+              )
+            })}
+            <li>
+              <button onClick={() => pick(OTHER)} aria-pressed={service === OTHER}
+                className={`group flex h-full min-h-36 w-full flex-col justify-between rounded-card p-5 text-left text-white transition-colors ${service === OTHER ? 'bg-ink-800 ring-2 ring-amaxi-400' : 'bg-ink-950 hover:bg-ink-800'}`}>
+                <Headset size={24} className="text-amaxi-400" />
+                <span>
+                  <span className="block text-base font-bold leading-tight sm:text-lg">Другая работа или консультация</span>
+                  <span className="mt-1.5 block text-sm text-ink-400">Опишите задачу в форме — сервис подскажет, что нужно.</span>
+                  <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold">
+                    {service === OTHER ? <><CheckCircle2 size={16} /> Выбрано для записи</> : <>Записаться <ArrowRight size={16} className="transition group-hover:translate-x-1" /></>}
+                  </span>
+                </span>
+              </button>
+            </li>
+          </ul>
         </div>
       </section>
 
-      <section id="booking" className="border-t border-paper-200 bg-paper-0 py-16 sm:py-20">
-        <div className="container-x grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <section id="booking" className="border-t border-paper-200 bg-paper-0 py-14 sm:py-20">
+        <div className="container-x grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
           <div>
-            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Предварительная запись</h2>
-            <p className="mt-3 max-w-sm text-ink-600">Укажите услугу, желаемое время и данные автомобиля. Форма работает в демонстрационном режиме.</p>
-            <p className="mt-5 flex max-w-sm gap-3 rounded-field bg-amaxi-400/15 p-4 text-sm">
+            <h2 className="text-[26px] font-bold leading-tight sm:text-[32px]">Предварительная запись</h2>
+            <p className="mt-3 max-w-sm text-ink-600">Укажите услугу, желаемое время и данные автомобиля. Окончательное время согласуется отдельно.</p>
+            <p className="mt-5 flex max-w-sm gap-3 rounded-field border border-amaxi-400/50 bg-amaxi-50 p-4 text-sm">
               <Info size={18} className="mt-0.5 shrink-0" />
-              <span>Данные никуда не отправляются и не сохраняются. Свободное время записи не проверяется.</span>
+              <span>Демонстрационная форма: данные никуда не отправляются и не сохраняются, свободное время не проверяется.</span>
             </p>
           </div>
-          <div className="rounded-panel border border-paper-200 bg-paper-50/60 p-5 sm:p-8">
+          <div className="rounded-panel border border-paper-200 bg-paper-50 p-5 sm:p-7">
             <BookingForm service={service} onService={setService} />
           </div>
         </div>

@@ -7,7 +7,6 @@ import Header from './components/Header'
 import Hero from './components/Hero'
 import LeadModal, { type LeadTopic } from './components/LeadModal'
 import VehicleFinder from './components/VehicleFinder'
-import { PartDefs } from './components/Parts'
 import { ServiceTeaser, ServicePage } from './components/Service'
 import CatalogPage from './components/CatalogPage'
 import ProductPage from './components/ProductPage'
@@ -68,8 +67,8 @@ export default function App() {
   )
   else page = (
     <div className="container-x py-24 text-center">
-      <h1 className="text-2xl font-extrabold">Страница не найдена</h1>
-      <Link href="/" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-6 py-3 font-extrabold">На главную</Link>
+      <h1 className="text-2xl font-bold">Страница не найдена</h1>
+      <Link href="/" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-6 py-3 font-bold">На главную</Link>
     </div>
   )
 
@@ -77,7 +76,6 @@ export default function App() {
     return (
       <CartProvider>
         <MotionConfig reducedMotion="user">
-          <PartDefs />
           <Suspense fallback={<p className="p-6 text-sm">Загрузка админ-панели…</p>}><AdminApp /></Suspense>
         </MotionConfig>
       </CartProvider>
@@ -86,7 +84,6 @@ export default function App() {
   return (
     <CartProvider>
       <MotionConfig reducedMotion="user">
-        <PartDefs />
         <Header onLead={() => openLead()} />
         <main>{page}</main>
         <Footer />
