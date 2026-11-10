@@ -25,7 +25,8 @@ export default function StockAdmin() {
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Статус" className={field}><option value="">Все позиции</option><option value="out">Нет в наличии</option><option value="low">Низкий остаток</option><option value="ok">В наличии</option></select>
       </div>
 
-      <div className={`${panel} overflow-x-auto`}>
+      <StockCards rows={rows} />
+      <div className={`${panel} hidden overflow-x-auto md:block`}>
         <table className="w-full min-w-[900px] text-sm">
           <thead className="border-b border-paper-200 bg-paper-50 text-xs text-ink-600">
             <tr>
@@ -59,5 +60,37 @@ export default function StockAdmin() {
         </table>
       </div>
     </>
+  )
+}
+
+type Row = { p: ReturnType<typeof getProducts>[number] } & ReturnType<typeof stockRow>
+
+/** Телефон: карточки вместо широкой таблицы, чтобы цифры были видны без прокрутки вбок. */
+function StockCards({ rows }: { rows: Row[] }) {
+  if (!rows.length) return <p className={`${panel} p-6 text-center text-sm text-ink-600 md:hidden`}>Ничего не найдено.</p>
+  return (
+    <ul className="space-y-2 md:hidden" data-testid="stock-cards">
+      {rows.map((r) => (
+        <li key={r.p.id} className={`${panel} p-3`}>
+          <div className="flex items-start gap-3">
+            <Thumb p={r.p} size="size-10" />
+            <div className="min-w-0 flex-1">
+              <p className="line-clamp-2 text-sm font-semibold leading-snug">{r.p.name}</p>
+              <p className="font-mono text-xs text-ink-600">{r.p.article}</p>
+            </div>
+            <StatusBadge available={r.available} />
+          </div>
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="rounded-lg bg-paper-50 py-1.5"><dt className="text-ink-600">Магазин</dt><dd className="font-mono text-base font-bold">{r.storeAvail}</dd>{r.store.reserved > 0 && <dd className="text-ink-600">резерв {r.store.reserved}</dd>}</div>
+            <div className="rounded-lg bg-paper-50 py-1.5"><dt className="text-ink-600">Склад</dt><dd className="font-mono text-base font-bold">{r.whAvail}</dd>{r.warehouse.reserved > 0 && <dd className="text-ink-600">резерв {r.warehouse.reserved}</dd>}</div>
+            <div className="rounded-lg bg-ink-950 py-1.5 text-white"><dt className="text-ink-400">Доступно</dt><dd className="font-mono text-base font-bold">{r.available}</dd></div>
+          </dl>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Link href={`/admin/transfers?type=receipt&product=${r.p.id}`} className={btnGhost}>+ Приход</Link>
+            <Link href={`/admin/transfers?type=transfer&product=${r.p.id}`} className={btnGhost}>Переместить</Link>
+          </div>
+        </li>
+      ))}
+    </ul>
   )
 }

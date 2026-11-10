@@ -78,20 +78,20 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
               </p>
             )}
 
-            <div className="mt-5 overflow-hidden rounded-card border border-paper-200">
-              <table className="num w-full text-sm">
-                <caption className="border-b border-paper-200 bg-paper-50 px-4 py-2.5 text-left text-[13px] font-semibold">Наличие по точкам</caption>
-                <thead className="whitespace-nowrap text-left text-xs text-ink-600"><tr><th className="px-4 py-2 font-medium">Место</th><th className="px-2 py-2 text-right font-medium">Остаток</th><th className="px-2 py-2 text-right font-medium">В резерве</th><th className="px-4 py-2 text-right font-medium">Доступно</th></tr></thead>
+            <div className="mt-5 overflow-x-auto rounded-card border border-paper-200">
+              <table className="num w-full text-[13px] sm:text-sm">
+                <caption className="border-b border-paper-200 bg-paper-50 px-3 py-2.5 sm:px-4 text-left text-[13px] font-semibold">Наличие по точкам</caption>
+                <thead className="whitespace-nowrap text-left text-xs text-ink-600"><tr><th className="px-2.5 py-2 font-medium sm:px-4">Место</th><th className="px-1.5 py-2 text-right font-medium sm:px-2">Остаток</th><th className="px-1.5 py-2 text-right font-medium sm:px-2">Резерв</th><th className="px-2.5 py-2 text-right font-medium sm:px-4">Доступно</th></tr></thead>
                 <tbody>
                   {LOCATIONS.map((loc) => {
                     const l = levels.find((x) => x.locationId === loc.id)
                     const a = l ? availableOf(l) : 0
                     return (
                       <tr key={loc.id} className="border-t border-paper-200">
-                        <td className="px-4 py-2.5 font-medium">{loc.name}</td>
-                        <td className="px-2 py-2.5 text-right">{l?.onHand ?? 0}</td>
-                        <td className="px-2 py-2.5 text-right text-ink-600">{l?.reserved ?? 0}</td>
-                        <td className={`px-4 py-2.5 text-right font-semibold ${a === 0 ? 'text-ink-500' : ''}`}>{a}</td>
+                        <td className="px-2.5 py-2.5 font-medium sm:px-4">{loc.name}</td>
+                        <td className="px-1.5 py-2.5 text-right sm:px-2">{l?.onHand ?? 0}</td>
+                        <td className="px-1.5 py-2.5 text-right text-ink-600 sm:px-2">{l?.reserved ?? 0}</td>
+                        <td className={`px-2.5 py-2.5 text-right font-semibold sm:px-4 ${a === 0 ? 'text-ink-500' : ''}`}>{a}</td>
                       </tr>
                     )
                   })}

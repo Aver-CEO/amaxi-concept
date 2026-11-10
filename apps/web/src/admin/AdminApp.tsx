@@ -50,7 +50,7 @@ export default function AdminApp() {
           <button onClick={() => setConfirmReset(true)} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold text-ink-400 transition hover:bg-ink-800 hover:text-white">
             <RotateCcw size={15} /> <span className="hidden sm:inline">Сбросить демо-базу</span>
           </button>
-          <Link href="/" className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-white/10 px-3 text-sm font-bold transition hover:bg-white/20"><ArrowLeft size={15} /> В магазин</Link>
+          <Link href="/" className="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white/10 px-3 text-sm font-bold transition hover:bg-white/20"><ArrowLeft size={15} /> В магазин</Link>
         </div>
       </header>
 
