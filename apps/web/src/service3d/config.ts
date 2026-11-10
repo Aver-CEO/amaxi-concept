@@ -42,7 +42,21 @@ export const CAMERA = {
   parallax: 0.25,
 }
 
-export type ZoneId = 'maintenance' | 'locksmith' | 'glass' | 'electric' | 'ac' | 'body'
+export type ZoneId = 'maintenance' | 'locksmith' | 'glass' | 'electric' | 'ac' | 'body' | 'tuning'
+
+/** Контур зоны на фото (координаты в пикселях кадра PHOTO.width × PHOTO.height). */
+export type PhotoShape =
+  | { kind: 'circle'; cx: number; cy: number; r: number }
+  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; rotate?: number }
+  | { kind: 'poly'; points: [number, number][] }
+
+/**
+ * Фото автомобиля для первого экрана автосервиса (пока нет 3D-модели).
+ * Unsplash, автор Samuele Errico Piccarini — https://unsplash.com/photos/black-sedan-FMbWFDiVRPs
+ * (Unsplash License; подробности — docs/ASSETS.md). Кадр 1880×950 вырезан из 2000×1250 со смещением (60, 300).
+ * Если фото заменить, контуры и точки в ZONES[].photo нужно перерисовать под новый кадр.
+ */
+export const PHOTO = { width: 1880, height: 950, base: '/service/service-car' }
 
 export type Zone = {
   id: ZoneId
@@ -58,15 +72,39 @@ export type Zone = {
    *     координаты точки попадут в консоль, их можно вставить сюда.
    */
   anchor: [number, number, number]
+  /** Зона на фото: точка метки (в пикселях кадра) и контур подсветки. */
+  photo: { spot: [number, number]; shape: PhotoShape }
 }
 
 export const ZONES: Zone[] = [
-  { id: 'maintenance', service: 'Техническое обслуживание', text: 'Плановое ТО, замена масла, фильтров и жидкостей.', anchor: [1.6, 1.0, 0] },
-  { id: 'locksmith', service: 'Слесарные работы', text: 'Подвеска, рулевое управление и тормозная система.', anchor: [1.4, 0.36, 0.85] },
-  { id: 'glass', service: 'Стёкла и тонировка', text: 'Замена и ремонт стёкол, тонирование.', anchor: [0.55, 1.3, 0] },
-  { id: 'electric', service: 'Автоэлектрика', text: 'Диагностика и ремонт электрооборудования, свет.', anchor: [2.2, 0.75, 0.6] },
-  { id: 'ac', service: 'Обслуживание кондиционера', text: 'Диагностика, заправка и обслуживание климатической системы.', anchor: [2.3, 0.45, 0] },
-  { id: 'body', service: 'Кузовные работы', text: 'Ремонт и окраска кузовных элементов.', anchor: [-0.6, 0.7, 0.9] },
+  {
+    id: 'maintenance', service: 'Техническое обслуживание', text: 'Плановое ТО, замена масла, фильтров и жидкостей.', anchor: [1.6, 1.0, 0],
+    photo: { spot: [1400, 400], shape: { kind: 'poly', points: [[1170, 345], [1340, 368], [1500, 402], [1600, 426], [1662, 448], [1636, 462], [1470, 436], [1300, 408], [1190, 382]] } },
+  },
+  {
+    id: 'locksmith', service: 'Слесарные работы', text: 'Подвеска, рулевое управление и тормозная система.', anchor: [1.4, 0.36, 0.85],
+    photo: { spot: [1468, 560], shape: { kind: 'circle', cx: 1468, cy: 560, r: 112 } },
+  },
+  {
+    id: 'glass', service: 'Стёкла и тонировка', text: 'Замена и ремонт стёкол, тонирование.', anchor: [0.55, 1.3, 0],
+    photo: { spot: [840, 290], shape: { kind: 'poly', points: [[525, 315], [600, 273], [700, 248], [820, 237], [950, 240], [1050, 260], [1120, 310], [1172, 342], [1120, 337], [845, 329], [540, 329]] } },
+  },
+  {
+    id: 'electric', service: 'Автоэлектрика', text: 'Диагностика и ремонт электрооборудования, свет.', anchor: [2.2, 0.75, 0.6],
+    photo: { spot: [1612, 436], shape: { kind: 'ellipse', cx: 1640, cy: 446, rx: 62, ry: 26, rotate: 18 } },
+  },
+  {
+    id: 'ac', service: 'Обслуживание кондиционера', text: 'Диагностика, заправка и обслуживание климатической системы.', anchor: [2.3, 0.45, 0],
+    photo: { spot: [1700, 552], shape: { kind: 'ellipse', cx: 1676, cy: 522, rx: 62, ry: 34 } },
+  },
+  {
+    id: 'body', service: 'Кузовные работы', text: 'Ремонт и окраска кузовных элементов.', anchor: [-0.6, 0.7, 0.9],
+    photo: { spot: [840, 430], shape: { kind: 'poly', points: [[500, 342], [1120, 347], [1170, 392], [1180, 500], [585, 500], [545, 462], [500, 405]] } },
+  },
+  {
+    id: 'tuning', service: 'Тюнинг', text: 'Доработка автомобиля и установка дополнительного оборудования.', anchor: [-1.4, 0.36, 0.85],
+    photo: { spot: [470, 555], shape: { kind: 'circle', cx: 470, cy: 555, r: 112 } },
+  },
 ]
 
 export const zoneByService = (title: string) => ZONES.find((z) => z.service === title)

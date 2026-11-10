@@ -186,7 +186,7 @@ export default function Hero({ onLead }: Props) {
       <HeroVisual />
 
       <div className="container-x relative pb-24 pt-12 sm:pt-16 lg:pb-28 lg:pt-20">
-        <motion.div className="max-w-[880px]" variants={intro} initial="hidden" animate="show">
+        <motion.div className="max-w-[880px] lg:max-w-[620px]" variants={intro} initial="hidden" animate="show">
           <motion.h1 variants={introItem} className="max-w-[16em] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
           <motion.p variants={introItem} className="mt-4 max-w-[36em] text-base leading-relaxed text-ink-400 sm:text-lg">
             Ищите по артикулу, марке автомобиля или VIN. Если сомневаетесь в подборе, его проверит специалист магазина.

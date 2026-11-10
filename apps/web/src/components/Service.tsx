@@ -205,6 +205,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
 export function ServicePage() {
   const [service, setService] = useState('')
   const [tagZone, setTagZone] = useState<ZoneId | null>(null)
+  const [zone, setZone] = useState<ZoneId | null>(null) // выбранная зона на автомобиле первого экрана
   const pick = (title: string) => {
     setService(title)
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -213,7 +214,7 @@ export function ServicePage() {
   return (
     <>
       <section className="bg-ink-950 text-white">
-        <div className="container-x grid gap-8 pb-14 pt-10 sm:pt-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-10 lg:pb-16">
+        <div className="container-x grid gap-8 pb-14 pt-10 sm:pt-14 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-8 lg:pb-16">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
             <h1 className="text-display font-bold">Автосервис AMAXI</h1>
             <p className="mt-4 max-w-[28.4em] text-base leading-relaxed text-ink-400 sm:text-lg">
@@ -232,15 +233,21 @@ export function ServicePage() {
               <span className="inline-flex items-center gap-1.5"><Clock size={15} /> {CONTACTS.hours}</span>
             </p>
             <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления">
-              {SERVICES.map((s) => (
-                <li key={s.id}><button onClick={() => pick(s.title)}
-                  onPointerEnter={(e) => { if (e.pointerType === 'mouse') setTagZone(zoneByService(s.title)?.id ?? null) }} onPointerLeave={() => setTagZone(null)}
-                  onFocus={() => setTagZone(zoneByService(s.title)?.id ?? null)} onBlur={() => setTagZone(null)} className="rounded-full border border-ink-800 px-3 py-1.5 text-[13px] text-ink-400 transition hover:border-ink-400 hover:text-white">{s.title}</button></li>
-              ))}
+              {SERVICES.map((s) => {
+                const id = zoneByService(s.title)?.id ?? null
+                const on = !!id && zone === id
+                return (
+                  <li key={s.id}><button type="button" aria-pressed={on} data-testid={`tag-${s.id}`}
+                    onClick={() => (id ? setZone(on ? null : id) : pick(s.title))}
+                    onPointerEnter={(e) => { if (e.pointerType === 'mouse') setTagZone(id) }} onPointerLeave={() => setTagZone(null)}
+                    onFocus={() => setTagZone(id)} onBlur={() => setTagZone(null)}
+                    className={`rounded-full border px-3 py-1.5 text-[13px] transition ${on ? 'border-amaxi-400 bg-amaxi-400/10 text-white' : 'border-ink-800 text-ink-400 hover:border-ink-400 hover:text-white'}`}>{s.title}</button></li>
+                )
+              })}
             </ul>
           </motion.div>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}>
-            <ServiceHero3D onBook={pick} externalZone={tagZone} />
+            <ServiceHero3D selected={zone} onSelect={setZone} externalZone={tagZone} onBook={pick} />
           </motion.div>
         </div>
       </section>

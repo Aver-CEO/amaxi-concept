@@ -122,20 +122,52 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .lift { transition: transform .25s cubic-bezier(.2,.7,.2,1), border-color .2s, background-color .2s; }
 .lift:hover { transform: translateY(-4px); }
 
-/* ---------- Первый экран: фотография + техничная сетка ---------- */
-/* Фото — атмосфера во всю ширину: фара справа, слева под текстом почти графит. Без CSS-фильтров и анимаций. */
-.hero-bg-photo { object-position: 62% 58%; opacity: .55; }
-@media (min-width: 1024px) { .hero-bg-photo { object-position: 70% 62%; opacity: .7; } }
+/* ---------- Первый экран главной: кинематографичное фото справа ---------- */
+/* Рамка фото: на телефоне — весь экран под текстом, на десктопе — правые ~64%, слева растворяется в графите. */
+.hero-photo-frame { position: absolute; inset: 0; container-type: size; overflow: hidden; opacity: .5; }
+@media (min-width: 1024px) {
+  .hero-photo-frame {
+    left: auto; width: 64%; opacity: 1;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+  }
+}
+/* «Обложка» с пропорциями снимка 1600×1066: работает как object-fit: cover, но позволяет ставить слои в процентах снимка. */
+.hero-photo-box {
+  --w: max(100cqw, 100cqh * 1.501);
+  --h: max(100cqh, 100cqw / 1.501);
+  position: absolute; width: var(--w); height: var(--h);
+  left: calc((100cqw - var(--w)) * .5); top: calc((100cqh - var(--h)) * .62);
+  transform: translate3d(calc(var(--px, 0) * -10px), calc(var(--py, 0) * -6px), 0) scale(1.03);
+  will-change: transform;
+}
+/* Свечение фары (центр фары на снимке ≈ 52,5% × 62,9%): мягкое «дыхание», только opacity/transform. */
+.hero-headlight {
+  position: absolute; left: 52.5%; top: 62.9%; width: 38%; aspect-ratio: 1;
+  translate: -50% -50%; border-radius: 50%; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgb(255 196 110 / .42) 0%, rgb(255 170 60 / .16) 32%, transparent 64%);
+  animation: hero-glow 7s ease-in-out infinite alternate;
+}
+@keyframes hero-glow { from { opacity: .55; transform: scale(.94); } to { opacity: 1; transform: scale(1.04); } }
+/* Медленный проход света по кузову: узкая светлая полоса раз в ~11 с, остальное время за кадром. */
+.hero-sweep {
+  position: absolute; top: 0; bottom: 0; left: -40%; width: 40%;
+  background: linear-gradient(100deg, transparent 0%, rgb(255 255 255 / .07) 50%, transparent 100%);
+  animation: hero-sweep 11s cubic-bezier(.45, .05, .25, 1) infinite 1.2s;
+  transform: translateX(0);
+}
+@keyframes hero-sweep { 0% { transform: translateX(0); } 45%, 100% { transform: translateX(380%); } }
+@media (prefers-reduced-motion: reduce) { .hero-sweep { display: none; } .hero-headlight { animation: none; } .hero-photo-box { transform: scale(1.03); } }
+
 .hero-bg-shade {
   background:
-    linear-gradient(180deg, rgb(27 30 35 / .55) 0%, rgb(27 30 35 / .78) 45%, rgb(27 30 35 / .96) 100%);
+    linear-gradient(180deg, rgb(27 30 35 / .5) 0%, rgb(27 30 35 / .78) 45%, rgb(27 30 35 / .96) 100%);
 }
 @media (min-width: 1024px) {
   .hero-bg-shade {
     background:
-      linear-gradient(90deg, rgb(27 30 35 / .97) 0%, rgb(27 30 35 / .9) 38%, rgb(27 30 35 / .45) 72%, rgb(27 30 35 / .25) 100%),
-      linear-gradient(0deg, rgb(27 30 35 / .85) 0%, transparent 35%),
-      linear-gradient(180deg, rgb(27 30 35 / .6) 0%, transparent 25%);
+      linear-gradient(90deg, rgb(27 30 35 / .96) 0%, rgb(27 30 35 / .9) 34%, rgb(27 30 35 / .3) 58%, rgb(27 30 35 / .05) 100%),
+      linear-gradient(0deg, rgb(27 30 35 / .9) 0%, transparent 30%),
+      linear-gradient(180deg, rgb(27 30 35 / .55) 0%, transparent 22%);
   }
 }
 /* тонкая жёлтая линия по нижнему краю — граница первого экрана */
@@ -147,7 +179,8 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
     linear-gradient(0deg, rgb(255 255 255 / .05) 1px, transparent 1px) 0 0 / 56px 56px,
     linear-gradient(90deg, rgb(255 255 255 / .05) 1px, transparent 1px) 0 0 / 224px 224px,
     linear-gradient(0deg, rgb(255 255 255 / .05) 1px, transparent 1px) 0 0 / 224px 224px;
-  mask-image: radial-gradient(110% 90% at 35% 35%, #000 25%, transparent 80%);
+  mask-image: radial-gradient(90% 90% at 20% 40%, #000 15%, transparent 70%); /* второстепенна: только под текстом */
+  opacity: .8;
 }
 
 /* Кнопка с отблеском при наведении */
@@ -173,3 +206,13 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
   .btn-sheen::after { display: none; }
   .lift:hover, .group:hover .art-tile .art, .group:hover .art-dark .art, .btn:hover, .btn:active { transform: none !important; }
 }
+
+/* Автосервис: фото автомобиля на чёрном фоне растворяется в графите первого экрана (маска только на снимке, не на метках). */
+.service-car-img {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 14%, #000 80%, transparent 100%);
+  mask-composite: intersect;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .service-car-img { animation: service-car-in .9s cubic-bezier(.2, .7, .2, 1) both; }
+}
+@keyframes service-car-in { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
