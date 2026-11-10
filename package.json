@@ -11,12 +11,16 @@
   },
   "scripts": {
     "dev": "npm run dev -w @amaxi/web --",
-    "build": "npm run build -w @amaxi/web",
+    "dev:api": "npm run dev -w @amaxi/api",
+    "build": "npm run build -w @amaxi/web && npm run build -w @amaxi/api",
     "preview": "npm run preview -w @amaxi/web --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "db:migrate": "npm run db:migrate -w @amaxi/api",
+    "db:seed": "npm run db:seed -w @amaxi/api",
+    "db:generate": "npm run db:generate -w @amaxi/api",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "devDependencies": {

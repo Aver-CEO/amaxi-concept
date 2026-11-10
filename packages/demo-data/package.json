@@ -1,0 +1,16 @@
+{
+  "name": "@amaxi/demo-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ТЕСТОВЫЕ данные каталога (вымышленные товары и остатки). Используются демо-сайтом и dev-сидом БД. Не для production.",
+  "exports": {
+    ".": "./src/products.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@amaxi/domain": "*"
+  }
+}

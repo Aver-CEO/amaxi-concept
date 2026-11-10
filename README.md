@@ -19,19 +19,24 @@ npm run dev
 | Команда | Что делает |
 |---|---|
 | `npm run dev` | dev-сервер сайта |
-| `npm run build` | проверка типов + production-сборка в `apps/web/dist/` |
+| `npm run dev:api` | dev-сервер API (нужен PostgreSQL, см. [apps/api/README.md](apps/api/README.md)) |
+| `npm run db:migrate` / `npm run db:seed` | миграции БД / тестовые данные для разработки |
+| `npm run build` | production-сборка сайта (`apps/web/dist/`) и API (`apps/api/dist/`) |
 | `npm run typecheck` | TypeScript во всех пакетах |
 | `npm run lint` | ESLint |
-| `npm test` | Vitest: домен, хранилище, каталог, корзина |
+| `npm test` | Vitest: домен, сайт, API (включая PGlite) |
 | `npm run check` | всё перечисленное подряд, как в CI |
 
 ## Структура репозитория
 
 ```
-apps/web/            сайт и демо-админка (React + Vite)
-packages/domain/     общая модель склада и бизнес-правила без браузера и БД (будет использоваться и в API)
-.github/workflows/   CI: typecheck, lint, test, build
-BACKEND_PLAN.md      аудит и план серверной части (согласован вариант A)
+apps/web/              сайт и демо-админка (React + Vite); пока работает на localStorage
+apps/api/              серверный API (Fastify + Drizzle + PostgreSQL), миграции в apps/api/drizzle/
+packages/domain/       общая модель склада и бизнес-правила без браузера и БД (сайт + API)
+packages/demo-data/    ТЕСТОВЫЕ товары и остатки (демо-сайт и dev-сид БД)
+docker-compose.yml     необязательный локальный PostgreSQL (пароль задаётся переменной окружения)
+.github/workflows/     CI: typecheck, lint, test (с PostgreSQL), build
+BACKEND_PLAN.md        аудит и план серверной части
 ```
 
 ## Что внутри

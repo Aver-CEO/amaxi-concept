@@ -1,0 +1,24 @@
+# Локальный PostgreSQL для разработки (необязательно: можно установить PostgreSQL напрямую).
+# Пароль НЕ хранится в файле: задайте переменную окружения POSTGRES_PASSWORD перед запуском.
+#   POSTGRES_PASSWORD=... docker compose up -d db
+# Порт открыт только на 127.0.0.1 — база не доступна из сети.
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: amaxi
+      POSTGRES_DB: amaxi
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Задайте POSTGRES_PASSWORD}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - amaxi-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amaxi -d amaxi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  amaxi-pgdata:

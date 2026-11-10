@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@amaxi/demo-data": "*",
     "@amaxi/domain": "*",
     "lucide-react": "^1.70.0",
     "motion": "^14.11.1",

@@ -18,6 +18,10 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
+    files: ['apps/api/**/*.{ts,mjs}', 'packages/demo-data/**/*.ts'],
+    languageOptions: { globals: globals.node },
+  },
+  {
     files: ['*.config.{js,ts}', 'apps/*/*.config.{js,ts}'],
     languageOptions: { globals: globals.node },
   },

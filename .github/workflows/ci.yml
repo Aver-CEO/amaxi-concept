@@ -8,7 +8,25 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      # Временная база только для тестов CI: удаляется вместе с контейнером, реальных данных нет.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: amaxi
+          POSTGRES_PASSWORD: ci-only-throwaway
+          POSTGRES_DB: amaxi_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U amaxi -d amaxi_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      # Включает тесты параллельных складских операций на реальном PostgreSQL
+      TEST_DATABASE_URL: postgres://amaxi:ci-only-throwaway@localhost:5432/amaxi_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
