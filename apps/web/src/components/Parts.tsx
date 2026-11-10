@@ -12,7 +12,7 @@ export type ServiceArtKey = 'svcWrench' | 'svcMaint' | 'svcGlass' | 'svcElectric
 type DrawingKey =
   | 'canister' | 'bottle' | 'battery' | 'charger' | 'spinFilter' | 'panelFilter' | 'fuelFilter' | 'pads' | 'disc' | 'hose'
   | 'aerosol' | 'blade' | 'bulb' | 'shock' | 'link' | 'belt' | 'plug' | 'triangle' | 'firstAid' | 'extinguisher' | 'compressor'
-export type ArtKey = PartKey | ServiceArtKey | DrawingKey | 'heroDisc'
+export type ArtKey = PartKey | ServiceArtKey | DrawingKey
 
 
 const F = 'var(--art-fill, #fff)'
@@ -471,7 +471,6 @@ const ART: Record<ArtKey, () => ReactNode> = {
   oil: Canister, filter: SpinFilter, brake: () => <Disc />, chem: Aerosol, wiper: Blade, suspension: Shock, acc: Triangle,
   // автосервис
   svcWrench: Tools, svcMaint: Maint, svcGlass: Glass, svcElectric: Electric, svcAc: Ac, svcBody: Body, svcTuning: Wheel,
-  heroDisc: () => <Disc spin />,
 }
 
 /** Иллюстрация по подкатегории товара: лампа рисуется лампой, а не щёткой своей категории. */

@@ -1,10 +1,10 @@
-import { useState, type FormEvent } from 'react'
-import { motion } from 'motion/react'
+import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
+import { BrakeAssembly, HeroBackdrop } from './HeroScene'
 import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, FlaskConical, Phone, ArrowDown, ArrowRight } from 'lucide-react'
 import { runSearch, type SearchMode, type SearchOutcome } from '../lib/search'
 import { CONTACTS } from '../data/content'
 import { DemoBadge } from './ui'
-import { PartArt } from './Parts'
 import { Link, navigate } from '../lib/route'
 import { type Product } from '../data/products'
 import { getProducts } from '../lib/store'
@@ -125,6 +125,9 @@ function SearchPanel({ onLead }: Props) {
       </div>
 
       <div className="p-2 pt-3 sm:p-3">
+        {/* Смена режима: старое содержимое уходит вверх, новое приходит снизу; высота панели подстраивается. */}
+        <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={route} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18, ease: 'easeOut' }}>
         {route === 'car' ? (
           <div className="flex flex-col gap-3 rounded-field border border-dashed border-paper-200 p-4 text-sm text-ink-600 sm:flex-row sm:items-center sm:justify-between">
             Марку, модель и год выберите в блоке подбора ниже.
@@ -140,7 +143,7 @@ function SearchPanel({ onLead }: Props) {
                   placeholder={isVin ? 'VIN, 17 символов' : 'Артикул, OEM или название'}
                   className="field h-14 pl-12 font-mono text-[17px] placeholder:font-sans placeholder:text-base" />
               </div>
-              <button type="submit" className="btn btn-primary h-14 px-8 text-base">Найти</button>
+              <button type="submit" className="btn btn-primary btn-sheen h-14 px-8 text-base">Найти</button>
             </form>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-xs text-ink-600">
               <span className="flex items-center gap-2">
@@ -170,40 +173,55 @@ function SearchPanel({ onLead }: Props) {
             <Headset size={16} /> Не получается — написать специалисту
           </button>
         )}
+        </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   )
 }
 
-/**
- * Чертёж тормозного узла: при загрузке проявляется и «докатывается» на место,
- * дальше ротор медленно вращается (оборот в минуту). При уменьшенном движении — статичен.
- */
-function HeroArt() {
-  return (
-    <figure className="relative mx-auto w-full max-w-[500px]" aria-hidden>
-      <motion.div className="art-dark art-reveal" initial={{ opacity: 0, scale: 0.94, rotate: -8 }} animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ duration: 1.1, ease: [0.2, 0.7, 0.2, 1], delay: 0.1 }}>
-        <PartArt name="heroDisc" className="w-full" />
-      </motion.div>
-      <figcaption className="mt-2 text-center text-xs text-ink-400">Иллюстрация: тормозной диск с суппортом</figcaption>
-    </figure>
-  )
+/** Каскад появления: заголовок → текст → поиск → ссылки. */
+const intro = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } } }
+const introItem = {
+  hidden: { opacity: 0, y: 18, filter: 'blur(6px)' },
+  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: [0.2, 0.7, 0.2, 1] as const } },
 }
 
 export default function Hero({ onLead }: Props) {
+  const ref = useRef<HTMLElement>(null)
+  const reduce = useReducedMotion()
+
+  // Положение курсора над экраном (−1…1) с пружинным сглаживанием — параллакс без перерисовок React.
+  const rawX = useMotionValue(0), rawY = useMotionValue(0)
+  const mx = useSpring(rawX, { stiffness: 60, damping: 20, mass: 0.6 })
+  const my = useSpring(rawY, { stiffness: 60, damping: 20, mass: 0.6 })
+  const onMove = (e: PointerEvent<HTMLElement>) => {
+    if (reduce || e.pointerType !== 'mouse' || !ref.current) return
+    const r = ref.current.getBoundingClientRect()
+    rawX.set(((e.clientX - r.left) / r.width) * 2 - 1)
+    rawY.set(((e.clientY - r.top) / r.height) * 2 - 1)
+  }
+  const onLeave = () => { rawX.set(0); rawY.set(0) }
+
+  // При прокрутке сцена уходит медленнее контента — ощущение глубины.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
+  const sceneY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90])
+  const objectY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -50])
+
   return (
-    <section id="top" className="relative overflow-hidden bg-ink-950 text-white">
-      <div className="container-x relative grid gap-10 pb-28 pt-10 sm:pt-14 lg:grid-cols-[1.12fr_0.88fr] lg:items-center lg:gap-14 lg:pb-32 lg:pt-16">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
-          <h1 className="max-w-[15ch] text-display font-bold">Подберём запчасти для вашего автомобиля</h1>
-          <p className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-400 sm:text-lg">
+    <section id="top" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className="relative isolate overflow-hidden bg-ink-950 text-white">
+      <motion.div className="absolute inset-0 -z-10" style={{ y: sceneY }}><HeroBackdrop mx={mx} my={my} /></motion.div>
+
+      <div className="container-x relative grid gap-10 pb-28 pt-10 sm:pt-14 lg:min-h-[640px] lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-10 lg:pb-32 lg:pt-16">
+        <motion.div variants={intro} initial="hidden" animate="show">
+          <motion.h1 variants={introItem} className="max-w-[15ch] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
+          <motion.p variants={introItem} className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-400 sm:text-lg">
             Ищите по артикулу, марке автомобиля или VIN. Если сомневаетесь в подборе, его проверит специалист магазина.
-          </p>
-          <div className="mt-7"><SearchPanel onLead={onLead} /></div>
-          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-            <Link href="/catalog" className="inline-flex items-center gap-2 font-semibold text-white transition hover:text-amaxi-400">
-              Открыть каталог <ArrowRight size={16} />
+          </motion.p>
+          <motion.div variants={introItem} className="mt-7 shadow-[0_30px_60px_-28px_rgba(0,0,0,0.9)]"><SearchPanel onLead={onLead} /></motion.div>
+          <motion.div variants={introItem} className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+            <Link href="/catalog" className="group inline-flex items-center gap-2 font-semibold text-white transition hover:text-amaxi-400">
+              Открыть каталог <ArrowRight size={16} className="transition group-hover:translate-x-1" />
             </Link>
             <button onClick={() => onLead()} className="inline-flex items-center gap-2 font-semibold text-ink-400 transition hover:text-white">
               <Headset size={17} /> Обратиться к специалисту
@@ -211,9 +229,15 @@ export default function Hero({ onLead }: Props) {
             <a href={CONTACTS.phoneHref} className="num inline-flex items-center gap-2 font-semibold text-ink-400 transition hover:text-white">
               <Phone size={17} /> {CONTACTS.phoneDisplay}
             </a>
-          </div>
+          </motion.div>
         </motion.div>
-        <div className="hidden lg:block"><HeroArt /></div>
+
+        <motion.figure className="relative hidden lg:block" style={{ y: objectY }} aria-hidden>
+          <div className="mx-auto w-full max-w-[540px]"><BrakeAssembly mx={mx} my={my} /></div>
+          <motion.figcaption className="mt-3 text-center text-xs text-ink-400" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
+            Графика сайта: тормозной диск с суппортом, не фотография товара
+          </motion.figcaption>
+        </motion.figure>
       </div>
     </section>
   )
