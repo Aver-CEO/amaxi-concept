@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
-import { BrakeAssembly, HeroBackdrop } from './HeroScene'
+import { HeroVisual, PhotoCredit } from './HeroScene'
 import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, FlaskConical, Phone, ArrowDown, ArrowRight } from 'lucide-react'
 import { runSearch, type SearchMode, type SearchOutcome } from '../lib/search'
 import { CONTACTS } from '../data/content'
@@ -180,40 +180,37 @@ function SearchPanel({ onLead }: Props) {
   )
 }
 
-/** Каскад появления: заголовок → текст → поиск → ссылки. */
-const intro = { hidden: {}, show: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } } }
+/** Каскад появления: заголовок → текст → поиск → ссылки. Только opacity и сдвиг — без размытия. */
+const intro = { hidden: {}, show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } } }
 const introItem = {
-  hidden: { opacity: 0, y: 18, filter: 'blur(6px)' },
-  show: { opacity: 1, y: 0, filter: 'blur(0px)', transition: { duration: 0.6, ease: [0.2, 0.7, 0.2, 1] as const } },
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: [0.2, 0.7, 0.2, 1] as const } },
 }
 
 export default function Hero({ onLead }: Props) {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
 
-  // Положение курсора над экраном (−1…1) с пружинным сглаживанием — параллакс без перерисовок React.
-  const rawX = useMotionValue(0), rawY = useMotionValue(0)
-  const mx = useSpring(rawX, { stiffness: 60, damping: 20, mass: 0.6 })
-  const my = useSpring(rawY, { stiffness: 60, damping: 20, mass: 0.6 })
+  // Курсор по горизонтали (−1…1) со сглаживанием: фото чуть смещается — лёгкий параллакс без перерисовок React.
+  const rawX = useMotionValue(0)
+  const mx = useSpring(rawX, { stiffness: 50, damping: 20, mass: 0.6 })
   const onMove = (e: PointerEvent<HTMLElement>) => {
     if (reduce || e.pointerType !== 'mouse' || !ref.current) return
     const r = ref.current.getBoundingClientRect()
     rawX.set(((e.clientX - r.left) / r.width) * 2 - 1)
-    rawY.set(((e.clientY - r.top) / r.height) * 2 - 1)
   }
-  const onLeave = () => { rawX.set(0); rawY.set(0) }
 
-  // При прокрутке сцена уходит медленнее контента — ощущение глубины.
+  // При прокрутке фото уходит медленнее текста.
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] })
-  const sceneY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 90])
-  const objectY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -50])
+  const photoY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 70])
 
   return (
-    <section id="top" ref={ref} onPointerMove={onMove} onPointerLeave={onLeave} className="relative isolate overflow-hidden bg-ink-950 text-white">
-      <motion.div className="absolute inset-0 -z-10" style={{ y: sceneY }}><HeroBackdrop mx={mx} my={my} /></motion.div>
+    <section id="top" ref={ref} onPointerMove={onMove} onPointerLeave={() => rawX.set(0)} className="relative isolate overflow-hidden bg-ink-950 text-white">
+      <HeroVisual mx={mx} scrollY={photoY} />
+      <PhotoCredit />
 
-      <div className="container-x relative grid gap-10 pb-28 pt-10 sm:pt-14 lg:min-h-[640px] lg:grid-cols-[1.08fr_0.92fr] lg:items-center lg:gap-10 lg:pb-32 lg:pt-16">
-        <motion.div variants={intro} initial="hidden" animate="show">
+      <div className="container-x relative pb-28 pt-40 sm:pt-48 lg:flex lg:min-h-[660px] lg:items-center lg:pb-32 lg:pt-16">
+        <motion.div className="lg:max-w-[600px]" variants={intro} initial="hidden" animate="show">
           <motion.h1 variants={introItem} className="max-w-[15ch] text-display font-bold">Подберём запчасти для вашего автомобиля</motion.h1>
           <motion.p variants={introItem} className="mt-4 max-w-[52ch] text-base leading-relaxed text-ink-400 sm:text-lg">
             Ищите по артикулу, марке автомобиля или VIN. Если сомневаетесь в подборе, его проверит специалист магазина.
@@ -231,13 +228,6 @@ export default function Hero({ onLead }: Props) {
             </a>
           </motion.div>
         </motion.div>
-
-        <motion.figure className="relative hidden lg:block" style={{ y: objectY }} aria-hidden>
-          <div className="mx-auto w-full max-w-[540px]"><BrakeAssembly mx={mx} my={my} /></div>
-          <motion.figcaption className="mt-3 text-center text-xs text-ink-400" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.6 }}>
-            Графика сайта: тормозной диск с суппортом, не фотография товара
-          </motion.figcaption>
-        </motion.figure>
       </div>
     </section>
   )

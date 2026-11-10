@@ -151,15 +151,15 @@ function Pads() {
   return <>{pad(-14)}{pad(36)}</>
 }
 
-/** spin — медленное вращение ротора (только на первом экране); суппорт неподвижен, как на машине. */
-function Disc({ withCaliper = true, spin = false }: { withCaliper?: boolean; spin?: boolean }) {
+
+function Disc({ withCaliper = true }: { withCaliper?: boolean }) {
   const holes = Array.from({ length: 12 }, (_, i) => i * 30)
   const bolts = [0, 72, 144, 216, 288]
   return (
     <>
       <Axis x1={36} y1={92} x2={204} y2={92} />
       <Axis x1={120} y1={8} x2={120} y2={176} />
-      <g className={spin ? 'art-spin' : undefined}>
+      <g>
         <circle cx="120" cy="92" r="72" fill={F} />
         <circle cx="120" cy="92" r="66" {...D} />
         <circle cx="120" cy="92" r="34" fill={F} />
