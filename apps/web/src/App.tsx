@@ -24,13 +24,13 @@ const pageFallback = <div className="container-x py-24 text-center text-sm text-
 
 function titleFor(path: string): string {
   if (path.startsWith('/admin')) return 'Админ-панель AMAXI (демо)'
-  if (path === '/service') return 'Автосервис AMAXI (демо-концепт)'
-  if (path === '/catalog') return 'Каталог — AMAXI (демо-концепт)'
-  if (path === '/cart') return 'Корзина — AMAXI (демо-концепт)'
-  if (path === '/checkout') return 'Оформление заявки — AMAXI (демо-концепт)'
-  if (path === '/account') return 'Мои заявки — AMAXI (демо-концепт)'
-  if (path.startsWith('/product/')) return 'Товар — AMAXI (демо-концепт)'
-  return 'AMAXI — автозапчасти (демо-концепт)'
+  if (path === '/service') return 'Автосервис — AMAXI, Крымск'
+  if (path === '/catalog') return 'Каталог — AMAXI'
+  if (path === '/cart') return 'Корзина — AMAXI'
+  if (path === '/checkout') return 'Оформление заявки — AMAXI'
+  if (path === '/account') return 'Мои заявки — AMAXI'
+  if (path.startsWith('/product/')) return 'Товар — AMAXI'
+  return 'AMAXI — автозапчасти и автосервис в Крымске'
 }
 
 export default function App() {

@@ -2,7 +2,8 @@
  * Визуал первого экрана: фотография + техничная сетка.
  *
  * Фото: Unsplash, автор @oneminch — https://unsplash.com/photos/Be9l24zYaa4
- * Лицензия Unsplash License (бесплатное коммерческое использование, атрибуция не обязательна).
+ * Лицензия Unsplash License: бесплатное коммерческое использование, атрибуция не обязательна.
+ * Скачано напрямую с CDN images.unsplash.com (не через Unsplash API) — подробности в docs/ASSETS.md.
  * Файл: public/hero/hero-car.webp (1600×1066, WebP, 63 КБ). Атмосферный снимок, а не фото товара AMAXI.
  *
  * Производительность: анимируются только transform и opacity (композитор браузера),
@@ -39,15 +40,5 @@ export function HeroVisual({ mx, scrollY }: Props) {
       <div className="hero-grid-tech absolute inset-0" />
       <div className="hero-shade absolute inset-0" />
     </div>
-  )
-}
-
-/** Подпись к фото: автор и источник. */
-export function PhotoCredit() {
-  return (
-    <a href="https://unsplash.com/photos/Be9l24zYaa4" target="_blank" rel="noreferrer noopener"
-      className="absolute bottom-24 right-4 z-10 hidden text-[11px] text-ink-400 transition hover:text-white sm:right-6 lg:bottom-28 lg:block">
-      Фото: @oneminch, Unsplash
-    </a>
   )
 }

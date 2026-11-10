@@ -55,7 +55,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
           ))}
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
-          <Link href="/account" aria-label="Мои заявки (демо)" title="Мои заявки (демо)" aria-current={path === '/account' ? 'page' : undefined}
+          <Link href="/account" aria-label="Мои заявки" title="Мои заявки" aria-current={path === '/account' ? 'page' : undefined}
             className={`hidden size-10 place-items-center rounded-lg transition sm:grid hover:bg-ink-800 ${path === '/account' ? 'text-amaxi-400' : 'text-white'}`}>
             <ClipboardList size={21} />
           </Link>

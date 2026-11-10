@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowRight, CalendarCheck, CheckCircle2, Headset, Info, Phone } from 'lucide-react'
+import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Headset, Info, MapPin, Phone } from 'lucide-react'
 import { CONTACTS, SERVICES } from '../data/content'
 import { PartArt } from './Parts'
 import { SectionHead } from './Sections'
@@ -155,7 +155,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
       <div className="sm:col-span-2">
         <label className="flex cursor-pointer items-start gap-3 text-sm">
           <input type="checkbox" name="consent" className="mt-0.5 size-5 shrink-0 accent-ink-950" />
-          <span>Согласен на обработку персональных данных. <span className="text-ink-600">В демо данные не обрабатываются.</span></span>
+          <span>Согласен на обработку персональных данных.</span>
         </label>
         <FieldError msg={errors.consent} />
       </div>
@@ -187,10 +187,14 @@ export function ServicePage() {
               <button onClick={() => pick(service)} className="btn btn-primary h-13 px-6 text-base">
                 <CalendarCheck size={19} /> Записаться в автосервис
               </button>
-              <a href={CONTACTS.phoneHref} className="btn btn-ghost-dark num h-13 px-6 text-base">
-                <Phone size={18} /> {CONTACTS.phoneDisplay}
+              <a href={CONTACTS.servicePhoneHref} className="btn btn-ghost-dark num h-13 px-6 text-base" aria-label={`Записаться по телефону автосервиса ${CONTACTS.servicePhoneDisplay}`}>
+                <Phone size={18} /> {CONTACTS.servicePhoneDisplay}
               </a>
             </div>
+            <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-400">
+              <span className="inline-flex items-center gap-1.5"><MapPin size={15} /> {CONTACTS.address}</span>
+              <span className="inline-flex items-center gap-1.5"><Clock size={15} /> {CONTACTS.hours}</span>
+            </p>
             <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления">
               {SERVICES.map((s) => (
                 <li key={s.id}><button onClick={() => pick(s.title)} className="rounded-full border border-ink-800 px-3 py-1.5 text-[13px] text-ink-400 transition hover:border-ink-400 hover:text-white">{s.title}</button></li>
@@ -203,7 +207,6 @@ export function ServicePage() {
               transition={{ duration: 1, ease: [0.25, 0.8, 0.3, 1], delay: 0.1 }}>
               <PartArt name="svcBody" className="w-full" />
             </motion.div>
-            <figcaption className="mt-2 text-center text-xs text-ink-400">Иллюстрация</figcaption>
           </figure>
         </div>
       </section>

@@ -1,17 +1,23 @@
 import type { PartKey } from '../components/Parts'
 
-/** Контакты. verified=true — данные видны на главной странице amaxi.ru на момент подготовки демо. */
+/**
+ * Контакты AMAXI (публичные данные, проверены 10.11.2026):
+ * - телефон магазина, WhatsApp, «без выходных» — amaxi.ru (главная);
+ * - адрес и часы — amaxi.ru/carservice и krymsk.spravker.ru/avtozapchasti/amaxi.htm;
+ * - телефон записи в автосервис — amaxi.ru/carservice (отличается от телефона магазина, не смешивать).
+ * E-mail публично не найден — не показываем. ПЕРЕД ПУБЛИКАЦИЕЙ подтвердить у владельца (см. docs/CONTACTS.md).
+ */
 export const CONTACTS = {
-  phoneDisplay: '+7 (988) 1-55555-2',
+  phoneDisplay: '+7 (988) 155-55-52',
   phoneHref: 'tel:+79881555552',
   whatsappHref: 'https://wa.me/79881555552',
-  city: 'г. Крымск',
-  schedule: 'Без выходных',
+  servicePhoneDisplay: '+7 (928) 439-92-55',
+  servicePhoneHref: 'tel:+79284399255',
+  city: 'Крымск',
+  address: 'г. Крымск, ул. Луначарского, 255',
+  hours: 'Ежедневно, 09:00–19:00',
   site: 'https://amaxi.ru',
-  // Не подтверждено: страница «Контакты» недоступна автоматической проверке.
-  address: { value: 'Точный адрес — требует подтверждения', verified: false },
-  hours: { value: 'Часы работы — требует подтверждения', verified: false },
-  email: { value: 'E-mail — требует подтверждения', verified: false },
+  siteLabel: 'amaxi.ru',
 }
 
 export type Category = { title: string; hint: string; art: PartKey; slug: string }

@@ -51,7 +51,7 @@ export function QtyStepper({ value, max, onChange, label = 'Количество
 /** Плитка с технической иллюстрацией типа товара (не фотография артикула). */
 export function ProductTile({ p, className = '' }: { p: Product; className?: string }) {
   return (
-    <span className={`art-tile ${className}`} title="Иллюстрация типа товара">
+    <span className={`art-tile ${className}`}>
       <PartArt name={artFor(p)} className="absolute inset-0 m-auto h-[80%] w-[80%]" />
     </span>
   )
@@ -84,8 +84,7 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
         <div className="mt-auto flex flex-col gap-3 pt-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="leading-none">
             <span className="num text-xl font-bold tracking-tight sm:text-[22px]">{fmtPrice(p.price)}</span>
-            <span className="mt-1 block text-[11px] font-medium text-ink-400">демо-цена</span>
-          </div>
+                      </div>
           <div className="flex flex-col items-stretch gap-1 sm:items-end">
             <button onClick={add} disabled={!canAdd} aria-label={canAdd ? `В корзину: ${p.name}` : undefined}
               className={`btn h-10 w-full px-3.5 text-sm sm:w-auto ${flash ? 'btn-dark' : 'btn-primary'}`}>
@@ -107,8 +106,7 @@ export function ProductCard({ p, view }: { p: Product; view: 'grid' | 'list' }) 
 export function DemoNote({ children }: { children?: React.ReactNode }) {
   return (
     <p className="rounded-field border border-amaxi-400/50 bg-amaxi-50 px-4 py-2.5 text-sm text-ink-800">
-      <b className="font-semibold text-ink-950">Тестовые данные.</b>{' '}
-      {children ?? 'Товары, бренды, артикулы, цены и остатки вымышлены и не являются предложениями AMAXI. Изображения — схематичные иллюстрации типа детали, а не фотографии товаров.'}
+      {children ?? 'Каталог демонстрационный: товары, цены и наличие тестовые, изображения схематичные.'}
     </p>
   )
 }

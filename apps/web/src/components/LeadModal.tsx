@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
-import { CheckCircle2, Info } from 'lucide-react'
-import { Modal, DemoBadge } from './ui'
+import { CheckCircle2, Info, MessageCircle, Phone } from 'lucide-react'
+import { Modal } from './ui'
+import { CONTACTS } from '../data/content'
 
 export type LeadTopic = { title: string; prefill?: string } | null
 
-const field =
-  'w-full rounded-field border border-paper-200 bg-paper-50 px-4 py-3 text-base outline-none transition focus:border-ink-950 focus:bg-white'
+function FieldError({ id, msg }: { id: string; msg?: string }) {
+  return msg ? <p id={id} className="mt-1.5 text-sm font-medium text-red-600">{msg}</p> : null
+}
 
 export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClose: () => void }) {
   const [sent, setSent] = useState(false)
@@ -26,43 +28,46 @@ export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClos
 
   return (
     <Modal open={!!topic} onClose={close} title={topic?.title ?? ''}>
-      <div className="mb-5 flex gap-3 rounded-field bg-amaxi-400/15 p-3 text-sm">
-        <Info size={18} className="mt-0.5 shrink-0" />
-        <p><DemoBadge /> <span className="ml-1">Демо-форма: данные никуда не отправляются и нигде не сохраняются.</span></p>
-      </div>
-
       {sent ? (
-        <div className="py-6 text-center">
-          <CheckCircle2 className="mx-auto mb-3 text-ink-950" size={44} />
-          <p className="text-lg font-bold">Так выглядела бы успешная отправка</p>
+        <div className="py-4 text-center">
+          <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-700"><CheckCircle2 size={28} /></span>
+          <p className="text-lg font-bold">Форма заполнена</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-ink-600">
-            В рабочей версии заявка уйдёт менеджеру магазина (e-mail, CRM или мессенджер — решает владелец). Сейчас ничего не отправлено.
+            Это демонстрационная версия сайта, поэтому заявка не отправлена. Чтобы связаться с магазином сейчас, позвоните или напишите в WhatsApp.
           </p>
-          <button onClick={close} className="mt-6 rounded-field bg-ink-950 px-6 py-3 font-bold text-white transition hover:bg-ink-800">Закрыть</button>
+          <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+            <a href={CONTACTS.phoneHref} className="btn btn-primary num"><Phone size={17} /> {CONTACTS.phoneDisplay}</a>
+            <a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="btn btn-outline"><MessageCircle size={17} /> WhatsApp</a>
+          </div>
+          <button onClick={close} className="mt-4 text-sm font-semibold underline underline-offset-4 hover:text-ink-600">Закрыть</button>
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">
-          <div>
-            <label htmlFor="lead-name" className="mb-1.5 block text-sm font-semibold">Имя</label>
-            <input id="lead-name" name="name" autoComplete="name" className={field} aria-invalid={!!errors.name} />
-            {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
-          </div>
-          <div>
-            <label htmlFor="lead-phone" className="mb-1.5 block text-sm font-semibold">Телефон</label>
-            <input id="lead-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7" className={field} aria-invalid={!!errors.phone} />
-            {errors.phone && <p className="mt-1 text-sm text-red-600">{errors.phone}</p>}
+          <p className="text-sm text-ink-600">Опишите, что нужно подобрать. Специалист сверит применимость по VIN или данным автомобиля.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="lead-name" className="mb-1.5 block text-sm font-semibold">Имя</label>
+              <input id="lead-name" name="name" autoComplete="name" className="field" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'lead-name-err' : undefined} />
+              <FieldError id="lead-name-err" msg={errors.name} />
+            </div>
+            <div>
+              <label htmlFor="lead-phone" className="mb-1.5 block text-sm font-semibold">Телефон</label>
+              <input id="lead-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7" className="field num" aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'lead-phone-err' : undefined} />
+              <FieldError id="lead-phone-err" msg={errors.phone} />
+            </div>
           </div>
           <div>
             <label htmlFor="lead-car" className="mb-1.5 block text-sm font-semibold">VIN, артикул или автомобиль</label>
-            <input id="lead-car" name="car" defaultValue={topic?.prefill} key={topic?.prefill} className={`${field} font-mono`} />
+            <input id="lead-car" name="car" defaultValue={topic?.prefill} key={topic?.prefill} className="field font-mono" />
           </div>
           <div>
             <label htmlFor="lead-comment" className="mb-1.5 block text-sm font-semibold">Комментарий</label>
-            <textarea id="lead-comment" name="comment" rows={3} className={field} />
+            <textarea id="lead-comment" name="comment" rows={3} className="field h-auto py-3" />
           </div>
-          <button type="submit" className="w-full rounded-field bg-amaxi-400 px-6 py-3.5 font-bold text-ink-950 transition hover:bg-amaxi-500">
-            Отправить (демо)
-          </button>
+          <p className="flex gap-2 rounded-field bg-amaxi-50 p-3 text-[13px] text-ink-800">
+            <Info size={16} className="mt-0.5 shrink-0" /> Демонстрационная форма: заявка никуда не отправляется и не сохраняется.
+          </p>
+          <button type="submit" className="btn btn-primary h-13 w-full text-base">Отправить заявку</button>
         </form>
       )}
     </Modal>

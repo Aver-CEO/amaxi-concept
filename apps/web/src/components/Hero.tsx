@@ -1,10 +1,9 @@
 import { useRef, useState, type FormEvent, type PointerEvent } from 'react'
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react'
-import { HeroVisual, PhotoCredit } from './HeroScene'
-import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, FlaskConical, Phone, ArrowDown, ArrowRight } from 'lucide-react'
+import { HeroVisual } from './HeroScene'
+import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, Phone, ArrowDown, ArrowRight, CheckCircle2 } from 'lucide-react'
 import { runSearch, type SearchMode, type SearchOutcome } from '../lib/search'
 import { CONTACTS } from '../data/content'
-import { DemoBadge } from './ui'
 import { Link, navigate } from '../lib/route'
 import { type Product } from '../data/products'
 import { getProducts } from '../lib/store'
@@ -30,12 +29,12 @@ function Result({ out, onLead }: { out: Out; onLead: Props['onLead'] }) {
         {out.total === 0 ? (
           <>
             <p className="font-semibold">Ничего не найдено по «{out.query}»</p>
-            <p className="mt-1 text-sm text-ink-600">В тестовом каталоге нет такого артикула или названия. Проверьте номер или спросите специалиста.</p>
+            <p className="mt-1 text-sm text-ink-600">Такого артикула или названия нет в каталоге. Проверьте номер или спросите специалиста.</p>
             <button onClick={() => onLead(out.query)} className="btn btn-outline mt-3 h-10 text-sm"><Headset size={16} /> Спросить специалиста</button>
           </>
         ) : (
           <>
-            <p className="mb-2 text-sm text-ink-600">Найдено в тестовом каталоге: <b className="num text-ink-950">{out.total}</b></p>
+            <p className="mb-2 text-sm text-ink-600">Найдено в демо-каталоге: <b className="num text-ink-950">{out.total}</b></p>
             <ul className="divide-y divide-paper-200">
               {out.results.map((p) => (
                 <li key={p.id}>
@@ -64,27 +63,19 @@ function Result({ out, onLead }: { out: Out; onLead: Props['onLead'] }) {
       </div>
     )
   return (
-    <motion.div role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-3 rounded-field border border-paper-200 p-3 sm:p-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-sm">
-        <DemoBadge>Образец выдачи</DemoBadge>
-        <span className="text-ink-600">{out.kind === 'vin' ? 'Распознан VIN:' : 'Распознан артикул:'}</span>
-        <span className="font-mono font-semibold">{out.query}</span>
+    // VIN распознан: подбор по VIN выполняет специалист — предлагаем передать номер.
+    <motion.div role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+      className="mt-3 flex flex-col gap-3 rounded-field border border-paper-200 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+      <div className="flex items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-50 text-emerald-700"><CheckCircle2 size={18} /></span>
+        <div className="min-w-0">
+          <p className="text-sm text-ink-600">{out.kind === 'vin' ? 'VIN распознан' : 'Номер распознан'}</p>
+          <p className="truncate font-mono font-semibold">{out.query}</p>
+          <p className="mt-1 text-[13px] text-ink-600">Специалист подберёт детали по VIN и проверит совместимость.</p>
+        </div>
       </div>
-      <div className="divide-y divide-paper-200 rounded-md border border-paper-200 text-sm">
-        {['Предложение 1', 'Предложение 2', 'Аналог'].map((r) => (
-          <div key={r} className="grid grid-cols-[1fr_auto] items-center gap-3 px-3 py-2.5 text-ink-600 sm:grid-cols-[1fr_90px_90px]">
-            <span>{r} <span className="text-ink-400">(бренд, срок)</span></span>
-            <span className="hidden font-mono sm:block">— ₽</span>
-            <span className="text-right font-mono">нал.: —</span>
-          </div>
-        ))}
-      </div>
-      <p className="mt-3 text-xs leading-relaxed text-ink-600">
-        Макет структуры: цены, остатки и сроки не показываются, реальных данных нет.
-        {out.kind === 'vin' ? ' По VIN надёжнее всего подбор со специалистом.' : ''}
-      </p>
-      <button onClick={() => onLead(out.query)} className="btn btn-outline mt-3 h-10 text-sm">
-        <Headset size={16} /> Проверить у специалиста
+      <button onClick={() => onLead(out.query)} className="btn btn-dark h-10 shrink-0 text-sm">
+        <Headset size={16} /> Передать специалисту
       </button>
     </motion.div>
   )
@@ -92,7 +83,8 @@ function Result({ out, onLead }: { out: Out; onLead: Props['onLead'] }) {
 
 function SearchPanel({ onLead }: Props) {
   const [route, setRoute] = useState<Route>('article')
-  const [mode, setMode] = useState<SearchMode>('demo')
+  // Поиск работает по демо-каталогу; режим внешнего источника на сайте не показываем.
+  const mode: SearchMode = 'demo'
   const [value, setValue] = useState('')
   const [out, setOut] = useState<Out | null>(null)
 
@@ -101,7 +93,6 @@ function SearchPanel({ onLead }: Props) {
     if (route === 'vin') return runSearch(v, mode)
     const q = v.trim()
     if (q.length < 2) return { status: 'invalid', message: 'Введите артикул, OEM-номер или название (минимум 2 символа).' }
-    if (mode === 'abcp') return { status: 'not-connected', message: 'Интеграция с ABCP не подключена. Поиск по реальному каталогу и остаткам магазина появится только после подключения.' }
     const all = getProducts().filter((p) => matchesQuery(p, q))
     return { status: 'catalog', query: q, results: all.slice(0, 4), total: all.length }
   }
@@ -153,16 +144,6 @@ function SearchPanel({ onLead }: Props) {
                   {EXAMPLE[isVin ? 'vin' : 'article']}
                 </button>
               </span>
-              <span role="group" aria-label="Источник данных" className="inline-flex rounded-md bg-paper-50 p-0.5 font-semibold">
-                <button type="button" aria-pressed={mode === 'demo'} onClick={() => { setMode('demo'); setOut(null) }}
-                  className={`flex items-center gap-1.5 rounded px-2.5 py-1.5 transition ${mode === 'demo' ? 'bg-paper-0 text-ink-950 shadow-[0_0_0_1px_var(--color-paper-200)]' : 'hover:text-ink-950'}`}>
-                  <FlaskConical size={13} /> Демо
-                </button>
-                <button type="button" aria-pressed={mode === 'abcp'} onClick={() => { setMode('abcp'); setOut(null) }}
-                  className={`flex items-center gap-1.5 rounded px-2.5 py-1.5 transition ${mode === 'abcp' ? 'bg-paper-0 text-ink-950 shadow-[0_0_0_1px_var(--color-paper-200)]' : 'hover:text-ink-950'}`}>
-                  <PlugZap size={13} /> ABCP не подключён
-                </button>
-              </span>
             </div>
             {out && <Result out={out} onLead={onLead} />}
           </>
@@ -207,7 +188,6 @@ export default function Hero({ onLead }: Props) {
   return (
     <section id="top" ref={ref} onPointerMove={onMove} onPointerLeave={() => rawX.set(0)} className="relative isolate overflow-hidden bg-ink-950 text-white">
       <HeroVisual mx={mx} scrollY={photoY} />
-      <PhotoCredit />
 
       <div className="container-x relative pb-28 pt-40 sm:pt-48 lg:flex lg:min-h-[660px] lg:items-center lg:pb-32 lg:pt-16">
         <motion.div className="lg:max-w-[600px]" variants={intro} initial="hidden" animate="show">

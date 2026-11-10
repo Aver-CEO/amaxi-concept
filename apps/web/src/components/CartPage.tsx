@@ -50,7 +50,7 @@ export default function CartPage() {
                       <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
                         <div>
                           <QtyStepper value={qty} max={max} onChange={(n) => cart.setQty(p.id, n)} label={`Количество: ${p.name}`} />
-                          <p className="mt-1 text-[11px] text-ink-600">{qty >= max ? `Максимум по тестовому остатку: ${max}` : `Доступно: ${max}`}</p>
+                          <p className="mt-1 text-[11px] text-ink-600">{qty >= max ? `Больше нет в наличии: ${max} шт.` : `Доступно: ${max} шт.`}</p>
                         </div>
                         <div className="text-right">
                           <p className="text-xs text-ink-600">{fmtPrice(p.price)} × {qty}</p>
@@ -69,16 +69,15 @@ export default function CartPage() {
               <dl className="mt-4 space-y-2 text-sm">
                 <div className="flex justify-between"><dt className="text-ink-600">Позиций</dt><dd className="font-semibold">{rows.length}</dd></div>
                 <div className="flex justify-between"><dt className="text-ink-600">Товаров</dt><dd className="font-semibold" data-testid="cart-count">{cart.count} шт.</dd></div>
-                <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Сумма (демо)</dt><dd className="text-2xl font-bold tracking-tight" data-testid="cart-total">{fmtPrice(cart.total)}</dd></div>
+                <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Сумма</dt><dd className="text-2xl font-bold tracking-tight" data-testid="cart-total">{fmtPrice(cart.total)}</dd></div>
               </dl>
               <Link href="/checkout" data-testid="cart-checkout" className="mt-5 flex h-14 w-full items-center justify-center gap-2 rounded-field bg-amaxi-400 font-bold text-ink-950 transition hover:bg-amaxi-500 active:scale-[0.98]">
                 Перейти к оформлению <ArrowRight size={18} />
               </Link>
-              <p className="mt-3 flex gap-2 rounded-field bg-amaxi-400/15 p-3 text-sm">
+              <p className="mt-3 flex gap-2 rounded-field border border-amaxi-400/50 bg-amaxi-50 p-3 text-sm">
                 <Info size={16} className="mt-0.5 shrink-0" />
-                Заявка будет демонстрационной: в магазин она не уйдёт, оплата не нужна.
+                Заявка будет демонстрационной: в магазин она не уйдёт, оплата не нужна, товар не резервируется.
               </p>
-              <p className="mt-3 text-xs text-ink-600">Корзина и заявка не резервируют товар и не меняют остатки.</p>
               <button onClick={cart.clear} className="mt-4 text-sm font-bold underline underline-offset-4 hover:text-ink-600">Очистить корзину</button>
             </aside>
           </div>

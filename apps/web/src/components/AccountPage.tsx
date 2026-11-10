@@ -49,7 +49,7 @@ function OrderCard({ o, fresh }: { o: DemoOrder; fresh: boolean }) {
           {o.fulfillment === 'pickup' ? <Store size={17} /> : <Truck size={17} />} {FULFILLMENT_LABEL[o.fulfillment]}
         </span>
         <span className="text-right">
-          <span className="mr-2 text-sm text-ink-600">{o.itemsCount} {plural(o.itemsCount, ['товар', 'товара', 'товаров'])}, сумма (демо)</span>
+          <span className="mr-2 text-sm text-ink-600">{o.itemsCount} {plural(o.itemsCount, ['товар', 'товара', 'товаров'])}, сумма</span>
           <span className="text-xl font-bold tracking-tight" data-testid="order-total">{fmtPrice(o.total)}</span>
         </span>
       </div>
@@ -77,7 +77,7 @@ export default function AccountPage() {
       </div>
 
       <div className="container-x mt-6 max-w-4xl">
-        <p className="flex gap-3 rounded-field bg-amaxi-400/15 p-4 text-sm">
+        <p className="flex gap-3 rounded-field border border-amaxi-400/50 bg-amaxi-50 p-4 text-sm">
           <Info size={18} className="mt-0.5 shrink-0" />
           <span>
             Это не защищённый личный кабинет: вход не требуется, а заявки хранятся только в этом браузере и видны любому, кто им пользуется.

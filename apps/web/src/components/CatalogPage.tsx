@@ -71,7 +71,7 @@ function Filters({ f, update, onReset }: { f: CatalogQuery; update: (p: Partial<
         </ul>
       </Group>
 
-      <Group title={<>Цена, ₽ <span className="font-normal text-ink-400">(демо)</span></>}>
+      <Group title="Цена, ₽">
         <div className="grid grid-cols-2 gap-2">
           <input aria-label="Цена от" inputMode="numeric" placeholder={`от ${lo}`} value={f.min ?? ''} className="field num h-10 text-sm"
             onChange={(e) => { const d = e.target.value.replace(/\D/g, ''); update({ min: d === '' ? null : Number(d) }) }} />
@@ -214,7 +214,7 @@ export default function CatalogPage({ onLead }: { onLead: (prefill?: string) => 
               <div className="mt-8 rounded-card border border-dashed border-paper-200 bg-paper-0 p-8 text-center">
                 <p className="text-lg font-bold">Ничего не найдено</p>
                 <p className="mx-auto mt-2 max-w-md text-sm text-ink-600">
-                  {f.q ? <>В тестовом каталоге нет товаров по запросу «{f.q}». Проверьте артикул или измените фильтры.</> : 'По выбранным фильтрам товаров нет.'}
+                  {f.q ? <>Нет товаров по запросу «{f.q}». Проверьте артикул или измените фильтры.</> : 'По выбранным фильтрам товаров нет.'}
                 </p>
                 <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
                   <button onClick={reset} className="btn btn-dark text-sm">Сбросить фильтры</button>

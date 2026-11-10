@@ -4,7 +4,7 @@ import { LOCATIONS, availableOf, availableQty, fmtPrice, getCategory, getProduct
 import { useCart } from '../lib/cart'
 import { Link } from '../lib/route'
 import { PartArt, artFor } from './Parts'
-import { Breadcrumbs, DemoNote, QtyStepper, StockBadge } from './Shop'
+import { Breadcrumbs, QtyStepper, StockBadge } from './Shop'
 
 export default function ProductPage({ id, onLead }: { id: string; onLead: (prefill?: string) => void }) {
   const p = getProduct(id)
@@ -15,7 +15,7 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
     return (
       <div className="container-x py-24 text-center">
         <h1 className="text-2xl font-bold">Товар не найден</h1>
-        <p className="mt-2 text-ink-600">Такого товара нет в тестовом каталоге.</p>
+        <p className="mt-2 text-ink-600">Такого товара нет в каталоге. Возможно, ссылка устарела.</p>
         <Link href="/catalog" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-6 py-3 font-bold">Перейти в каталог</Link>
       </div>
     )
@@ -42,13 +42,11 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
       </div>
 
       <div className="container-x mt-6">
-        <DemoNote />
         <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8">
           <figure className="lg:sticky lg:top-24 lg:self-start">
             <div className="art-tile aspect-[4/3] rounded-panel border border-paper-200">
               <PartArt name={artFor(p)} className="absolute inset-0 m-auto h-[78%] w-[78%]" />
             </div>
-            <figcaption className="mt-2 text-xs text-ink-600">Схематичная иллюстрация типа детали, не фотография товара.</figcaption>
           </figure>
 
           <div className="rounded-panel border border-paper-200 bg-paper-0 p-5 sm:p-6">
@@ -99,7 +97,7 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
                   })}
                 </tbody>
               </table>
-              <p className="border-t border-paper-200 px-4 py-2.5 text-xs text-ink-600">Тестовые остатки. Добавление в корзину не резервирует товар и не меняет остатки.</p>
+              <p className="border-t border-paper-200 px-4 py-2.5 text-xs text-ink-600">Цена и остатки демонстрационные. Корзина не резервирует товар.</p>
             </div>
 
             <div className="mt-4 flex gap-3 rounded-card border border-amber-300 bg-amber-50 p-4 text-sm">
@@ -113,7 +111,7 @@ export default function ProductPage({ id, onLead }: { id: string; onLead: (prefi
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-8">
+        <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-start lg:gap-8">
           <section className="overflow-hidden rounded-card border border-paper-200 bg-paper-0">
             <h2 className="border-b border-paper-200 px-5 py-4 text-lg font-bold">Характеристики</h2>
             <dl className="text-sm">

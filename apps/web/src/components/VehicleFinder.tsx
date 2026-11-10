@@ -58,7 +58,7 @@ export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) =
             <motion.div role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex flex-col gap-3 rounded-field bg-paper-50 p-4 sm:flex-row sm:items-center sm:justify-between">
               <p className="flex gap-3 text-sm text-ink-600">
                 <Info size={18} className="mt-0.5 shrink-0 text-ink-950" />
-                <span>Вы выбрали <b className="text-ink-950">{done}</b>. Подбор по автомобилю здесь не выполняется и совместимость не проверялась: он появится после подключения каталога магазина (ABCP). Можно открыть тестовый каталог или передать данные специалисту.</span>
+                <span>Автомобиль: <b className="text-ink-950">{done}</b>. Детали под конкретный автомобиль подбирает специалист — передайте ему данные, он проверит совместимость.</span>
               </p>
               <button onClick={() => onLead(done)} type="button" className="btn btn-primary shrink-0 text-sm">Передать специалисту</button>
             </motion.div>

@@ -1,4 +1,4 @@
-import { ArrowRight, MessageCircle, Phone, Search, Headset, UserCheck, MapPin, Clock, Mail, AlertCircle, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, MessageCircle, Phone, Search, Headset, UserCheck, MapPin, Clock, CheckCircle2, Wrench, Globe } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { revealItem, revealList, revealViewport } from '../lib/motion'
@@ -27,7 +27,7 @@ export function Categories() {
   return (
     <section id="catalog" className="py-16 sm:py-20">
       <div className="container-x">
-        <SectionHead title="Категории товаров" text="Расходники, детали ходовой и всё для комплектации автомобиля. Товары в каталоге тестовые."
+        <SectionHead title="Категории товаров" text="Расходники, детали ходовой и всё для комплектации автомобиля."
           action={<Link href="/catalog" className="btn btn-outline h-11 self-start text-sm sm:self-auto">Весь каталог <ArrowRight size={16} /></Link>} />
         <motion.ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" initial="hidden" whileInView="show" viewport={revealViewport} variants={revealList}>
           {CATEGORIES.map(({ title, art, slug }) => {
@@ -78,21 +78,21 @@ export function HowToOrder({ onLead }: { onLead: () => void }) {
   )
 }
 
-function Row({ icon: Icon, label, value, verified, href }: { icon: typeof Phone; label: string; value: string; verified: boolean; href?: string }) {
+const MAP_HREF = 'https://yandex.ru/maps/?text=' + encodeURIComponent('Крымск, улица Луначарского, 255')
+
+function Row({ icon: Icon, label, value, note, href, external }: { icon: typeof Phone; label: string; value: string; note?: string; href?: string; external?: boolean }) {
   const body = (
     <>
-      <span className={`grid size-10 shrink-0 place-items-center rounded-field ${verified ? 'bg-paper-50 text-ink-950' : 'bg-paper-50 text-ink-400'}`}><Icon size={18} /></span>
+      <span className="grid size-10 shrink-0 place-items-center rounded-field bg-paper-50 text-ink-950 transition-colors group-hover:bg-amaxi-400"><Icon size={18} /></span>
       <span className="min-w-0">
         <span className="block text-[13px] text-ink-600">{label}</span>
-        <span className={`num block font-semibold ${verified ? '' : 'text-ink-600'}`}>{value}</span>
-        <span className={`mt-0.5 inline-flex items-center gap-1 text-xs ${verified ? 'text-emerald-700' : 'text-amber-700'}`}>
-          {verified ? <><CheckCircle2 size={12} /> сверено с amaxi.ru</> : <><AlertCircle size={12} /> не подтверждено</>}
-        </span>
+        <span className="num block font-semibold">{value}</span>
+        {note && <span className="mt-0.5 block text-[13px] text-ink-600">{note}</span>}
       </span>
     </>
   )
   return href
-    ? <a href={href} className="flex items-start gap-3.5 rounded-field p-3 transition hover:bg-paper-50">{body}</a>
+    ? <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer noopener' } : {})} className="group flex items-start gap-3.5 rounded-field p-3 transition-colors hover:bg-paper-50">{body}</a>
     : <div className="flex items-start gap-3.5 p-3">{body}</div>
 }
 
@@ -106,19 +106,15 @@ export function Contacts({ onLead }: { onLead: () => void }) {
   return (
     <section id="contacts" className="py-16 sm:py-20">
       <div className="container-x">
-        <SectionHead title="Контакты и связь с магазином" />
-        <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr]">
-          <div className="grid rounded-card border border-paper-200 bg-paper-0 p-2 sm:grid-cols-2 sm:p-3">
-            <Row icon={Phone} label="Телефон" value={CONTACTS.phoneDisplay} verified href={CONTACTS.phoneHref} />
-            <Row icon={MessageCircle} label="WhatsApp" value="Написать в WhatsApp" verified href={CONTACTS.whatsappHref} />
-            <Row icon={MapPin} label="Город" value={CONTACTS.city} verified />
-            <Row icon={Clock} label="График" value={CONTACTS.schedule} verified />
-            <Row icon={MapPin} label="Адрес" value={CONTACTS.address.value} verified={false} />
-            <Row icon={Clock} label="Часы работы" value={CONTACTS.hours.value} verified={false} />
-            <Row icon={Mail} label="E-mail" value={CONTACTS.email.value} verified={false} />
-            <p className="mx-3 mt-2 border-t border-paper-200 pb-2 pt-4 text-xs leading-relaxed text-ink-600 sm:col-span-2">
-              Страница «Контакты» на amaxi.ru закрыта автоматической проверкой браузера, поэтому адрес, часы и e-mail нужно сверить с владельцем перед запуском. Карта не добавлена намеренно.
-            </p>
+        <SectionHead title="Контакты" text="Магазин автозапчастей и автосервис AMAXI в Крымске." />
+        <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+          <div className="grid content-start gap-1 rounded-card border border-paper-200 bg-paper-0 p-2 sm:grid-cols-2 sm:p-3">
+            <Row icon={Phone} label="Магазин запчастей" value={CONTACTS.phoneDisplay} href={CONTACTS.phoneHref} />
+            <Row icon={MessageCircle} label="WhatsApp" value="Написать в WhatsApp" href={CONTACTS.whatsappHref} external />
+            <Row icon={MapPin} label="Адрес" value={CONTACTS.address} note="Открыть на карте" href={MAP_HREF} external />
+            <Row icon={Clock} label="Режим работы" value={CONTACTS.hours} />
+            <Row icon={Wrench} label="Запись в автосервис" value={CONTACTS.servicePhoneDisplay} href={CONTACTS.servicePhoneHref} />
+            <Row icon={Globe} label="Сайт магазина" value={CONTACTS.siteLabel} href={CONTACTS.site} external />
           </div>
 
           <div className="flex flex-col rounded-card bg-ink-950 p-6 text-white sm:p-7">
@@ -132,7 +128,7 @@ export function Contacts({ onLead }: { onLead: () => void }) {
                 </li>
               ))}
             </ol>
-            <button onClick={onLead} className="btn btn-primary mt-6 w-full">Оставить заявку (демо)</button>
+            <button onClick={onLead} className="btn btn-primary mt-6 w-full">Оставить заявку</button>
           </div>
         </div>
       </div>
@@ -144,29 +140,34 @@ export function Footer() {
   return (
     <footer className="bg-ink-950 pb-8 pt-14 text-ink-400">
       <div className="container-x">
-        <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr]">
-          <div>
+        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1.2fr]">
+          <div className="sm:col-span-2 lg:col-span-1">
             <Logo />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed">
-              Интернет-магазин автозапчастей, {CONTACTS.city}.
+            <p className="mt-4 max-w-xs text-sm leading-relaxed">
+              Автозапчасти и автосервис в Крымске.<br />{CONTACTS.address.replace('г. Крымск, ', '')}<br /><span className="whitespace-nowrap">{CONTACTS.hours}</span>
             </p>
           </div>
           <nav aria-label="Разделы" className="text-sm">
-            <b className="mb-3 block text-white">Разделы</b>
-            <ul className="space-y-2">{NAV.map((n) => <li key={n.href}><Link href={n.href} className="transition hover:text-amaxi-400">{n.label}</Link></li>)}</ul>
+            <b className="mb-3 block font-semibold text-white">Разделы</b>
+            <ul className="space-y-2">
+              {NAV.map((n) => <li key={n.href}><Link href={n.href} className="transition-colors hover:text-amaxi-400">{n.label}</Link></li>)}
+              <li><Link href="/account" className="transition-colors hover:text-amaxi-400">Мои заявки</Link></li>
+            </ul>
           </nav>
           <div className="text-sm">
-            <b className="mb-3 block text-white">Связь</b>
+            <b className="mb-3 block font-semibold text-white">Связь</b>
             <ul className="space-y-2">
-              <li><a href={CONTACTS.phoneHref} className="transition hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a></li>
-              <li><a href={CONTACTS.whatsappHref} className="transition hover:text-amaxi-400">WhatsApp</a></li>
-              <li><a href={CONTACTS.site} className="transition hover:text-amaxi-400" rel="noreferrer">Действующий сайт amaxi.ru</a></li>
+              <li><a href={CONTACTS.phoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a> <span className="text-ink-400/70">— магазин</span></li>
+              <li><a href={CONTACTS.servicePhoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a> <span className="text-ink-400/70">— автосервис</span></li>
+              <li><a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-amaxi-400">WhatsApp</a></li>
+              <li><a href={CONTACTS.site} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-amaxi-400">{CONTACTS.siteLabel}</a></li>
             </ul>
           </div>
         </div>
-        <p className="mt-10 border-t border-ink-800 pt-6 text-xs leading-relaxed">
-          Цены, остатки, заказы и оплата не обрабатываются, интеграция с ABCP не подключена.
-        </p>
+        <div className="mt-10 flex flex-col gap-2 border-t border-ink-800 pt-6 text-xs sm:flex-row sm:justify-between">
+          <span>© AMAXI, Крымск</span>
+          <span>Демонстрационная версия сайта: цены, наличие и заявки не настоящие.</span>
+        </div>
       </div>
     </footer>
   )

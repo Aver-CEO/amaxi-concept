@@ -9,10 +9,11 @@ import {
 } from '../lib/checkout'
 import { newRequestKey, ordersStore } from '../lib/orders'
 import { Link, navigate } from '../lib/route'
-import { Breadcrumbs, DemoNote, ProductTile } from './Shop'
+import { Breadcrumbs, ProductTile } from './Shop'
+import { CONTACTS } from '../data/content'
 
-const field =
-  'h-13 w-full rounded-field border bg-paper-50 px-4 text-base outline-none transition focus:border-ink-950 focus:bg-white focus:ring-4 focus:ring-amaxi-400/30 aria-[invalid=true]:border-red-500 aria-[invalid=true]:bg-red-50/40'
+/** Общий стиль полей (utility .field в index.css). */
+const field = 'field h-13'
 
 /** Небольшая пауза делает состояние «Сохраняем…» видимым и проверяемым. */
 const SAVE_DELAY_MS = 450
@@ -129,7 +130,6 @@ export default function CheckoutPage() {
       </div>
 
       <div className="container-x mt-6">
-        <DemoNote>Заявка будет тестовой: она сохранится только в этом браузере и не уйдёт в магазин.</DemoNote>
         {cart.notice && (
           <p role="status" className="mt-4 flex items-start justify-between gap-3 rounded-field border border-amber-300 bg-amber-50 p-3 text-sm">
             <span>{cart.notice}</span>
@@ -174,7 +174,7 @@ export default function CheckoutPage() {
               <Section icon={<MapPin size={17} />} title="Способ получения">
                 <div role="radiogroup" aria-label="Способ получения" aria-invalid={!!errors.fulfillment} aria-describedby={describedBy('fulfillment')} className="grid gap-3 sm:grid-cols-2">
                   {([
-                    { v: 'pickup', icon: <Store size={20} />, title: 'Самовывоз', text: 'Из магазина AMAXI в Крымске. Точный адрес уточняется.' },
+                    { v: 'pickup', icon: <Store size={20} />, title: 'Самовывоз', text: `Из магазина: ${CONTACTS.address.replace('г. ', '')}.` },
                     { v: 'delivery', icon: <Truck size={20} />, title: 'Доставка', text: 'По указанному адресу. Стоимость доставки в сумму не входит.' },
                   ] as const).map((o, i) => {
                     const on = form.fulfillment === o.v
@@ -212,7 +212,7 @@ export default function CheckoutPage() {
                 <label htmlFor="c-comment" className="sr-only">Комментарий к заявке</label>
                 <textarea id="c-comment" data-field="comment" rows={3} value={form.comment} onChange={(e) => set('comment', e.target.value)}
                   placeholder="Например, удобное время для звонка" aria-invalid={!!errors.comment} aria-describedby={describedBy('comment') ?? 'comment-count'}
-                  className="w-full rounded-field border border-paper-200 bg-paper-50 px-4 py-3 text-base outline-none transition focus:border-ink-950 focus:bg-white focus:ring-4 focus:ring-amaxi-400/30 aria-[invalid=true]:border-red-500" />
+                  className="field h-auto py-3" />
                 <div className="mt-1 flex justify-between gap-3">
                   <FieldError id="err-comment" msg={errors.comment} />
                   <span id="comment-count" className={`ml-auto text-xs ${form.comment.trim().length > LIMITS.comment ? 'font-bold text-red-600' : 'text-ink-600'}`}>{form.comment.trim().length} / {LIMITS.comment}</span>
@@ -250,7 +250,7 @@ export default function CheckoutPage() {
                 <dl className="mt-2 space-y-2 border-t border-paper-200 pt-4 text-sm">
                   <div className="flex justify-between"><dt className="text-ink-600">Товаров</dt><dd className="font-semibold" data-testid="checkout-count">{cart.count} шт.</dd></div>
                   {form.fulfillment === 'delivery' && <div className="flex justify-between"><dt className="text-ink-600">Доставка</dt><dd className="font-semibold">не рассчитывается</dd></div>}
-                  <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Итого (демо)</dt><dd className="text-2xl font-bold tracking-tight" data-testid="checkout-total">{fmtPrice(cart.total)}</dd></div>
+                  <div className="flex items-end justify-between border-t border-paper-200 pt-3"><dt className="font-bold">Итого</dt><dd className="text-2xl font-bold tracking-tight" data-testid="checkout-total">{fmtPrice(cart.total)}</dd></div>
                 </dl>
               </div>
 
