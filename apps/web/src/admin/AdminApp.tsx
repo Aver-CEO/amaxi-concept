@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertTriangle, ArrowLeftRight, ArrowLeft, Boxes, FileUp, History, LayoutDashboard, Package, RotateCcw, type LucideIcon } from 'lucide-react'
+import { AlertTriangle, ArrowLeftRight, ArrowLeft, Boxes, FileUp, History, Inbox, LayoutDashboard, Package, RotateCcw, type LucideIcon } from 'lucide-react'
 import { Link, usePath } from '../lib/route'
 import { inventoryStore } from '../lib/store'
 import { Modal } from '../components/ui'
@@ -10,9 +10,11 @@ import StockAdmin from './StockAdmin'
 import OperationsAdmin from './OperationsAdmin'
 import HistoryAdmin from './HistoryAdmin'
 import ImportAdmin from './ImportAdmin'
+import RequestsAdmin from './RequestsAdmin'
 
 const NAV: { href: string; label: string; icon: LucideIcon }[] = [
   { href: '/admin', label: 'Обзор', icon: LayoutDashboard },
+  { href: '/admin/requests', label: 'Заявки', icon: Inbox },
   { href: '/admin/products', label: 'Товары', icon: Package },
   { href: '/admin/stock', label: 'Остатки', icon: Boxes },
   { href: '/admin/transfers', label: 'Перемещения', icon: ArrowLeftRight },
@@ -27,6 +29,7 @@ export default function AdminApp() {
 
   let page
   if (path === '/admin') page = <Overview />
+  else if (path === '/admin/requests') page = <RequestsAdmin />
   else if (path === '/admin/products') page = <ProductsAdmin />
   else if (path === '/admin/stock') page = <StockAdmin />
   else if (path === '/admin/transfers') page = <OperationsAdmin />
@@ -40,7 +43,7 @@ export default function AdminApp() {
         <div className="flex min-w-0 items-center gap-3">
           <svg viewBox="0 0 32 32" className="size-7 shrink-0" aria-hidden><rect width="32" height="32" rx="8" fill="#ffc400" /><path d="M6 24 16 7l10 17h-5l-5-9-5 9z" fill="#0d0f12" /></svg>
           <span className="font-bold tracking-tight">AMAXI</span>
-          <span className="hidden text-sm text-ink-400 sm:inline">Управление складом</span>
+          <span className="hidden text-sm text-ink-400 sm:inline">Склад и заявки</span>
           <span className="rounded-md bg-amaxi-400 px-2 py-0.5 text-[11px] font-bold text-ink-950">ДЕМО</span>
         </div>
         <div className="flex items-center gap-2">
@@ -72,7 +75,7 @@ export default function AdminApp() {
       </div>
 
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title="Сбросить демо-базу?">
-        <p className="text-sm text-ink-600">Остатки вернутся к начальным значениям, история операций, локальные правки и товары, добавленные импортом, будут удалены. Корзина покупателя хранится отдельно и не удаляется (количество в ней будет приведено к остаткам).</p>
+        <p className="text-sm text-ink-600">Остатки вернутся к начальным значениям, история операций, локальные правки и товары, добавленные импортом, будут удалены. Корзина покупателя и заявки хранятся отдельно и не удаляются (количество в корзине будет приведено к остаткам).</p>
         <div className="mt-6 flex gap-3">
           <button onClick={() => { inventoryStore.resetDemo(); setConfirmReset(false) }} className="h-11 flex-1 rounded-lg bg-red-600 font-bold text-white transition hover:bg-red-700">Сбросить</button>
           <button onClick={() => setConfirmReset(false)} className={`${btnGhost} h-11 flex-1`}>Отмена</button>

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Headset, Info, MapPin, Phone } from 'lucide-react'
 import { CONTACTS, SERVICES } from '../data/content'
@@ -6,6 +6,9 @@ import { PartArt } from './Parts'
 import { SectionHead } from './Sections'
 import { Link, navigate } from '../lib/route'
 import { revealItem, revealList, revealViewport } from '../lib/motion'
+import { TEST_CONTACT } from '../lib/checkout'
+import { newRequestKey, requestsStore } from '../lib/requests'
+import { fmtWish } from '../lib/requestFormat'
 
 /** Блок на главной: «Автосервис AMAXI» */
 export function ServiceTeaser() {
@@ -76,7 +79,18 @@ function FieldError({ msg }: { msg?: string }) {
 
 function BookingForm({ service, onService }: { service: string; onService: (v: string) => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({})
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState<{ number: string; wish: string } | null>(null)
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const requestKey = useRef(newRequestKey())
+  const formRef = useRef<HTMLFormElement>(null)
+
+  const fillTest = () => {
+    const f = formRef.current
+    if (!f) return
+    ;(f.elements.namedItem('name') as HTMLInputElement).value = TEST_CONTACT.name
+    ;(f.elements.namedItem('phone') as HTMLInputElement).value = TEST_CONTACT.phone
+    setErrors((e) => { const n = { ...e }; delete n.name; delete n.phone; return n })
+  }
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -91,23 +105,37 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
     if (g('phone').replace(/\D/g, '').length < 10) errs.phone = 'Введите номер телефона'
     if (d.get('consent') !== 'on') errs.consent = 'Нужно согласие на обработку персональных данных'
     setErrors(errs)
-    if (!Object.keys(errs).length) setSent(true) // данные никуда не отправляются
+    if (Object.keys(errs).length) return
+    // Сохраняется только в этом браузере. Телефон — нет, имя — первой буквой, VIN — без серийной части.
+    const res = requestsStore.submit({
+      kind: 'service', requestKey: requestKey.current, service: g('service'), car: g('car'), vin: vin || undefined,
+      preferredDate: g('date') || undefined, preferredTime: g('time') || undefined, clientName: g('name'), comment: g('comment'),
+    })
+    if (!res.ok) { setSaveError(res.error); return }
+    setSaveError(null)
+    setSent({ number: res.request.number, wish: fmtWish(g('date'), g('time')) })
   }
+
+  const again = () => { requestKey.current = newRequestKey(); setSent(null) }
 
   if (sent)
     return (
       <div className="py-10 text-center">
         <CheckCircle2 size={48} className="mx-auto mb-4" />
-        <p className="text-xl font-bold">Так выглядела бы успешная запись</p>
+        <p className="text-xl font-bold" data-testid="booking-sent">Демо-запись {sent.number} сохранена</p>
         <p className="mx-auto mt-2 max-w-md text-sm text-ink-600">
-          В рабочей версии заявка уйдёт сотрудникам автосервиса, а время подтвердят отдельно. Сейчас ничего не отправлено и не сохранено.
+          Желаемое время: {sent.wish}. Это пожелание, а не подтверждённая запись: в рабочей версии время согласует автосервис.
+          Сейчас заявка хранится только в этом браузере и никуда не отправлена.
         </p>
-        <button onClick={() => setSent(false)} className="btn btn-dark mt-6">Заполнить заново</button>
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <button onClick={again} className="btn btn-dark">Заполнить заново</button>
+          <Link href="/account" className="btn btn-outline">Мои заявки</Link>
+        </div>
       </div>
     )
 
   return (
-    <form onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
+    <form ref={formRef} onSubmit={submit} noValidate className="grid gap-4 sm:grid-cols-2">
       <div className="sm:col-span-2">
         <label htmlFor="b-service" className="mb-1.5 block text-sm font-semibold">Услуга</label>
         <select id="b-service" name="service" value={service} onChange={(e) => onService(e.target.value)} className={field} aria-invalid={!!errors.service}>
@@ -130,7 +158,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
       </p>
       <div>
         <label htmlFor="b-car" className="mb-1.5 block text-sm font-semibold">Автомобиль</label>
-        <input id="b-car" name="car" placeholder="Марка, модель, год" autoComplete="off" className={field} aria-invalid={!!errors.car} />
+        <input id="b-car" name="car" placeholder="Марка, модель, год" autoComplete="off" maxLength={80} className={field} aria-invalid={!!errors.car} />
         <FieldError msg={errors.car} />
       </div>
       <div>
@@ -150,7 +178,7 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="b-comment" className="mb-1.5 block text-sm font-semibold">Что случилось</label>
-        <textarea id="b-comment" name="comment" rows={3} className="field h-auto py-3" />
+        <textarea id="b-comment" name="comment" rows={3} maxLength={500} className="field h-auto py-3" />
       </div>
       <div className="sm:col-span-2">
         <label className="flex cursor-pointer items-start gap-3 text-sm">
@@ -159,6 +187,11 @@ function BookingForm({ service, onService }: { service: string; onService: (v: s
         </label>
         <FieldError msg={errors.consent} />
       </div>
+      <p className="flex flex-wrap gap-x-2 text-xs text-ink-600 sm:col-span-2">
+        <span>Не вводите настоящие данные: телефон не сохраняется, имя — только первой буквой.</span>
+        <button type="button" onClick={fillTest} className="font-bold text-ink-950 underline underline-offset-4">Подставить тестовые</button>
+      </p>
+      {saveError && <p role="alert" className="text-sm text-red-600 sm:col-span-2">{saveError}</p>}
       <button type="submit" className="btn btn-primary h-13 text-base sm:col-span-2">
         <CalendarCheck size={20} /> Записаться в автосервис
       </button>
@@ -255,7 +288,7 @@ export function ServicePage() {
             <p className="mt-3 max-w-sm text-ink-600">Укажите услугу, желаемое время и данные автомобиля. Окончательное время согласуется отдельно.</p>
             <p className="mt-5 flex max-w-sm gap-3 rounded-field border border-amaxi-400/50 bg-amaxi-50 p-4 text-sm">
               <Info size={18} className="mt-0.5 shrink-0" />
-              <span>Демонстрационная форма: данные никуда не отправляются и не сохраняются, свободное время не проверяется.</span>
+              <span>Демонстрационная форма: запись сохранится только в этом браузере и никуда не отправится. Свободное время не проверяется.</span>
             </p>
           </div>
           <div className="rounded-panel border border-paper-200 bg-paper-50 p-5 sm:p-7">

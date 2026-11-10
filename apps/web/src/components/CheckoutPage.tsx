@@ -7,7 +7,7 @@ import {
   EMPTY_FORM, FIELD_ORDER, LIMITS, TEST_CONTACT, findAvailabilityIssues, formatPhone, validateCheckout,
   type AvailabilityIssue, type CheckoutErrors, type CheckoutField, type CheckoutForm, type Fulfillment,
 } from '../lib/checkout'
-import { newRequestKey, ordersStore } from '../lib/orders'
+import { newRequestKey, requestsStore } from '../lib/requests'
 import { Link, navigate } from '../lib/route'
 import { Breadcrumbs, ProductTile } from './Shop'
 import { CONTACTS } from '../data/content'
@@ -109,11 +109,12 @@ export default function CheckoutPage() {
         const p = getProduct(l.productId)
         return p ? [{ productId: p.id, name: p.name, brand: p.brand, article: p.article, price: p.price, qty: l.qty }] : []
       })
-      // Сохраняется только состав и способ получения. Имя, телефон, адрес и комментарий остаются в памяти страницы.
-      const res = ordersStore.place({ requestKey, fulfillment: form.fulfillment as Fulfillment, lines })
+      // Сохраняются состав, способ получения, имя в обезличенном виде и комментарий без телефонов и e-mail.
+      // Телефон и адрес остаются только в памяти страницы.
+      const res = requestsStore.submit({ kind: 'order', requestKey, fulfillment: form.fulfillment as Fulfillment, lines, clientName: form.name, comment: form.comment })
       if (!res.ok) { setSaveError(res.error); inFlight.current = false; setSubmitting(false); return }
       cart.clear()
-      navigate(`/account?created=${encodeURIComponent(res.order.number)}`)
+      navigate(`/account?created=${encodeURIComponent(res.request.number)}`)
     }, SAVE_DELAY_MS)
   }
 
@@ -270,7 +271,7 @@ export default function CheckoutPage() {
                 <p className="font-bold text-amaxi-400">Это демонстрационная заявка</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-ink-400">
                   Она сохранится только в этом браузере и никуда не отправится. Оплата не нужна, товар не резервируется.
-                  Имя, телефон, адрес и комментарий проверяются, но не сохраняются.
+                  Телефон и адрес не сохраняются, имя — только первой буквой.
                 </p>
                 {saveError && <p role="alert" className="mt-3 rounded-field bg-red-500/15 p-3 text-sm text-red-200">{saveError}</p>}
                 <button type="submit" disabled={submitting} data-testid="checkout-submit"

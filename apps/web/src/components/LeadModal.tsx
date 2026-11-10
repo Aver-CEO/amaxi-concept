@@ -1,7 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, Info, MessageCircle, Phone } from 'lucide-react'
 import { Modal } from './ui'
 import { CONTACTS } from '../data/content'
+import { TEST_CONTACT } from '../lib/checkout'
+import { Link } from '../lib/route'
+import { newRequestKey, requestsStore } from '../lib/requests'
 
 export type LeadTopic = { title: string; prefill?: string } | null
 
@@ -10,10 +13,21 @@ function FieldError({ id, msg }: { id: string; msg?: string }) {
 }
 
 export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClose: () => void }) {
-  const [sent, setSent] = useState(false)
+  const [sent, setSent] = useState<string | null>(null)
   const [errors, setErrors] = useState<Record<string, string>>({})
+  const [saveError, setSaveError] = useState<string | null>(null)
+  const requestKey = useRef(newRequestKey())
+  const formRef = useRef<HTMLFormElement>(null)
 
-  const close = () => { setSent(false); setErrors({}); onClose() }
+  const close = () => { setSent(null); setErrors({}); setSaveError(null); requestKey.current = newRequestKey(); onClose() }
+
+  const fillTest = () => {
+    const f = formRef.current
+    if (!f) return
+    ;(f.elements.namedItem('name') as HTMLInputElement).value = TEST_CONTACT.name
+    ;(f.elements.namedItem('phone') as HTMLInputElement).value = TEST_CONTACT.phone
+    setErrors({})
+  }
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -22,19 +36,27 @@ export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClos
     const errs: Record<string, string> = {}
     if (!String(d.get('name') ?? '').trim()) errs.name = 'Укажите имя'
     if (phone.length < 10) errs.phone = 'Введите номер телефона'
+    const query = String(d.get('car') ?? '').trim(), comment = String(d.get('comment') ?? '').trim()
+    if (!query && !comment) errs.car = 'Укажите VIN, артикул, автомобиль или опишите, что нужно'
     setErrors(errs)
-    if (!Object.keys(errs).length) setSent(true) // данные НИКУДА не отправляются
+    if (Object.keys(errs).length) return
+    // Сохраняется только в этом браузере: телефон — нет, имя — первой буквой, в тексте скрываются телефоны и e-mail.
+    const res = requestsStore.submit({ kind: 'parts', requestKey: requestKey.current, query, comment, clientName: String(d.get('name') ?? '') })
+    if (!res.ok) { setSaveError(res.error); return }
+    setSaveError(null)
+    setSent(res.request.number)
   }
 
   return (
     <Modal open={!!topic} onClose={close} title={topic?.title ?? ''}>
-      {sent ? (
+      {sent !== null ? (
         <div className="py-4 text-center">
           <span className="mx-auto mb-4 grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-700"><CheckCircle2 size={28} /></span>
-          <p className="text-lg font-bold">Форма заполнена</p>
+          <p className="text-lg font-bold" data-testid="lead-sent">Демо-заявка {sent} сохранена</p>
           <p className="mx-auto mt-2 max-w-sm text-sm text-ink-600">
-            Это демонстрационная версия сайта, поэтому заявка не отправлена. Чтобы связаться с магазином сейчас, позвоните или напишите в WhatsApp.
+            Она хранится только в этом браузере и в магазин не отправлена. Чтобы связаться с магазином сейчас, позвоните или напишите в WhatsApp.
           </p>
+          <Link href="/account" onClick={close} className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">Мои заявки</Link>
           <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
             <a href={CONTACTS.phoneHref} className="btn btn-primary num"><Phone size={17} /> {CONTACTS.phoneDisplay}</a>
             <a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="btn btn-outline"><MessageCircle size={17} /> WhatsApp</a>
@@ -42,7 +64,7 @@ export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClos
           <button onClick={close} className="mt-4 text-sm font-semibold underline underline-offset-4 hover:text-ink-600">Закрыть</button>
         </div>
       ) : (
-        <form onSubmit={submit} noValidate className="space-y-4">
+        <form ref={formRef} onSubmit={submit} noValidate className="space-y-4">
           <p className="text-sm text-ink-600">Опишите, что нужно подобрать. Специалист сверит применимость по VIN или данным автомобиля.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
@@ -58,15 +80,18 @@ export default function LeadModal({ topic, onClose }: { topic: LeadTopic; onClos
           </div>
           <div>
             <label htmlFor="lead-car" className="mb-1.5 block text-sm font-semibold">VIN, артикул или автомобиль</label>
-            <input id="lead-car" name="car" defaultValue={topic?.prefill} key={topic?.prefill} className="field font-mono" />
+            <input id="lead-car" name="car" defaultValue={topic?.prefill} key={topic?.prefill} maxLength={200} className="field font-mono" aria-invalid={!!errors.car} aria-describedby={errors.car ? 'lead-car-err' : undefined} />
+            <FieldError id="lead-car-err" msg={errors.car} />
           </div>
           <div>
             <label htmlFor="lead-comment" className="mb-1.5 block text-sm font-semibold">Комментарий</label>
-            <textarea id="lead-comment" name="comment" rows={3} className="field h-auto py-3" />
+            <textarea id="lead-comment" name="comment" rows={3} maxLength={500} className="field h-auto py-3" />
           </div>
           <p className="flex gap-2 rounded-field bg-amaxi-50 p-3 text-[13px] text-ink-800">
-            <Info size={16} className="mt-0.5 shrink-0" /> Демонстрационная форма: заявка никуда не отправляется и не сохраняется.
+            <Info size={16} className="mt-0.5 shrink-0" />
+            <span>Демо-заявка сохранится только в этом браузере и никуда не отправится. Телефон не сохраняется, имя — только первой буквой. Не вводите настоящие данные. <button type="button" onClick={fillTest} className="font-bold underline underline-offset-4">Подставить тестовые</button></span>
           </p>
+          {saveError && <p role="alert" className="text-sm font-medium text-red-600">{saveError}</p>}
           <button type="submit" className="btn btn-primary h-13 w-full text-base">Отправить заявку</button>
         </form>
       )}

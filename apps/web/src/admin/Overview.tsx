@@ -1,11 +1,14 @@
 import { useMemo } from 'react'
 import { Link } from '../lib/route'
 import { getProducts, useInventory } from '../lib/store'
+import { useRequests } from '../lib/requests'
 import { LOW_STOCK_THRESHOLD } from '@amaxi/domain'
 import { PageHead, StatusBadge, Thumb, TypeBadge, fmtDateTime, panel, placeLabel, statusOf, stockRow } from './adminUi'
 
 export default function Overview() {
   const inv = useInventory()
+  const { requests } = useRequests()
+  const newCount = requests.filter((r) => r.status === 'new').length
   const m = useMemo(() => {
     const products = getProducts()
     const rows = products.map((p) => ({ p, ...stockRow(inv.stock, p.id) }))
@@ -33,6 +36,10 @@ export default function Overview() {
   return (
     <>
       <PageHead title="Обзор" sub="Показатели считаются из текущего состояния склада в этом браузере." />
+      <Link href="/admin/requests" className={`${panel} mb-3 flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:border-ink-950`} data-testid="overview-requests">
+        <span>Новых заявок: <b className="font-mono">{newCount}</b> <span className="text-ink-600">из {requests.length}</span></span>
+        <span className="font-bold underline underline-offset-4">Открыть заявки</span>
+      </Link>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {cards.map((c) => (
           <div key={c.id} className={`${panel} p-4`}>
