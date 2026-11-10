@@ -35,6 +35,16 @@ export default function OperationsAdmin() {
   const product = products.find((p) => p.id === productId)!
   const options = useMemo(() => products.filter((p) => p.id === productId || matchesQuery(p, filter)), [products, filter, productId])
 
+  /** Поиск сразу выбирает первый подходящий товар: иначе операция ушла бы на ранее выбранный, не найденный товар. */
+  const onFilter = (v: string) => {
+    setFilter(v)
+    if (!v.trim()) return
+    const current = products.find((p) => p.id === productId)
+    if (current && matchesQuery(current, v)) return
+    const first = products.find((p) => matchesQuery(p, v))
+    if (first) { setProductId(first.id); setError(''); setDone(null) }
+  }
+
   const op = (): QuantityOperation => {
     const base = { productId, quantity: Number(qty), comment }
     if (type === 'transfer') return { ...base, type, from, to }
@@ -73,9 +83,9 @@ export default function OperationsAdmin() {
       <PageHead title="Складские операции" sub="Все изменения остатков выполняются через единую функцию и записываются в историю." />
       <div className="grid grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
         <form onSubmit={submit} noValidate className={`${panel} p-4 sm:p-5`} aria-label="Форма операции">
-          <div role="tablist" aria-label="Тип операции" className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Тип операции" className="flex flex-wrap gap-1.5">
             {TABS.map((t) => (
-              <button key={t.id} type="button" role="tab" aria-selected={type === t.id} onClick={() => { setType(t.id); setError(''); setDone(null) }}
+              <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => { setType(t.id); setError(''); setDone(null) }}
                 className={`h-9 rounded-lg px-3 text-sm font-bold transition ${type === t.id ? 'bg-ink-950 text-white' : 'border border-paper-200 hover:border-ink-950'}`}>{t.label}</button>
             ))}
           </div>
@@ -83,7 +93,7 @@ export default function OperationsAdmin() {
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
               <label htmlFor="op-filter" className="mb-1 block text-xs font-bold">Товар</label>
-              <input id="op-filter" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Найти по артикулу или названию" className={`${field} mb-2`} />
+              <input id="op-filter" value={filter} onChange={(e) => onFilter(e.target.value)} placeholder="Найти по артикулу или названию" className={`${field} mb-2`} />
               <select id="op-product" aria-label="Выбор товара" value={productId} onChange={(e) => { setProductId(e.target.value); setError(''); setDone(null) }} className={field}>
                 {options.map((p) => <option key={p.id} value={p.id}>{p.article} — {p.name}</option>)}
               </select>

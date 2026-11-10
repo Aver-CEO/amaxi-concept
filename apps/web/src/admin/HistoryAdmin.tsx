@@ -18,7 +18,7 @@ export default function HistoryAdmin() {
     return !q || (!!p && matchesQuery(p, q))
   }), [inv, type, q, products])
 
-  const types: MovementType[] = ['receipt', 'writeoff', 'transfer', 'reservation', 'reservation_release']
+  const types: MovementType[] = ['receipt', 'writeoff', 'transfer', 'reservation', 'reservation_release', 'adjustment']
 
   return (
     <>

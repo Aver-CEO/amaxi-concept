@@ -35,7 +35,7 @@ export default function AdminApp() {
   else if (path === '/admin/transfers') page = <OperationsAdmin />
   else if (path === '/admin/history') page = <HistoryAdmin />
   else if (path === '/admin/import') page = <ImportAdmin />
-  else page = <p className="p-6">Раздел не найден. <Link href="/admin" className="font-bold underline">К обзору</Link></p>
+  else page = <div className="p-6"><h1 className="text-xl font-bold">Раздел не найден</h1><Link href="/admin" className="mt-3 inline-block font-bold underline">К обзору</Link></div>
 
   return (
     <div className="min-h-dvh bg-[#f3f4f6] text-ink-950">

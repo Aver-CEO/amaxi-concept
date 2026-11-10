@@ -9,6 +9,7 @@
 import { CONTACTS } from '../data/content'
 import { buildMeta, isPrivatePath, makeConfig, SITE_NAME, type PageMeta, type RouteInfo } from './seo'
 import { getCategory, getProduct, getSub, parseQuery } from './catalog'
+import { safeDecode } from './route'
 
 export const seoConfig = makeConfig({
   siteUrl: import.meta.env.VITE_SITE_URL,
@@ -33,7 +34,7 @@ export function routeInfo(path: string, search: string): RouteInfo {
     }
   }
   if (path.startsWith('/product/')) {
-    const p = getProduct(decodeURIComponent(path.slice('/product/'.length)))
+    const p = getProduct(safeDecode(path.slice('/product/'.length)))
     return p ? { kind: 'product', name: p.name, brand: p.brand, article: p.article, categoryTitle: getCategory(p.category)?.title } : { kind: 'notFound' }
   }
   return { kind: 'notFound' }

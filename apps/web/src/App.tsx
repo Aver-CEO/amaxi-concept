@@ -12,7 +12,7 @@ import { ServiceTeaser, ServicePage } from './components/Service'
 import CatalogPage from './components/CatalogPage'
 import ProductPage from './components/ProductPage'
 import CartPage from './components/CartPage'
-import { Link } from './lib/route'
+import { Link, safeDecode } from './lib/route'
 import { Categories, HowToOrder, Contacts, Footer } from './components/Sections'
 
 // Админ-панель грузится отдельным чанком: покупатели её не скачивают.
@@ -47,7 +47,7 @@ export default function App() {
   else if (path === '/cart') page = <CartPage />
   else if (path === '/checkout') page = <Suspense fallback={pageFallback}><CheckoutPage /></Suspense>
   else if (path === '/account') page = <Suspense fallback={pageFallback}><AccountPage /></Suspense>
-  else if (path.startsWith('/product/')) page = <ProductPage key={path} id={decodeURIComponent(path.slice('/product/'.length))} onLead={openLead} />
+  else if (path.startsWith('/product/')) page = <ProductPage key={path} id={safeDecode(path.slice('/product/'.length))} onLead={openLead} />
   else if (path === '/') page = (
     <>
       <Hero onLead={openLead} />

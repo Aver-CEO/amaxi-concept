@@ -52,3 +52,8 @@ export function Link({ href, onClick, children, ...rest }: AnchorHTMLAttributes<
   }
   return <a href={href} onClick={handle} {...rest}>{children}</a>
 }
+
+/** decodeURIComponent без исключения: битый адрес (например, «%E0%A4%A») не должен ронять страницу. */
+export function safeDecode(s: string): string {
+  try { return decodeURIComponent(s) } catch { return s }
+}
