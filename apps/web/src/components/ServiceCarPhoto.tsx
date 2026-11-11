@@ -1,20 +1,46 @@
-import { useId } from 'react'
-import { PHOTO, ZONES, type PhotoShape, type ZoneId } from '../service3d/config'
+import { useMemo, type CSSProperties } from 'react'
+import { PHOTO, ZONES, type PhotoShape, type Zone, type ZoneId } from '../service3d/config'
 
 /**
- * Реалистичный автомобиль на первом экране автосервиса (фото, пока нет 3D-модели или рендера).
- * Выбранная зона подсвечивается: остальной кадр слегка затемняется, контур детали — жёлтым.
- * Всё в SVG поверх снимка, без canvas и без бесконечной анимации; переходы — только opacity.
+ * Интерактивный автомобиль первого экрана автосервиса («разборка» по зонам) из слоёв реального фото.
+ * Каждая зона — вырезка того же снимка по контуру детали (clip-path). При наведении или выборе деталь
+ * подсвечивается и выдвигается из кузова (капот приподнимается, стёкла поднимаются, колесо выезжает и
+ * проворачивается, фара и решётка выходят вперёд), остальная машина притеняется, рядом — подпись.
+ * На месте вынутой детали остаётся её притенённый «след» на кузове — как на сервисной схеме.
+ * Только transform/opacity/filter на одной активной детали; без canvas и бесконечной анимации.
  */
-function Shape({ s, ...rest }: { s: PhotoShape } & React.SVGProps<SVGElement>) {
-  const p = rest as React.SVGProps<SVGCircleElement & SVGEllipseElement & SVGPolygonElement>
-  if (s.kind === 'circle') return <circle cx={s.cx} cy={s.cy} r={s.r} {...p} />
-  if (s.kind === 'ellipse') return <ellipse cx={s.cx} cy={s.cy} rx={s.rx} ry={s.ry} transform={s.rotate ? `rotate(${s.rotate} ${s.cx} ${s.cy})` : undefined} {...p} />
-  return <polygon points={s.points.map((pt) => pt.join(',')).join(' ')} strokeLinejoin="round" {...p} />
+const src = (w: number, ext: 'avif' | 'webp') => `${PHOTO.base}-${w}.${ext} ${w}w`
+const SIZES = '(min-width: 1200px) 58vw, 100vw'
+
+type Box = { x: number; y: number; w: number; h: number }
+
+function bbox(s: PhotoShape): Box {
+  if (s.kind === 'circle') return { x: s.cx - s.r, y: s.cy - s.r, w: 2 * s.r, h: 2 * s.r }
+  if (s.kind === 'ellipse') return { x: s.cx - s.rx, y: s.cy - s.ry, w: 2 * s.rx, h: 2 * s.ry }
+  const xs = s.points.map((p) => p[0]), ys = s.points.map((p) => p[1])
+  const x = Math.min(...xs), y = Math.min(...ys)
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y }
 }
 
-const src = (w: number, ext: 'avif' | 'webp') => `${PHOTO.base}-${w}.${ext} ${w}w`
-const pct = (v: number, of: number) => `${((v / of) * 100).toFixed(2)}%`
+/** clip-path в процентах от рамки детали. */
+function clip(s: PhotoShape, b: Box): string {
+  const px = (v: number) => `${(((v - b.x) / b.w) * 100).toFixed(2)}%`
+  const py = (v: number) => `${(((v - b.y) / b.h) * 100).toFixed(2)}%`
+  if (s.kind === 'circle' || s.kind === 'ellipse') return 'ellipse(50% 50% at 50% 50%)'
+  return `polygon(${s.points.map(([x, y]) => `${px(x)} ${py(y)}`).join(', ')})`
+}
+
+const pct = (v: number, of: number) => `${(v / of) * 100}%`
+
+function Picture({ className, priority }: { className: string; priority?: boolean }) {
+  return (
+    <picture>
+      <source type="image/avif" srcSet={`${src(960, 'avif')}, ${src(1600, 'avif')}`} sizes={SIZES} />
+      <source type="image/webp" srcSet={`${src(960, 'webp')}, ${src(1600, 'webp')}`} sizes={SIZES} />
+      <img src={`${PHOTO.base}-1600.webp`} alt="" width={1600} height={808} decoding="async" fetchPriority={priority ? 'high' : undefined} className={className} draggable={false} />
+    </picture>
+  )
+}
 
 type Props = {
   current: ZoneId | null
@@ -23,52 +49,67 @@ type Props = {
   onPreview: (id: ZoneId | null) => void
 }
 
+function Callout({ z }: { z: Zone }) {
+  const [x, y] = z.photo.spot
+  const side = z.photo.label
+  return (
+    <div className={`xc-callout xc-callout-${side} xc-align-${x > PHOTO.width * 0.7 ? 'end' : x < PHOTO.width * 0.3 ? 'start' : 'center'}`} style={{ left: pct(x, PHOTO.width), top: pct(y, PHOTO.height) }} aria-hidden>
+      <span className="xc-callout-line" />
+      <span className="xc-callout-box">
+        <b>{z.service}</b>
+        <span>{z.works.join(' · ')}</span>
+      </span>
+    </div>
+  )
+}
+
 export default function ServiceCarPhoto({ current, pinned, onSelect, onPreview }: Props) {
-  const uid = useId().replace(/:/g, '')
+  const { width: W, height: H } = PHOTO
+  const parts = useMemo(() => ZONES.map((z) => {
+    const b = bbox(z.photo.shape)
+    const o = z.photo.origin
+    const style = {
+      left: pct(b.x, W), top: pct(b.y, H), width: pct(b.w, W), height: pct(b.h, H),
+      transformOrigin: o ? `${((o[0] - b.x) / b.w) * 100}% ${((o[1] - b.y) / b.h) * 100}%` : '50% 50%',
+      ['--move' as string]: z.photo.move,
+      ['--iw' as string]: `${(W / b.w) * 100}%`,
+      ['--il' as string]: `${(-b.x / b.w) * 100}%`,
+      ['--it' as string]: `${(-b.y / b.h) * 100}%`,
+    } as CSSProperties
+    return { z, style, clipPath: clip(z.photo.shape, b) }
+  }), [W, H])
   const active = ZONES.find((z) => z.id === current) ?? null
   const hover = (id: ZoneId | null) => (e: { pointerType?: string }) => { if (!e.pointerType || e.pointerType === 'mouse') onPreview(id) }
 
   return (
-    <div className="service-car relative" style={{ aspectRatio: `${PHOTO.width} / ${PHOTO.height}` }} data-testid="service-car-photo"
-      role="group" aria-label="Автомобиль: выберите зону, чтобы увидеть услугу">
-      <picture>
-        <source type="image/avif" srcSet={`${src(960, 'avif')}, ${src(1600, 'avif')}`} sizes="(min-width: 1024px) 56vw, 100vw" />
-        <source type="image/webp" srcSet={`${src(960, 'webp')}, ${src(1600, 'webp')}`} sizes="(min-width: 1024px) 56vw, 100vw" />
-        <img src={`${PHOTO.base}-1600.webp`} alt="" width={1600} height={808} decoding="async" fetchPriority="high" className="service-car-img absolute inset-0 h-full w-full" />
-      </picture>
+    <div className={`xc ${active ? 'xc-active' : ''}`} data-testid="service-car-photo" role="group" aria-label="Автомобиль: выберите зону, чтобы увидеть услугу">
+      <div className="xc-floor" aria-hidden />
+      <div className="xc-car" style={{ aspectRatio: `${W} / ${H}` }}>
+        <div className="xc-shadow" aria-hidden />
+        <Picture className="xc-base car-mask" priority />
 
-      <svg viewBox={`0 0 ${PHOTO.width} ${PHOTO.height}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden>
-        <defs>
-          <filter id={`soft-${uid}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="16" /></filter>
-          <mask id={`spot-${uid}`}>
-            <rect width={PHOTO.width} height={PHOTO.height} fill="#fff" />
-            {active && <Shape s={active.photo.shape} fill="#000" filter={`url(#soft-${uid})`} />}
-          </mask>
-        </defs>
-        {/* затемнение всего, кроме выбранной зоны */}
-        <rect width={PHOTO.width} height={PHOTO.height} fill="rgb(8 9 11 / .55)" mask={`url(#spot-${uid})`}
-          className="transition-opacity duration-300" style={{ opacity: active ? 1 : 0 }} />
-        {ZONES.map((z) => (
-          <g key={z.id} className="transition-opacity duration-300" style={{ opacity: current === z.id ? 1 : 0 }}>
-            <Shape s={z.photo.shape} fill="rgb(255 196 0 / .14)" stroke="#ffc400" strokeWidth={3} vectorEffect="non-scaling-stroke" />
-          </g>
+        {parts.map(({ z, style, clipPath }) => (
+          <div key={z.id} className="xc-part" data-on={current === z.id || undefined} style={style}>
+            {/* клип — на внутреннем слое (по нему же работает наведение), свечение — на внешнем */}
+            <div className="xc-part-clip" style={{ clipPath }} onPointerEnter={hover(z.id)} onPointerLeave={hover(null)} onClick={() => onSelect(z.id)} aria-hidden>
+              <Picture className="xc-part-img" />
+              <span className="xc-part-tint" />
+            </div>
+          </div>
         ))}
-      </svg>
 
-      {ZONES.map((z) => {
-        const on = current === z.id
-        return (
+        {active && <Callout key={active.id} z={active} />}
+
+        {ZONES.map((z) => (
           <button key={z.id} type="button" data-testid={`zone-${z.id}`} aria-label={z.service} aria-pressed={pinned === z.id}
             onClick={() => onSelect(z.id)} onPointerEnter={hover(z.id)} onPointerLeave={hover(null)}
             onFocus={() => onPreview(z.id)} onBlur={() => onPreview(null)}
-            className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full outline-none focus-visible:ring-4 focus-visible:ring-amaxi-400/60 sm:size-9"
-            style={{ left: pct(z.photo.spot[0], PHOTO.width), top: pct(z.photo.spot[1], PHOTO.height) }}>
-            <span className={`grid size-4 place-items-center rounded-full border-2 shadow-[0_0_0_3px_rgba(255,196,0,0.16)] transition sm:size-5 sm:shadow-[0_0_0_4px_rgba(255,196,0,0.16)] ${on ? 'scale-125 border-ink-950 bg-amaxi-400' : 'border-amaxi-400 bg-ink-950/80'}`} aria-hidden>
-              <span className={`size-1.5 rounded-full ${on ? 'bg-ink-950' : 'bg-amaxi-400'}`} />
-            </span>
+            className={`xc-dot ${current === z.id ? 'xc-dot-on' : ''}`}
+            style={{ left: pct(z.photo.spot[0], W), top: pct(z.photo.spot[1], H) }}>
+            <span aria-hidden />
           </button>
-        )
-      })}
+        ))}
+      </div>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { HeroVisual } from './HeroScene'
+import { HeroCarMobile, HeroVisual } from './HeroScene'
 import { Search, Car, ScanLine, Headset, AlertTriangle, PlugZap, Phone, ArrowDown, ArrowRight, CheckCircle2, MapPin, Clock } from 'lucide-react'
 import { runSearch, type SearchMode, type SearchOutcome } from '../lib/search'
 import { CONTACTS } from '../data/content'
@@ -198,6 +198,7 @@ export default function Hero({ onLead }: Props) {
             <li><a href={CONTACTS.phoneHref} className="num inline-flex items-center gap-2 font-semibold text-white transition-colors hover:text-amaxi-400"><Phone size={16} className="text-amaxi-400" /> {CONTACTS.phoneDisplay}</a></li>
             <li className="sm:ml-auto"><Link href="/catalog" className="group inline-flex items-center gap-2 font-semibold text-white transition-colors hover:text-amaxi-400">Открыть каталог <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" /></Link></li>
           </motion.ul>
+          <HeroCarMobile />
         </motion.div>
       </div>
     </section>

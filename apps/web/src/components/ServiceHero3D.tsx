@@ -85,7 +85,7 @@ export default function ServiceHero3D({ selected, onSelect, externalZone, onBook
         </div>
       )}
 
-      <div className="relative z-10 -mt-2 rounded-card border border-ink-800 bg-ink-900/95 p-4 text-white sm:mx-6 sm:-mt-6 sm:backdrop-blur" aria-live="polite" data-testid="zone-card">
+      <div className="relative mt-3 rounded-card border border-ink-800 bg-ink-900/95 p-4 text-white" aria-live="polite" data-testid="zone-card">
         {zone ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
