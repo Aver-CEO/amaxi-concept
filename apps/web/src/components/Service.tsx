@@ -225,8 +225,7 @@ export function ServicePage() {
 
   return (
     <>
-      <section className="bg-ink-950 text-white">
-        <div className="container-x grid gap-8 pb-14 pt-10 sm:pt-14 lg:grid-cols-[0.82fr_1.18fr] lg:items-center lg:gap-8 lg:pb-16">
+      <ServiceHero3D selected={zone} onSelect={setZone} externalZone={tagZone} onBook={pick}>
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }}>
             <h1 className="text-display font-bold">Автосервис AMAXI</h1>
             <p className="mt-4 max-w-[28.4em] text-base leading-relaxed text-ink-400 sm:text-lg">
@@ -258,11 +257,7 @@ export function ServicePage() {
               })}
             </ul>
           </motion.div>
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}>
-            <ServiceHero3D selected={zone} onSelect={setZone} externalZone={tagZone} onBook={pick} />
-          </motion.div>
-        </div>
-      </section>
+      </ServiceHero3D>
 
       <section id="services" className="py-14 sm:py-20">
         <div className="container-x">

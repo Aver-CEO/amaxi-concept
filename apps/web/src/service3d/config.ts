@@ -20,14 +20,16 @@ export type ZoneId = 'locksmith' | 'maintenance' | 'glass' | 'electric' | 'body'
 type Vec3 = [number, number, number]
 
 /**
- * Что происходит с моделью при выборе направления. Только реально существующие в модели детали:
- *  - move   — объект смещается (метры, в системе координат родителя);
- *  - rotate — объект поворачивается вокруг оси своего шарнира (радианы, ось в системе родителя).
- * Подсветка (highlight) — без движения.
+ * Что происходит с моделью при выборе направления. Только реально существующие в модели детали.
+ * Смещения и оси заданы в системе координат машины (нос — +Z, левый борт — +X, вверх — +Y);
+ * при загрузке они пересчитываются в систему родителя детали:
+ *  - move   — объект смещается на offset (метры);
+ *  - rotate — объект поворачивается вокруг оси, проходящей через его собственную точку опоры (радианы).
+ * at — окно действия внутри сценария разборки, доли 0…1 (действие плавно стартует и останавливается).
  */
 export type PartAction =
-  | { kind: 'move'; node: string; offset: Vec3 }
-  | { kind: 'rotate'; node: string; axis: Vec3; angle: number }
+  | { kind: 'move'; node: string; offset: Vec3; at: [number, number] }
+  | { kind: 'rotate'; node: string; axis: Vec3; angle: number; at: [number, number] }
 
 export type Zone = {
   id: ZoneId
@@ -38,75 +40,91 @@ export type Zone = {
   works: string[]
   /** Что показываем на модели. null — у этого направления нет отдельной детали в модели. */
   model: null | {
-    /** Объекты, которые подсвечиваются (вместе с потомками). */
+    /** Деталь, которую снимаем или открываем (вместе с потомками): подсвечивается в начале сценария. */
     highlight: string[]
+    /** Внутренний узел, который открывается после снятия детали: подсвечивается в конце сценария. */
+    reveal?: string[]
     /** Сила подсветки: крупные панели — слабее, чтобы не выглядели перекрашенными. По умолчанию 0.16. */
     glow?: number
+    /** Длительность сценария после подлёта камеры, секунды. */
+    duration: number
     actions: PartAction[]
-    /** Камера: позиция и точка взгляда, метры (машина в центре, нос — +Z, левый борт — +X). */
+    /** Камера: позиция и точка взгляда, метры. */
     camera: { position: Vec3; target: Vec3 }
     /** Что именно показано — честная подпись под сценой. */
     caption: string
   }
 }
 
-export const OVERVIEW = { position: [4.9, 1.9, 5.1] as Vec3, target: [0, 0.45, 0.15] as Vec3 }
+export const OVERVIEW = { position: [4.15, 1.6, 4.35] as Vec3, target: [0, 0.48, 0.1] as Vec3 }
+/** Подлёт камеры к узлу (и возврат к общему виду), секунды. */
+export const CAMERA_SECONDS = 1.1
+
+/** Колесо откатывается на 0,75 м и поворачивается как при качении: угол = путь / радиус шины (0,384 м). */
+const WHEEL_ROLL = 0.75 / 0.384
 
 export const ZONES: Zone[] = [
   {
     id: 'locksmith', service: 'Слесарные работы', text: 'Ремонт ходовой части, тормозной системы и подвески.',
     works: ['Ходовая часть', 'Тормозная система', 'Подвеска'],
     model: {
-      highlight: ['WheelFrontLBrakeDisc', 'WheelFrontLBrakePad'],
-      // шина и диск колеса выходят вдоль оси — открываются тормозной диск и суппорт, которые есть в модели
+      // колесо (шина + диск) снимается со ступицы вдоль оси и откатывается в сторону;
+      // открываются тормозной диск и суппорт — в модели это отдельные детали
+      highlight: ['Mesh_89', 'WheelFrontLRim'],
+      reveal: ['WheelFrontLBrakeDisc', 'WheelFrontLBrakePad'],
+      glow: 0.07, duration: 2.6,
       actions: [
-        { kind: 'move', node: 'Mesh_89', offset: [0.62, 0, 0.1] },
-        { kind: 'move', node: 'WheelFrontLRim', offset: [0.62, 0, 0.1] },
+        { kind: 'move', node: 'Mesh_89', offset: [0.36, 0, 0], at: [0.08, 0.42] },
+        { kind: 'move', node: 'WheelFrontLRim', offset: [0.36, 0, 0], at: [0.08, 0.42] },
+        { kind: 'move', node: 'Mesh_89', offset: [0.42, 0, 0.75], at: [0.45, 0.86] },
+        { kind: 'move', node: 'WheelFrontLRim', offset: [0.42, 0, 0.75], at: [0.45, 0.86] },
+        { kind: 'rotate', node: 'Mesh_89', axis: [1, 0, 0], angle: WHEEL_ROLL, at: [0.45, 0.86] },
+        { kind: 'rotate', node: 'WheelFrontLRim', axis: [1, 0, 0], angle: WHEEL_ROLL, at: [0.45, 0.86] },
       ],
-      camera: { position: [1.7, 0.75, 4.7], target: [1.15, 0.38, 1.45] },
-      caption: 'Переднее колесо: шина с диском сняты, видны тормозной диск и суппорт',
+      camera: { position: [3.55, 0.95, 0.15], target: [1.4, 0.42, 1.95] },
+      caption: 'Переднее колесо снято со ступицы — видны тормозной диск и суппорт',
     },
   },
   {
     id: 'maintenance', service: 'Техническое обслуживание', text: 'Плановое обслуживание, замена масла и фильтров.',
     works: ['Плановое обслуживание', 'Замена масла', 'Замена фильтров'],
     model: {
-      // внутренние панели капота в модели закреплены на самой крышке, под ней — только условный блок:
-      // поэтому крышка лишь приоткрывается и подсвечивается, «моторный отсек» не изображаем
-      highlight: ['BodyHood'], glow: 0.07,
-      actions: [{ kind: 'rotate', node: 'BodyHood', axis: [1, 0, 0], angle: 0.1 }],
+      // капот в модели — цельная передняя панель вместе с фарами, моторного отсека нет (только условный блок
+      // из 60 треугольников): капот только подсвечиваем и ничего не открываем
+      highlight: ['BodyHood'], glow: 0.07, duration: 0.6,
+      actions: [],
       camera: { position: [2.6, 2.4, 5.0], target: [0, 0.5, 1.2] },
-      caption: 'Капот приоткрыт; агрегаты под ним в модели не детализированы',
+      caption: 'Подкапотного пространства в модели нет — показан только капот',
     },
   },
   {
     id: 'glass', service: 'Стёкла и тонировка', text: 'Замена и ремонт стёкол, тонирование.',
     works: ['Замена стёкол', 'Ремонт стёкол', 'Тонирование'],
     model: {
-      highlight: ['BodyWindshield', 'BodyDoorLWindow', 'BodyWindowsRearSides', 'BodyRearwindow'], glow: 0.1,
-      actions: [{ kind: 'move', node: 'BodyDoorLWindow', offset: [0, -0.24, 0] }],
+      highlight: ['BodyWindshield', 'BodyDoorLWindow', 'BodyWindowsRearSides', 'BodyRearwindow'], glow: 0.1, duration: 1.6,
+      actions: [{ kind: 'move', node: 'BodyDoorLWindow', offset: [0, -0.3, 0], at: [0.2, 0.9] }],
       camera: { position: [4.3, 1.7, 1.6], target: [0.5, 0.85, -0.1] },
-      caption: 'Стёкла подсвечены, боковое стекло двери опущено',
+      caption: 'Стёкла подсвечены, боковое стекло опускается в дверь',
     },
   },
   {
     id: 'electric', service: 'Автоэлектрика', text: 'Диагностика и ремонт электрооборудования.',
     works: ['Диагностика электрооборудования', 'Ремонт электрооборудования'],
     model: {
-      highlight: ['BodyHeadlights', 'BodyTaillights', 'BodyTurnsignalsRear'],
+      highlight: ['BodyHeadlights', 'BodyTaillights', 'BodyTurnsignalsRear'], duration: 0.6,
       actions: [],
       camera: { position: [2.0, 1.1, 5.5], target: [0, 0.55, 1.6] },
-      caption: 'Фары и фонари — внешнее электрооборудование автомобиля',
+      caption: 'Фары и фонари — внешнее электрооборудование; проводки и блоков в модели нет',
     },
   },
   {
     id: 'body', service: 'Кузовные работы', text: 'Ремонт и окраска кузовных элементов.',
     works: ['Ремонт кузовных элементов', 'Окраска'],
     model: {
-      highlight: ['BodyDoorLColor1', 'BodyDoorLColor2'], glow: 0.09,
-      actions: [{ kind: 'rotate', node: 'BodyDoorLColor1', axis: [0, 1, 0], angle: -0.85 }],
+      highlight: ['BodyDoorLColor1', 'BodyDoorLColor2'], glow: 0.09, duration: 1.8,
+      actions: [{ kind: 'rotate', node: 'BodyDoorLColor1', axis: [0, 1, 0], angle: -0.95, at: [0.15, 0.9] }],
       camera: { position: [4.9, 1.5, 2.2], target: [0.9, 0.6, -0.2] },
-      caption: 'Левая дверь открыта: кузовная панель',
+      caption: 'Левая дверь открывается на петлях: кузовная панель и обшивка двери',
     },
   },
   {

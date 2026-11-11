@@ -129,7 +129,9 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .hero-video-shade {
   background:
     linear-gradient(90deg, rgb(8 9 11 / .92) 0%, rgb(8 9 11 / .78) 30%, rgb(8 9 11 / .2) 52%, transparent 66%),
-    linear-gradient(0deg, rgb(8 9 11 / .7) 0%, transparent 22%);
+    linear-gradient(0deg, rgb(8 9 11 / .7) 0%, transparent 22%),
+    /* верх слева — потолочные светильники зала не должны проходить сквозь заголовок */
+    radial-gradient(48% 46% at 22% 18%, rgb(8 9 11 / .9) 0%, rgb(8 9 11 / .6) 55%, transparent 100%);
 }
 @media (max-width: 1199px) { .hero-video-shade { background: none; } }
 /* тонкая жёлтая линия по нижнему краю — граница первого экрана */
@@ -171,10 +173,42 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 
 
 
-/* ---------- Автосервис: студия для 3D-машины (ServiceHero3D.tsx) ---------- */
-.svc-stage {
+/* ---------- Автосервис: первый экран — одна студия (ServiceHero3D.tsx) ----------
+   Холст 3D рисует зал на всю секцию; этот фон виден до загрузки и без WebGL и повторяет тот же зал:
+   тёмная глубина, верхний свет, пол с мягким светом под машиной. */
+.svc-hero { background: #07080a; }
+.svc-backdrop {
   background:
-    radial-gradient(60% 45% at 50% 0%, rgb(120 128 142 / .22), transparent 75%),
-    radial-gradient(90% 70% at 50% 60%, #121418 0%, #0b0c0e 70%),
-    #0b0c0e;
+    /* верхний свет зала */
+    radial-gradient(60% 30% at 62% 0%, rgb(170 180 196 / .10), transparent 75%),
+    /* свет на полу под машиной (справа) */
+    radial-gradient(42% 26% at 70% 72%, rgb(150 160 175 / .16), transparent 70%),
+    /* общий объём зала */
+    radial-gradient(80% 60% at 66% 40%, #15181d 0%, #0b0c0f 55%, #07080a 100%);
+}
+.svc-shade {
+  background:
+    linear-gradient(90deg, rgb(7 8 10 / .94) 0%, rgb(7 8 10 / .82) 26%, rgb(7 8 10 / .35) 44%, rgb(7 8 10 / 0) 58%),
+    linear-gradient(0deg, #07080a 0%, rgb(7 8 10 / 0) 14%),
+    linear-gradient(180deg, rgb(7 8 10 / .6) 0%, rgb(7 8 10 / 0) 18%);
+}
+@media (max-width: 1023px) {
+  /* колонки друг под другом: затемняем верх под текстом, машина ниже */
+  .svc-shade {
+    background:
+      linear-gradient(180deg, rgb(7 8 10 / .9) 0%, rgb(7 8 10 / .78) 34%, rgb(7 8 10 / .2) 52%, rgb(7 8 10 / 0) 60%),
+      linear-gradient(0deg, #07080a 0%, rgb(7 8 10 / 0) 12%);
+  }
+
+  /* текст над машиной: под ним ровная темнота зала (потолочные линии не просвечивают сквозь текст) */
+  .svc-text::before {
+    content: ''; position: absolute; z-index: -1; pointer-events: none;
+    top: -6rem; bottom: -3.5rem; left: -50vw; right: -50vw;
+    background: linear-gradient(180deg, #07080a 0%, #07080a 78%, rgb(7 8 10 / 0) 100%);
+  }
+}
+/* статичный рендер растворяется в зале без видимой рамки */
+.svc-poster {
+  -webkit-mask-image: radial-gradient(56% 58% at 50% 54%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(56% 58% at 50% 54%, #000 40%, transparent 100%);
 }

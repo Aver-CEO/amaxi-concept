@@ -38,11 +38,11 @@
 Файлы на сайте:
 - `apps/web/public/models/service-car.glb` — 1 871 900 байт (Draco, текстуры JPEG ≤ 1024 px);
 - `apps/web/public/draco/` — декодер Draco из three.js 0.186.1 (MIT), без внешних CDN;
-- `apps/web/public/hero/hero-drift.webm` (≈ 327 КБ) и `hero-drift.mp4` (≈ 702 КБ) — видео 1920×1080, 30 к/с, 5 с;
+- `apps/web/public/hero/hero-drift.webm` и `hero-drift.mp4` — видео 1920×1080, 30 к/с, 5,7 с: заезд из глубины, занос с дымом из-под шин (Mantaflow), остановка; размеры — в CINEMATIC_3D_PRODUCTION.md, раздел 0.3;
 - `apps/web/public/hero/hero-start-*`, `hero-end-*`, `hero-mobile-*` — первый/последний кадр и композиция для телефонов (AVIF/WebP/JPEG);
 - `apps/web/public/service/service-car-render-*` — статичный рендер для автосервиса (до загрузки 3D и без WebGL).
 
-Все рендеры сделаны в Blender 4.3 скриптами `tools/blender/*.py` (см. CINEMATIC_3D_PRODUCTION.md).
+Все рендеры сделаны в Blender 4.3 скриптами `tools/blender/*.py` (см. CINEMATIC_3D_PRODUCTION.md): видео главной — `render_hero_drift.py`, кодирование — `tools/encode_hero.sh`. Дым — собственная симуляция, сторонних ассетов в ролике нет.
 
 Ранее использованное фото седана с Unsplash (Samuele Errico Piccarini) удалено из проекта 11.11.2026 вместе со сценами на его основе.
 
