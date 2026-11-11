@@ -41,8 +41,9 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react(), tailwindcss(), seoFiles(seo)],
     build: {
-      // Единственный крупный чанк — three.js (~150 КБ gzip). Он ленивый: другие страницы его не загружают.
-      chunkSizeWarningLimit: 650,
+      // Единственный крупный чанк — three.js (~190 КБ gzip: React Three Fiber использует всё пространство имён THREE).
+      // Он ленивый: загружается только на странице «Автосервис» и только при наличии WebGL.
+      chunkSizeWarningLimit: 800,
       rolldownOptions: {
         output: {
           // Библиотеки — отдельными чанками: они меняются реже кода сайта и дольше живут в кэше браузера.

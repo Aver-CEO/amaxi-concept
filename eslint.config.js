@@ -5,7 +5,9 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 
 export default defineConfig([
-  globalIgnores(['**/dist/**', '**/node_modules/**', '**/coverage/**']),
+  // public/draco — готовый декодер Draco из three.js (сторонний минифицированный код, не правим);
+  // assets-src — исходники 3D и кадры рендера (не код сайта)
+  globalIgnores(['**/dist/**', '**/node_modules/**', '**/coverage/**', 'apps/web/public/draco/**', 'assets-src/**']),
   js.configs.recommended,
   tseslint.configs.recommended,
   {

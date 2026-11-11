@@ -168,6 +168,16 @@ export function Footer() {
           <span>© AMAXI, Крымск</span>
           <span>Демонстрационная версия сайта: цены, наличие и заявки не настоящие.</span>
         </div>
+        {/* атрибуция по лицензии CC BY 4.0 для 3D-модели автомобиля (видео на главной, 3D на «Автосервисе») */}
+        <details className="mt-3 text-xs" data-testid="credits">
+          <summary className="cursor-pointer text-ink-400 hover:text-white">Источники материалов</summary>
+          <p className="mt-2 max-w-3xl leading-relaxed text-ink-400">
+            3D-модель автомобиля — «Car Concept», © 2024 Darmstadt Graphics Group GmbH, модель и текстуры — Eric Chadwick,{' '}
+            <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noreferrer noopener" className="underline hover:text-white">источник</a>,{' '}
+            лицензия <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noreferrer noopener" className="underline hover:text-white">CC BY 4.0</a>.
+            Изменено: удалены логотипы и номерной знак, графитовая окраска, сжатие для сайта; анимация и рендер — AMAXI.
+          </p>
+        </details>
       </div>
     </footer>
   )

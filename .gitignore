@@ -7,3 +7,9 @@ dist
 !.env.example
 coverage
 apps/api/.env
+
+# исходники 3D (скачиваются заново по инструкции в CINEMATIC_3D_PRODUCTION.md)
+assets-src/3d/*.glb
+assets-src/3d/*.blend
+assets-src/3d/*.blend1
+assets-src/render/

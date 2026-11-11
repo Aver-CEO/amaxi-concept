@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { ArrowRight, CalendarCheck, CheckCircle2, Clock, Headset, Info, MapPin, Phone } from 'lucide-react'
 import { CONTACTS, SERVICES } from '../data/content'
@@ -206,6 +206,18 @@ export function ServicePage() {
   const [service, setService] = useState('')
   const [tagZone, setTagZone] = useState<ZoneId | null>(null)
   const [zone, setZone] = useState<ZoneId | null>(null) // выбранная зона на автомобиле первого экрана
+  /** Стрелки влево/вправо (и вверх/вниз) переводят фокус между услугами, Home/End — к первой и последней. */
+  const tagKeys = (e: KeyboardEvent<HTMLUListElement>) => {
+    const btns = [...e.currentTarget.querySelectorAll('button')]
+    const i = btns.indexOf(document.activeElement as HTMLButtonElement)
+    if (i < 0) return
+    const next = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? (i + 1) % btns.length
+      : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? (i - 1 + btns.length) % btns.length
+      : e.key === 'Home' ? 0 : e.key === 'End' ? btns.length - 1 : -1
+    if (next < 0) return
+    e.preventDefault()
+    btns[next].focus()
+  }
   const pick = (title: string) => {
     setService(title)
     document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -232,7 +244,7 @@ export function ServicePage() {
               <span className="inline-flex items-center gap-1.5"><MapPin size={15} /> {CONTACTS.address}</span>
               <span className="inline-flex items-center gap-1.5"><Clock size={15} /> {CONTACTS.hours}</span>
             </p>
-            <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления">
+            <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления: стрелки — переход между услугами, Esc — общий вид" onKeyDown={tagKeys}>
               {SERVICES.map((s) => {
                 const id = zoneByService(s.title)?.id ?? null
                 const on = !!id && zone === id
