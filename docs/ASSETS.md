@@ -40,7 +40,7 @@
 - `apps/web/public/draco/` — декодер Draco из three.js 0.186.1 (MIT), без внешних CDN;
 - `apps/web/public/hero/hero-drift.webm` и `hero-drift.mp4` — видео 1920×1080, 30 к/с, 5,7 с: заезд из глубины, занос с дымом из-под шин (Mantaflow), остановка; размеры — в CINEMATIC_3D_PRODUCTION.md, раздел 0.3;
 - `apps/web/public/hero/hero-start-*`, `hero-end-*`, `hero-mobile-*` — первый/последний кадр и композиция для телефонов (AVIF/WebP/JPEG);
-- `apps/web/public/service/service-car-render-*` — статичный рендер для автосервиса (до загрузки 3D и без WebGL).
+- `apps/web/public/service/service-car-render-*` — статичный рендер для автосервиса (до загрузки 3D и без WebGL): с 13.11.2026 — режим `service` скрипта `render_hero_drift.py`, ракурс общего вида 3D-сцены и свет той же студии (исходник `assets-src/render/service_v2.png`); прежний вариант этапа 14 сохранён в `assets-src/render/service-poster-stage14/`.
 
 Все рендеры сделаны в Blender 4.3 скриптами `tools/blender/*.py` (см. CINEMATIC_3D_PRODUCTION.md): видео главной — `render_hero_drift.py`, кодирование — `tools/encode_hero.sh`. Дым — собственная симуляция, сторонних ассетов в ролике нет.
 

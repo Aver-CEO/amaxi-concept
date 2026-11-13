@@ -9,6 +9,8 @@
   3) отдельный кадр:   blender -b -P tools/blender/render_hero_drift.py -- still final 120 assets-src/render/drift_120.png
   4) финал:            blender -b -P tools/blender/render_hero_drift.py -- anim final assets-src/render/drift/
   постер телефона:     blender -b -P tools/blender/render_hero_drift.py -- mobile final assets-src/render/drift_mobile.png
+  постер автосервиса:  blender -b -P tools/blender/render_hero_drift.py -- service final assets-src/render/service_v2.png
+                       (ракурс общего вида 3D-сцены сайта; кэш дыма не нужен)
 
 Физика заноса считается покадрово: позиция и курс по ключам → вектор скорости → угол скольжения;
 из него — контрруль передних колёс, пробуксовка задних, крен, «клевок» при торможении и подача дыма.
@@ -381,7 +383,7 @@ nt.links.new(mul.outputs[0], vol.inputs['Density'])
 nt.links.new(vol.outputs[0], out.inputs['Volume'])
 if dom:
     dom.data.materials.append(smoke_mat)
-else:
+elif mode != 'service':   # постер автосервиса — без дыма, кэш симуляции не нужен
     # дым — объект Volume с последовательностью кадров симуляции (fluid_data_####.vdb)
     first = os.path.join(VDB_DIR, 'fluid_data_0001.vdb')
     if not os.path.exists(first):
@@ -436,6 +438,67 @@ elif mode == 'mobile':
     aim.location = (2.62, 0.1, 0.55)
     cam.location = (-0.2, -7.4, 1.45)
     sc.render.resolution_x, sc.render.resolution_y = 1280, 800
+elif mode == 'service':
+    # Постер автосервиса (виден до загрузки 3D и без WebGL): ракурс совпадает с общим видом 3D-сцены сайта —
+    # OVERVIEW в apps/web/src/service3d/config.ts: камера (4.15, 1.6, 4.35) → цель (0, 0.48, 0.1), вертикальный
+    # угол 30° (fov камеры R3F относится к высоте области машины, область — 16:10). three.js (x, y, z) → Blender
+    # (x, −z, y). На сайте модель стоит в своём исходном начале координат, здесь кузов поднят на −zmin — компенсируем.
+    # Машина в финальной позе под верхним софтбоксом (свет студии рассчитан на эту точку), колёса прямо.
+    sc.frame_set(FRAMES + 1)
+    for n, o in wheels.items():
+        o.animation_data_clear()
+        loc, rot, scl = rest[n]
+        o.matrix_basis = Matrix.Translation(loc) @ rot.to_matrix().to_4x4() @ Matrix.Diagonal((*scl, 1))
+    bpy.context.view_layer.update()
+    m = rig.matrix_world.copy()
+    cam.location = m @ Vector((4.15, -4.35, 1.6 - zmin))
+    aim.location = m @ Vector((0.0, -0.1, 0.48 - zmin))
+    cam_d.sensor_fit = 'VERTICAL'
+    cam_d.angle_y = math.radians(30)
+    sc.render.resolution_x, sc.render.resolution_y = 1600, 1000
+    # Свет как в 3D-студии сайта (ServiceCar3D.tsx): заполняющий со стороны камеры (directionalLight (5, 2.6, 4))
+    # и ряды потолочных линий над машиной, которые отражаются в лаке (окружение makeEnvScene). Всё привязано к ригу,
+    # то есть задано в системе машины; полосы камере не видны — только их отражения.
+    fill = area('ServiceFill', (0, 0, 0), 3.2, 420, (0.93, 0.95, 1.0), size_y=2.4, spread=70, spec=0.7)
+    fill.parent = rig
+    fill.location = (5.0, -4.0, 2.6)
+    fill_aim = bpy.data.objects.new('ServiceFillAim', None)
+    col.objects.link(fill_aim)
+    fill_aim.parent = rig
+    fill_aim.location = (0.0, 0.0, 0.5)
+    fc = fill.constraints.new('TRACK_TO')
+    fc.target = fill_aim
+    fc.track_axis = 'TRACK_NEGATIVE_Z'
+    fc.up_axis = 'UP_Y'
+    # верхний свет (directionalLight (0.8, 9, 1.6) в three.js): читаемая крыша и световое пятно на полу под машиной
+    top = area('ServiceTop', (0, 0, 0), 6.0, 1400, (1, 1, 1), size_y=6.0, spread=55, spec=0.3)   # узкий раскрыв: дальний пол уходит в темноту, как туман в 3D
+    top.parent = rig
+    top.location = (0.8, -1.6, 9.0)
+    tc = top.constraints.new('TRACK_TO')
+    tc.target = fill_aim
+    tc.track_axis = 'TRACK_NEGATIVE_Z'
+    tc.up_axis = 'UP_Y'
+    # сферический зонд вокруг машины: отражения окружения (полосы, софтбокс) в лаке, как PMREM-окружение на сайте;
+    # без него скрытые от камеры полосы в экранные отражения Eevee не попадают
+    probe = bpy.data.lightprobes.new('ServiceProbe', 'SPHERE')
+    probe.influence_distance = 9.0
+    probe.falloff = 0.2
+    probe.clip_end = 80.0
+    po = bpy.data.objects.new('ServiceProbe', probe)
+    col.objects.link(po)
+    po.parent = rig
+    po.location = (0.0, 0.0, 1.0)
+    strip_mat = emission_mat('ServiceCeilingStrip', (1, 1, 1), 4.2)
+    for i in range(-2, 3):
+        bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0))
+        p = bpy.context.active_object
+        p.name = f'ServiceStrip{i + 2}'
+        p.parent = rig
+        p.location = (i * 1.9, 0.0, 3.6)
+        p.scale = (0.22, 11, 1)
+        p.data.materials.append(strip_mat)
+        p.visible_camera = False
+        p.visible_shadow = False
 
 # ---------------------------------------------------------------- рендер
 sc.render.engine = 'BLENDER_EEVEE_NEXT'
@@ -456,7 +519,7 @@ sc.render.fps = FPS
 sc.frame_start, sc.frame_end = 1, FRAMES + 1
 sc.view_settings.view_transform = 'AgX'
 sc.view_settings.look = 'AgX - Medium High Contrast'
-sc.view_settings.exposure = 0.55
+sc.view_settings.exposure = 0.7 if mode == 'service' else 0.55   # постер: ближе к экспозиции 3D-сцены сайта
 sc.render.image_settings.file_format = 'PNG'
 sc.render.image_settings.color_depth = '8'
 
