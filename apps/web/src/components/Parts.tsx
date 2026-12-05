@@ -487,10 +487,23 @@ const BY_SUB: Record<string, DrawingKey> = {
 
 export const artFor = (p: { sub: string; art: PartKey }): ArtKey => BY_SUB[p.sub] ?? p.art
 
+/** Подпись для экранных дикторов: «Схема: <тип детали>». */
+const ART_LABEL: Record<ArtKey, string> = {
+  canister: 'канистра с жидкостью', bottle: 'флакон с жидкостью', battery: 'аккумулятор', charger: 'зарядное устройство',
+  spinFilter: 'масляный фильтр', panelFilter: 'панельный фильтр', fuelFilter: 'топливный фильтр', pads: 'тормозные колодки',
+  disc: 'тормозной диск', hose: 'тормозной шланг', aerosol: 'аэрозольный баллон', blade: 'щётка стеклоочистителя',
+  bulb: 'автолампа', shock: 'амортизатор', link: 'стойка стабилизатора', belt: 'приводной ремень', plug: 'свеча зажигания',
+  triangle: 'знак аварийной остановки', firstAid: 'аптечка', extinguisher: 'огнетушитель', compressor: 'компрессор',
+  oil: 'канистра с маслом', filter: 'фильтр', brake: 'тормозной диск', chem: 'автохимия', wiper: 'щётка стеклоочистителя',
+  suspension: 'амортизатор', acc: 'знак аварийной остановки',
+  svcWrench: 'слесарные работы', svcMaint: 'техническое обслуживание', svcGlass: 'стёкла и тонировка',
+  svcElectric: 'автоэлектрика', svcAc: 'кондиционер', svcBody: 'кузовные работы', svcTuning: 'колесо, тюнинг',
+}
+
 export function PartArt({ name, className = '' }: { name: ArtKey; className?: string }) {
   const Art = ART[name]
   return (
-    <svg viewBox="0 0 240 184" className={`art ${className}`} aria-hidden focusable="false">
+    <svg viewBox="0 0 240 184" className={`art ${className}`} role="img" aria-label={`Схема: ${ART_LABEL[name]}`} focusable="false">
       <g fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <Art />
       </g>

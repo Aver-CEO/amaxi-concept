@@ -246,7 +246,7 @@ export function ServicePage() {
               <span className="inline-flex items-center gap-1.5"><IconPin size={15} /> {CONTACTS.address}</span>
               <span className="inline-flex items-center gap-1.5"><IconClock size={15} /> {CONTACTS.hours}</span>
             </p>
-            <ul className="mt-8 flex flex-wrap gap-2" aria-label="Направления: стрелками переход между услугами, Esc возвращает общий вид" onKeyDown={tagKeys}>
+            <ul className="mt-8 flex flex-wrap gap-x-2 gap-y-3 md:gap-2" aria-label="Направления: стрелками переход между услугами, Esc возвращает общий вид" onKeyDown={tagKeys}>
               {SERVICES.map((s) => {
                 const id = zoneByService(s.title)?.id ?? null
                 const on = !!id && zone === id

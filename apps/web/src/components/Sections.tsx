@@ -152,18 +152,18 @@ export function Footer() {
           </div>
           <nav aria-label="Разделы" className="text-sm">
             <b className="mb-3 block font-semibold text-white">Разделы</b>
-            <ul className="space-y-2">
-              {NAV.map((n) => <li key={n.href}><Link href={n.href} className="transition-colors duration-150 hover:text-amaxi-400">{n.label}</Link></li>)}
-              <li><Link href="/account" className="transition-colors duration-150 hover:text-amaxi-400">Мои заявки</Link></li>
+            <ul className="space-y-0 md:space-y-2">
+              {NAV.map((n) => <li key={n.href}><Link href={n.href} className="inline-block py-[13px] md:py-0 transition-colors duration-150 hover:text-amaxi-400">{n.label}</Link></li>)}
+              <li><Link href="/account" className="inline-block py-[13px] md:py-0 transition-colors duration-150 hover:text-amaxi-400">Мои заявки</Link></li>
             </ul>
           </nav>
           <div className="text-sm">
             <b className="mb-3 block font-semibold text-white">Связь</b>
-            <ul className="space-y-2">
-              <li>Магазин: <a href={CONTACTS.phoneHref} className="num whitespace-nowrap text-white transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a></li>
-              <li>Автосервис: <a href={CONTACTS.servicePhoneHref} className="num whitespace-nowrap text-white transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a></li>
-              <li><a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="transition-colors duration-150 hover:text-amaxi-400">WhatsApp</a></li>
-              <li><a href={CONTACTS.site} target="_blank" rel="noreferrer noopener" className="transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.siteLabel}</a></li>
+            <ul className="space-y-0 md:space-y-2">
+              <li>Магазин: <a href={CONTACTS.phoneHref} className="num inline-block whitespace-nowrap py-[13px] text-white md:py-0 transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a></li>
+              <li>Автосервис: <a href={CONTACTS.servicePhoneHref} className="num inline-block whitespace-nowrap py-[13px] text-white md:py-0 transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a></li>
+              <li><a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="inline-block py-[13px] md:py-0 transition-colors duration-150 hover:text-amaxi-400">WhatsApp</a></li>
+              <li><a href={CONTACTS.site} target="_blank" rel="noreferrer noopener" className="inline-block py-[13px] md:py-0 transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.siteLabel}</a></li>
             </ul>
           </div>
         </div>
@@ -171,13 +171,13 @@ export function Footer() {
           <span>© AMAXI, Крымск</span>
           <span>Демонстрационная версия сайта: цены, наличие и заявки не настоящие.</span>
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs">
-          <Link href="/privacy" className="transition-colors duration-150 hover:text-amaxi-400">Политика конфиденциальности</Link>
-          <Link href="/consent" className="transition-colors duration-150 hover:text-amaxi-400">Согласие на обработку данных</Link>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-0 text-xs md:gap-y-2">
+          <Link href="/privacy" className="py-[14px] md:py-0 transition-colors duration-150 hover:text-amaxi-400">Политика конфиденциальности</Link>
+          <Link href="/consent" className="py-[14px] md:py-0 transition-colors duration-150 hover:text-amaxi-400">Согласие на обработку данных</Link>
         </div>
         {/* атрибуция по лицензии CC BY 4.0 для 3D-модели автомобиля (видео на главной, 3D на «Автосервисе») */}
         <details className="mt-3 text-xs" data-testid="credits">
-          <summary className="cursor-pointer text-ink-400 transition-colors duration-150 hover:text-white">Источники материалов</summary>
+          <summary className="cursor-pointer py-[14px] md:py-0 text-ink-400 transition-colors duration-150 hover:text-white">Источники материалов</summary>
           <p className="mt-2 max-w-3xl leading-relaxed text-ink-400">
             3D-модель автомобиля: «Car Concept», © 2024 Darmstadt Graphics Group GmbH, модель и текстуры: Eric Chadwick,{' '}
             <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noreferrer noopener" className="underline hover:text-white">источник</a>,{' '}

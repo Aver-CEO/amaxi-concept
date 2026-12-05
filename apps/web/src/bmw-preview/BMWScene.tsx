@@ -11,7 +11,7 @@ import { addProjectorDetails } from './projectorDetails'
 import { WheelDust } from './wheelDust'
 import { StudioRoom } from './StudioRoom'
 
-const MODEL_URL = '/models/bmw-x3.glb'
+const MODEL_URL = import.meta.env.BASE_URL + 'models/bmw-x3.glb'
 const FINAL_X = 2.25
 const DESKTOP_YAW = -0.35
 const MOBILE_YAW = -0.15

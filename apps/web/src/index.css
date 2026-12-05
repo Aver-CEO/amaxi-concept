@@ -67,6 +67,22 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 @media (min-width: 640px) { .container-x { padding-inline: 24px; } }
 @media (min-width: 1024px) { .container-x { padding-inline: 32px; } }
 
+/*
+ * Тач-таргеты на телефоне: зона нажатия не меньше 44x44, внешний вид не меняется.
+ * Невидимый ::after расширяет область вокруг ссылки или кнопки; поля получают минимальную высоту.
+ * Элементы с абсолютно позиционированным содержимым (карточки) не трогаем: они и так крупные.
+ */
+@layer base {
+  @media (width < 768px) {
+    :where(a[href], button, [role=tab]):not(:has(.absolute, .fixed)) { position: relative; }
+    :where(a[href], button, [role=tab]):not(:has(.absolute, .fixed))::after {
+      content: ''; position: absolute; left: 50%; top: 50%;
+      width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%);
+    }
+    :where(select, input:not([type=checkbox], [type=radio], [type=hidden])) { min-height: 44px; }
+  }
+}
+
 /* ---------- Кнопки ---------- */
 @utility btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;

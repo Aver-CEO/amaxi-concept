@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { IconSpinner } from './icons'
+import { prefersStatic3D, useNearScreen } from '../lib/useNearScreen'
 import { MERCEDES_SOURCE, SERVICE_POSTER, ZONES, detectQuality, hasWebGL, prefersReducedMotion, type ZoneId } from '../service3d/config'
 
 /** React Three Fiber + three.js + модель грузятся только здесь, отдельным чанком. */
@@ -30,7 +31,8 @@ type Props = {
  * Без WebGL - статичный рендер той же машины на фоне студии.
  */
 export default function ServiceHero3D({ selected, onSelect, externalZone, onBook, children }: Props) {
-  const [can3d] = useState(hasWebGL)
+  // 3D только на широких экранах без уменьшенного движения и только когда блок подходит к экрану
+  const [can3d] = useState(() => hasWebGL() && !prefersStatic3D())
   const [quality] = useState(detectQuality)
   const [reduced] = useState(prefersReducedMotion)
   const [ready, setReady] = useState(false)
@@ -51,7 +53,8 @@ export default function ServiceHero3D({ selected, onSelect, externalZone, onBook
   const candidate = externalZone ?? hover3d
   const active = selected ?? (hovered === candidate ? hovered : null)
   const zone = ZONES.find(z => z.id === active) ?? null
-  const show3d = can3d && !failed
+  const near = useNearScreen(rootRef)
+  const show3d = can3d && !failed && near
   const onReady = useCallback(() => setReady(true), [])
   const onError = useCallback(() => setFailed(true), [])
 

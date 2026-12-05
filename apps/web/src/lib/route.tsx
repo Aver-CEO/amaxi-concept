@@ -3,6 +3,28 @@ import { useEffect, useState, type AnchorHTMLAttributes, type MouseEvent } from 
 /** Минимальный маршрутизатор на History API (без внешних зависимостей). */
 const EVT = 'amaxi:nav'
 
+/**
+ * Сайт может жить в подпапке (GitHub Pages: /amaxi-concept/). Внутри приложения пути без базы («/catalog»),
+ * в адресной строке и в href ссылок с базой («/amaxi-concept/catalog»).
+ */
+const BASE = import.meta.env.BASE_URL.replace(/\/+$/, '') // '' для корня
+
+/** Путь приложения → адрес с базой. Внешние адреса и якоря «#...» не меняются. */
+export function withBase(path: string): string {
+  if (!BASE || !path.startsWith('/') || path.startsWith('//')) return path
+  return BASE + path
+}
+
+/** Адрес из строки браузера → путь приложения без базы. */
+export function stripBase(pathname: string): string {
+  if (!BASE) return pathname
+  if (pathname === BASE) return '/'
+  return pathname.startsWith(BASE + '/') ? pathname.slice(BASE.length) : pathname
+}
+
+/** Файл из public/ с учётом базы: asset('hero/a.webp'). */
+export const asset = (file: string) => import.meta.env.BASE_URL + file.replace(/^\/+/, '')
+
 function useLocationPart(read: () => string): string {
   const [v, setV] = useState(read)
   useEffect(() => {
@@ -15,7 +37,7 @@ function useLocationPart(read: () => string): string {
   return v
 }
 
-export const usePath = () => useLocationPart(() => window.location.pathname)
+export const usePath = () => useLocationPart(() => stripBase(window.location.pathname))
 export const useSearch = () => useLocationPart(() => window.location.search)
 
 export function scrollToHash(hash: string) {
@@ -29,7 +51,7 @@ export function navigate(to: string) {
   const hashAt = to.indexOf('#')
   const hash = hashAt >= 0 ? to.slice(hashAt + 1) : ''
   const rest = hashAt >= 0 ? to.slice(0, hashAt) : to
-  const target = (rest || window.location.pathname + window.location.search) + (hash ? `#${hash}` : '')
+  const target = (rest ? withBase(rest) : window.location.pathname + window.location.search) + (hash ? `#${hash}` : '')
   const current = window.location.pathname + window.location.search + window.location.hash
   if (target !== current) window.history.pushState(null, '', target)
   window.dispatchEvent(new Event(EVT))
@@ -50,7 +72,7 @@ export function Link({ href, onClick, children, ...rest }: AnchorHTMLAttributes<
     e.preventDefault()
     navigate(href)
   }
-  return <a href={href} onClick={handle} {...rest}>{children}</a>
+  return <a href={withBase(href)} onClick={handle} {...rest}>{children}</a>
 }
 
 /** decodeURIComponent без исключения: битый адрес (например, «%E0%A4%A») не должен ронять страницу. */

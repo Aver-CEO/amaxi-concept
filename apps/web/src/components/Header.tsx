@@ -27,11 +27,11 @@ export function Logo({ light = true }: { light?: boolean }) {
 /** Плашка над шапкой: сайт не официальный, это концепт студии. */
 export function ConceptBar() {
   return (
-    <div className="bg-amaxi-400 text-ink-950" data-testid="concept-bar">
+    <aside className="bg-amaxi-400 text-ink-950" aria-label="О проекте" data-testid="concept-bar">
       <p className="container-x py-1.5 text-center text-[13px] font-semibold leading-snug">
         Концепт редизайна от aver.<span className="hidden font-normal sm:inline"> Не официальный сайт AMAXI: цены и наличие условные, заявки никуда не отправляются.</span>
       </p>
-    </div>
+    </aside>
   )
 }
 
@@ -83,7 +83,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
             className={`hidden whitespace-nowrap rounded-field px-3 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-ink-800 hover:text-white lg:block ${path === '/account' ? 'text-amaxi-400' : 'text-ink-400'}`}>
             Мои заявки
           </Link>
-          <Link href="/cart" aria-label={`Корзина, товаров: ${count}`} className="relative grid size-10 place-items-center rounded-lg text-white transition-colors duration-150 hover:bg-ink-800">
+          <Link href="/cart" aria-label={`Корзина, товаров: ${count}`} className="relative grid size-11 place-items-center md:size-10 rounded-lg text-white transition-colors duration-150 hover:bg-ink-800">
             <IconCart size={22} />
             {count > 0 && <span data-testid="header-cart-count" className="absolute -right-0.5 -top-0.5 grid min-w-5 place-items-center rounded-[4px] bg-amaxi-400 px-1 text-[11px] font-bold leading-5 text-ink-950">{count}</span>}
           </Link>
@@ -94,7 +94,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
             Подобрать запчасть
           </button>
           <button ref={toggleRef} onClick={() => setOpen(true)} aria-label="Открыть меню" aria-expanded={open}
-            className="grid size-10 place-items-center rounded-lg text-white transition-colors duration-150 hover:bg-ink-800 lg:hidden">
+            className="grid size-11 place-items-center rounded-lg text-white md:size-10 transition-colors duration-150 hover:bg-ink-800 lg:hidden">
             <IconMenu size={22} />
           </button>
         </div>
@@ -109,7 +109,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
               initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }} transition={{ type: 'tween', duration: 0.25 }}>
               <div className="mb-6 flex items-center justify-between">
                 <Logo />
-                <button onClick={() => setOpen(false)} aria-label="Закрыть меню" className="grid size-10 place-items-center rounded-lg text-white hover:bg-ink-800"><IconClose size={22} /></button>
+                <button onClick={() => setOpen(false)} aria-label="Закрыть меню" className="grid size-11 md:size-10 place-items-center rounded-lg text-white hover:bg-ink-800"><IconClose size={22} /></button>
               </div>
               <nav className="flex flex-col" aria-label="Мобильная навигация">
                 {NAV.map((n) => (

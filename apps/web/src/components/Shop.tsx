@@ -9,9 +9,9 @@ import { PartArt, artFor } from './Parts'
 
 export function Breadcrumbs({ items }: { items: { label: string; href?: string }[] }) {
   return (
-    <nav aria-label="Навигация по каталогу" className="flex flex-wrap items-center gap-1 text-sm text-ink-600">
+    <nav aria-label="Навигация по каталогу" className="-my-3 flex items-center gap-1 overflow-x-auto py-3 text-sm text-ink-600 [scrollbar-width:none] md:my-0 md:flex-wrap md:overflow-visible md:py-0">
       {items.map((it, i) => (
-        <span key={i} className="flex items-center gap-1">
+        <span key={i} className="flex shrink-0 items-center gap-1 whitespace-nowrap md:shrink md:whitespace-normal">
           {i > 0 && <span className="text-ink-400" aria-hidden>/</span>}
           {it.href ? <Link href={it.href} className="transition-colors duration-150 hover:text-ink-950">{it.label}</Link> : <span className="font-medium text-ink-950" aria-current="page">{it.label}</span>}
         </span>

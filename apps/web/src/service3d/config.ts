@@ -1,6 +1,6 @@
 /** Mercedes-Benz W212 by Black Snow, CC BY 4.0. See docs/SERVICE_MERCEDES.md. */
-export const CAR_MODEL_URL = '/models/service-mercedes-w212.glb'
-export const SERVICE_POSTER = '/service/mercedes-w212.webp'
+export const CAR_MODEL_URL = import.meta.env.BASE_URL + 'models/service-mercedes-w212.glb'
+export const SERVICE_POSTER = import.meta.env.BASE_URL + 'service/mercedes-w212.webp'
 export const MERCEDES_SOURCE = 'https://sketchfab.com/3d-models/mersedes-benz-e-class-w212-820387a848a8449eb6565ff35e74388a'
 
 export type ZoneId = 'locksmith' | 'maintenance' | 'glass' | 'electric' | 'body' | 'ac' | 'tuning'

@@ -9,7 +9,7 @@
 import { CONTACTS } from '../data/content'
 import { buildMeta, isPrivatePath, makeConfig, SITE_NAME, type PageMeta, type RouteInfo } from './seo'
 import { getCategory, getProduct, getSub, parseQuery, productState } from './catalog'
-import { safeDecode } from './route'
+import { asset, safeDecode } from './route'
 
 export const seoConfig = makeConfig({
   siteUrl: import.meta.env.VITE_SITE_URL,
@@ -69,7 +69,7 @@ export function applyMeta(m: PageMeta) {
   setMeta('property', 'og:site_name', SITE_NAME)
   setMeta('property', 'og:locale', 'ru_RU')
   setMeta('property', 'og:url', m.canonical)
-  setMeta('property', 'og:image', seoConfig.siteUrl ? `${seoConfig.siteUrl}/hero/hero-car-1200.jpg` : null)
+  setMeta('property', 'og:image', seoConfig.siteUrl ? `${seoConfig.siteUrl}/og.jpg` : new URL(asset('og.jpg'), window.location.origin).href)
 
   let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
   if (m.canonical) {

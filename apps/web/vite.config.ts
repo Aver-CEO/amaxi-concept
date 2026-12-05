@@ -1,3 +1,5 @@
+import { copyFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -17,12 +19,13 @@ function seoFiles(cfg: SeoConfig): Plugin {
   return {
     name: 'amaxi-seo-files',
     transformIndexHtml(html) {
-      return html.replace('%AMAXI_ROBOTS%', cfg.allowIndexing ? 'index, follow' : 'noindex, nofollow')
+      // %AMAXI_SITE% - абсолютный адрес сайта для Open Graph (превью ссылок в мессенджерах видят только статический HTML)
+      return html.replace('%AMAXI_ROBOTS%', cfg.allowIndexing ? 'index, follow' : 'noindex, nofollow').replaceAll('%AMAXI_SITE%', cfg.siteUrl)
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url === '/robots.txt') { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.end(robots); return }
-        if (req.url === '/sitemap.xml' && sitemap) { res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(sitemap); return }
+        if (req.url?.endsWith('/robots.txt')) { res.setHeader('Content-Type', 'text/plain; charset=utf-8'); res.end(robots); return }
+        if (req.url?.endsWith('/sitemap.xml') && sitemap) { res.setHeader('Content-Type', 'application/xml; charset=utf-8'); res.end(sitemap); return }
         next()
       })
     },
@@ -33,7 +36,22 @@ function seoFiles(cfg: SeoConfig): Plugin {
   }
 }
 
-export default defineConfig(({ mode }) => {
+/**
+ * GitHub Pages отдаёт 404.html на любой неизвестный адрес. Копия index.html открывает приложение,
+ * а уже оно показывает нужную страницу: прямые ссылки на /catalog и /product/<id> работают и после F5.
+ */
+function spaFallback(): Plugin {
+  return {
+    name: 'amaxi-spa-404',
+    apply: 'build',
+    writeBundle(options) {
+      const dir = options.dir ?? 'dist'
+      copyFileSync(join(dir, 'index.html'), join(dir, '404.html'))
+    },
+  }
+}
+
+export default defineConfig(({ mode, command }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   const seo = makeConfig({
     siteUrl: env.VITE_SITE_URL, allowIndexing: env.VITE_ALLOW_INDEXING,
@@ -42,18 +60,21 @@ export default defineConfig(({ mode }) => {
   // Серверный каталог (VITE_CATALOG=api или `vite --mode api`): сайт обращается к /api на своём же адресе,
   // dev-сервер и `vite preview` передают такие запросы локальному API (apps/api, по умолчанию 127.0.0.1:3001).
   const apiProxy = { '/api': { target: process.env.AMAXI_API_ORIGIN ?? 'http://127.0.0.1:3001', changeOrigin: false } }
+  // Подпапка сайта: VITE_BASE=/amaxi-concept/ для GitHub Pages, по умолчанию корень.
+  const base = env.VITE_BASE || '/'
+  // Отладочная страница 3D-сцены нужна только в dev-сервере и в production-сборку не попадает.
+  const input: Record<string, string> = { main: fileURLToPath(new URL('./index.html', import.meta.url)) }
+  if (command === 'serve') input.bmwPreview = fileURLToPath(new URL('./bmw-preview.html', import.meta.url))
   return {
+    base,
     server: { allowedHosts: true, proxy: apiProxy },
     preview: { proxy: apiProxy },
-    plugins: [react(), tailwindcss(), seoFiles(seo)],
+    plugins: [react(), tailwindcss(), seoFiles(seo), spaFallback()],
     build: {
       // Единственный крупный чанк — three.js (~190 КБ gzip: React Three Fiber использует всё пространство имён THREE).
       chunkSizeWarningLimit: 800,
       rolldownOptions: {
-        input: {
-          main: fileURLToPath(new URL('./index.html', import.meta.url)),
-          bmwPreview: fileURLToPath(new URL('./bmw-preview.html', import.meta.url)),
-        },
+        input,
         output: {
           // Библиотеки — отдельными чанками: они меняются реже кода сайта и дольше живут в кэше браузера.
           codeSplitting: {

@@ -155,7 +155,7 @@ function SearchPanel({ onLead }: Props) {
           return (
             <button key={id} id={`route-tab-${id}`} role="tab" aria-selected={on} aria-controls="route-panel" tabIndex={on ? 0 : -1}
               onClick={() => pickRoute(id)} onKeyDown={onTabKey} title={sub}
-              className={`relative flex items-center justify-center gap-2 rounded-[6px] px-2 py-2.5 text-[13px] font-semibold transition-colors duration-150 sm:text-sm ${on ? 'text-ink-950' : 'text-ink-600 hover:text-ink-950'}`}>
+              className={`relative flex min-h-11 items-center justify-center gap-2 rounded-[6px] px-2 py-2.5 md:min-h-0 text-[13px] font-semibold transition-colors duration-150 sm:text-sm ${on ? 'text-ink-950' : 'text-ink-600 hover:text-ink-950'}`}>
               {on && <motion.span layoutId="route-pill" className="absolute inset-0 rounded-[6px] border border-paper-200 bg-paper-0" transition={{ type: 'spring', stiffness: 500, damping: 40 }} />}
               <span className="relative">{title}</span>
             </button>

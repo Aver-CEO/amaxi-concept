@@ -7,6 +7,8 @@ dist
 !.env.example
 coverage
 apps/api/.env
+# локальная база PGlite для разработки без PostgreSQL (DATABASE_URL=pglite://./.pglite/dev)
+.pglite/
 
 # исходники 3D (скачиваются заново по инструкции в CINEMATIC_3D_PRODUCTION.md)
 assets-src/3d/*.glb

@@ -65,9 +65,14 @@ export default function App() {
     </>
   )
   else page = (
-    <div className="container-x py-24 text-center">
-      <h1 className="text-2xl font-bold">Страница не найдена</h1>
-      <Link href="/" className="mt-6 inline-flex rounded-field bg-amaxi-400 px-6 py-3 font-bold">На главную</Link>
+    <div className="container-x py-20 sm:py-28" data-testid="not-found">
+      <p className="num text-sm font-semibold text-ink-500">404</p>
+      <h1 className="mt-2 text-[32px] font-bold leading-tight sm:text-[40px]">Такой страницы нет</h1>
+      <p className="mt-3 max-w-md text-ink-600">Возможно, ссылка устарела. Начните с главной или каталога.</p>
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+        <Link href="/" className="btn btn-primary px-7">На главную</Link>
+        <Link href="/catalog" className="btn btn-outline px-7">Каталог</Link>
+      </div>
     </div>
   )
 

@@ -1,8 +1,12 @@
 import { Component, lazy, memo, Suspense, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import { useNearScreen } from '../lib/useNearScreen'
+
+import { asset } from '../lib/route'
 
 const BMWScene = lazy(() => import('../bmw-preview/BMWScene'))
 const stacked = window.matchMedia('(width < 1024px)')
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+const narrow = window.matchMedia('(width < 768px)')
 
 function useMedia(query: MediaQueryList) {
   return useSyncExternalStore(
@@ -19,7 +23,7 @@ function StudioPoster({ mobile, final }: { mobile: boolean; final: boolean }) {
   const framing = mobile ? 'compact' : 'wide'
   return (
     <div className="hero-bmw-poster absolute inset-0 overflow-hidden">
-      <img src={`/hero/bmw-studio-${shot}-${framing}.webp`} alt="" fetchPriority="high"
+      <img src={asset(`hero/bmw-studio-${shot}-${framing}.webp`)} alt="" fetchPriority="high"
         width={mobile ? 1050 : 2340} height={mobile ? 420 : 900} />
     </div>
   )
@@ -61,9 +65,17 @@ function ScenePresentation({ mobile, reduced }: { mobile: boolean; reduced: bool
 export default memo(function HeroVisual() {
   const mobile = useMedia(stacked)
   const reduced = useMedia(reducedMotion)
+  const small = useMedia(narrow)
+  const ref = useRef<HTMLDivElement>(null)
+  // 3D (three.js и модель) грузится, только когда блок подходит к экрану; на узких экранах и при
+  // уменьшенном движении вместо сцены статичный кадр припаркованной машины.
+  const near = useNearScreen(ref)
+  const static3d = small || reduced
   return (
-    <div className="hero-bmw-visual pointer-events-none overflow-hidden" aria-hidden="true">
-      <ScenePresentation key={`${mobile}:${reduced}`} mobile={mobile} reduced={reduced} />
+    <div ref={ref} className="hero-bmw-visual pointer-events-none overflow-hidden" aria-hidden="true">
+      {static3d ? <StudioPoster mobile={mobile} final />
+        : near ? <ScenePresentation key={`${mobile}:${reduced}`} mobile={mobile} reduced={reduced} />
+        : <StudioPoster mobile={mobile} final={false} />}
     </div>
   )
 })
