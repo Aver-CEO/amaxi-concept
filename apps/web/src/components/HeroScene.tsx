@@ -1,15 +1,15 @@
 import { useSyncExternalStore } from 'react'
-import { asset } from '../lib/route'
 
 /**
- * Фон первого экрана главной: кадр, отрендеренный в Blender (tools/blender/render_hero.py):
- * автомобиль стоит справа в тёмной студии в ракурсе 3/4. Без видео и 3D, только фото.
+ * Фон первого экрана главной: фото гаража с машиной справа (исходник assets-src/hero/garage-car.png.png).
+ * Без 3D и видео, только картинка.
  *
- *  - десктоп (от 1200 px): фото на весь первый экран, слева кадр уходит в графит под текст и поиск;
- *  - телефоны и планшеты: отдельная композиция под поиском (HeroCarMobile).
- * Модель «Car Concept» (CC BY 4.0), см. подвал сайта.
+ *  - десктоп (от 1200 px): фото на весь первый экран, слева под текстом затемнение;
+ *  - телефоны и планшеты: текст и поиск на тёмном фоне, под ними фото блоком 16:10 (HeroCarMobile).
  */
 const DESKTOP = '(min-width: 1200px)'
+const BASE = import.meta.env.BASE_URL
+const GARAGE_SET = `${BASE}hero/garage-1280.webp 1280w, ${BASE}hero/garage-1920.webp 1920w`
 
 function useMedia(query: string): boolean {
   return useSyncExternalStore(
@@ -19,38 +19,33 @@ function useMedia(query: string): boolean {
   )
 }
 
-const srcSet = (name: string, widths: number[], ext: 'avif' | 'webp') =>
-  widths.map((w) => `${asset(`hero/${name}-${w}.${ext}`)} ${w}w`).join(', ')
+function Garage({ className }: { className: string }) {
+  return (
+    <picture>
+      <source type="image/webp" srcSet={GARAGE_SET} sizes="100vw" />
+      <img src={`${BASE}hero/garage-1920.webp`} alt="" width={1920} height={1098} decoding="async" fetchPriority="high"
+        className={className} />
+    </picture>
+  )
+}
 
 export function HeroVisual() {
   const desktop = useMedia(DESKTOP)
   return (
-    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#08090b]" aria-hidden data-testid="hero-visual">
-      {desktop && (
-        <picture>
-          <source type="image/avif" srcSet={srcSet('hero-end', [1280, 1920], 'avif')} sizes="100vw" />
-          <source type="image/webp" srcSet={srcSet('hero-end', [1280, 1920], 'webp')} sizes="100vw" />
-          <img src={asset('hero/hero-end-1920.jpg')} alt="" width={1920} height={1080} decoding="async" fetchPriority="high"
-            className="hero-photo absolute inset-0 h-full w-full" />
-        </picture>
-      )}
-      <div className="hero-photo-shade absolute inset-0" />
+    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#0d0f12]" aria-hidden data-testid="hero-visual">
+      {desktop && <Garage className="hero-photo" />}
+      {desktop && <div className="hero-photo-shade absolute inset-0" />}
     </div>
   )
 }
 
-/** Телефоны и планшеты: статичная композиция (машина по центру) под поиском. */
+/** Телефоны и планшеты: фото блоком 16:10 под поиском, машина целиком. */
 export function HeroCarMobile() {
   const desktop = useMedia(DESKTOP)
   if (desktop) return null
   return (
     <div className="relative -mx-4 mt-6 overflow-hidden sm:mx-0 sm:rounded-panel" aria-hidden data-testid="hero-car-mobile">
-      <picture>
-        <source type="image/avif" srcSet={srcSet('hero-mobile', [960, 1280], 'avif')} sizes="100vw" />
-        <source type="image/webp" srcSet={srcSet('hero-mobile', [960, 1280], 'webp')} sizes="100vw" />
-        <img src={asset('hero/hero-mobile-1280.webp')} alt="" width={1280} height={800} decoding="async" loading="lazy"
-          className="block aspect-[2/1] h-auto w-full object-cover object-[50%_78%]" />
-      </picture>
+      <Garage className="block aspect-[16/10] h-auto w-full object-cover object-[60%_55%]" />
     </div>
   )
 }

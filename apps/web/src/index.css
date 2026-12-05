@@ -131,14 +131,17 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .art-dark { --art-fill: var(--color-ink-900); --art-bg: var(--color-ink-950); --art-accent: var(--color-amaxi-400); color: #c3c9d2; }
 .art .art-cl { opacity: 0.35; }
 
-/* Фото первого экрана главной: машина справа, слева кадр уходит в графит под текст и поиск. */
-.hero-photo { object-fit: cover; object-position: 64% 52%; }
-.hero-photo-shade {
-  background:
-    linear-gradient(90deg, rgb(8 9 11 / .92) 0%, rgb(8 9 11 / .78) 30%, rgb(8 9 11 / .2) 52%, transparent 66%),
-    linear-gradient(0deg, rgb(8 9 11 / .7) 0%, transparent 22%);
+/*
+ * Фото первого экрана главной на весь экран (cover). Кадр сдвинут вправо на 5vw, чтобы машина целиком
+ * стояла правее колонки с текстом и поиском; левый край кадра растворяется в фоне без шва.
+ */
+.hero-photo {
+  position: absolute; top: 0; left: 5vw; height: 100%; width: 100%; max-width: none;
+  object-fit: cover; object-position: 50% 72%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%);
 }
-@media (max-width: 1199px) { .hero-photo-shade { background: none; } }
+.hero-photo-shade { background: linear-gradient(90deg, rgb(13 15 18 / .85) 0%, rgb(13 15 18 / .6) 35%, rgb(13 15 18 / 0) 55%); }
 /*
  * Уменьшенное движение: убираем перемещения, вращения и масштаб,
  * но оставляем короткие смены цвета и прозрачности: обратная связь на наведение остаётся.
