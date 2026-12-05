@@ -1,9 +1,10 @@
-import { copyFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { copyFileSync, mkdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { PRODUCTS } from '@amaxi/demo-data'
 import { makeConfig, robotsTxt, sitemapPaths, sitemapXml, type SeoConfig } from './src/lib/seo.ts'
 
 /**
@@ -40,13 +41,27 @@ function seoFiles(cfg: SeoConfig): Plugin {
  * GitHub Pages отдаёт 404.html на любой неизвестный адрес. Копия index.html открывает приложение,
  * а уже оно показывает нужную страницу: прямые ссылки на /catalog и /product/<id> работают и после F5.
  */
+const SPA_ROUTES = [
+  'catalog', 'service', 'cart', 'checkout', 'privacy', 'consent', 'account',
+  'admin', ...['products', 'stock', 'transfers', 'history', 'import', 'requests'].map((p) => `admin/${p}`),
+  ...PRODUCTS.map((p) => `product/${encodeURIComponent(p.id)}`),
+]
+
 function spaFallback(): Plugin {
   return {
     name: 'amaxi-spa-404',
     apply: 'build',
     writeBundle(options) {
       const dir = options.dir ?? 'dist'
-      copyFileSync(join(dir, 'index.html'), join(dir, '404.html'))
+      const index = join(dir, 'index.html')
+      copyFileSync(index, join(dir, '404.html'))
+      // GitHub Pages отдаёт /catalog из catalog.html с кодом 200: прямые ссылки и F5 без 404 в консоли.
+      // Неизвестные адреса и товары, добавленные в браузере, по-прежнему открываются через 404.html.
+      for (const route of SPA_ROUTES) {
+        const file = join(dir, `${route}.html`)
+        mkdirSync(dirname(file), { recursive: true })
+        copyFileSync(index, file)
+      }
     },
   }
 }
