@@ -4,7 +4,8 @@ import { CartProvider } from './lib/cart'
 import { usePath, useSearch } from './lib/route'
 import { applyMeta, metaFor } from './lib/head'
 import { useInventory } from './lib/store'
-import Header from './components/Header'
+import { useRemoteVersion } from './catalog/remote'
+import Header, { ConceptBar } from './components/Header'
 import Hero from './components/Hero'
 import LeadModal, { type LeadTopic } from './components/LeadModal'
 import VehicleFinder from './components/VehicleFinder'
@@ -20,18 +21,21 @@ const AdminApp = lazy(() => import('./admin/AdminApp'))
 // Оформление и заявки тоже отдельными чанками: нужны только тем, кто дошёл до корзины.
 const CheckoutPage = lazy(() => import('./components/CheckoutPage'))
 const AccountPage = lazy(() => import('./components/AccountPage'))
+const LegalPage = lazy(() => import('./components/LegalPage'))
 
 const pageFallback = <div className="container-x py-24 text-center text-sm text-ink-600">Загрузка…</div>
 
 export default function App() {
   const [lead, setLead] = useState<LeadTopic>(null)
   useInventory() // перерисовка публичных страниц при изменении остатков
+  const remote = useRemoteVersion() // режим серверного каталога: товары пришли с сервера
   const raw = usePath()
   const search = useSearch()
   const path = raw.length > 1 ? raw.replace(/\/$/, '') : raw
 
   // Метаданные страницы: title, description, robots, canonical, Open Graph, Schema.org (lib/head.ts).
-  useEffect(() => { applyMeta(metaFor(path, search)) }, [path, search])
+  // remote - карточка товара могла загрузиться с сервера уже после перехода на страницу.
+  useEffect(() => { applyMeta(metaFor(path, search)) }, [path, search, remote])
 
   useEffect(() => {
     const h = window.location.hash.slice(1)
@@ -46,6 +50,8 @@ export default function App() {
   else if (path === '/catalog') page = <CatalogPage onLead={openLead} />
   else if (path === '/cart') page = <CartPage />
   else if (path === '/checkout') page = <Suspense fallback={pageFallback}><CheckoutPage /></Suspense>
+  else if (path === '/privacy') page = <Suspense fallback={pageFallback}><LegalPage doc="privacy" /></Suspense>
+  else if (path === '/consent') page = <Suspense fallback={pageFallback}><LegalPage doc="consent" /></Suspense>
   else if (path === '/account') page = <Suspense fallback={pageFallback}><AccountPage /></Suspense>
   else if (path.startsWith('/product/')) page = <ProductPage key={path} id={safeDecode(path.slice('/product/'.length))} onLead={openLead} />
   else if (path === '/') page = (
@@ -81,6 +87,7 @@ export default function App() {
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-[100] focus:rounded-field focus:bg-amaxi-400 focus:px-4 focus:py-2.5 focus:font-semibold focus:text-ink-950">
           Перейти к содержимому
         </a>
+        <ConceptBar />
         <Header onLead={() => openLead()} />
         <main id="main" tabIndex={-1} className="outline-none">{page}</main>
         <Footer />

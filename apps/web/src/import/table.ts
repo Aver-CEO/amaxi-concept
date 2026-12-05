@@ -5,7 +5,7 @@
 import { readXlsx } from './xlsx'
 
 export type Cell = { text: string; formula?: boolean }
-/** Строка таблицы с её номером в исходном файле (как в Excel: заголовок — строка 1). */
+/** Строка таблицы с её номером в исходном файле (как в Excel: заголовок - строка 1). */
 export type Row = { line: number; cells: Cell[] }
 export type Table = { rows: Row[]; source: string }
 
@@ -58,7 +58,7 @@ export function parseCsv(input: string): Row[] {
   return rows
 }
 
-/** Байты CSV → текст: UTF-8, при ошибке декодирования — Windows-1251 (так сохраняет Excel в русской Windows). */
+/** Байты CSV → текст: UTF-8, при ошибке декодирования - Windows-1251 (так сохраняет Excel в русской Windows). */
 export function decodeText(bytes: Uint8Array): string {
   try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { return new TextDecoder('windows-1251').decode(bytes) }
 }

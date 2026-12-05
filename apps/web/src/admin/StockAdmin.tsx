@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { IconSearch } from '../components/icons'
 import { Link } from '../lib/route'
 import { getProducts, useInventory } from '../lib/store'
 import { matchesQuery } from '../lib/catalog'
@@ -21,7 +21,7 @@ export default function StockAdmin() {
     <>
       <PageHead title="Остатки" sub="Доступно = физический остаток − резерв. Сначала позиции с наименьшим остатком." />
       <div className={`${panel} mb-4 grid gap-2 p-3 sm:grid-cols-[1fr_200px]`}>
-        <div className="relative"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск остатков" placeholder="Артикул, OEM или название" className={`${field} pl-9`} /></div>
+        <div className="relative"><IconSearch size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск остатков" placeholder="Артикул, OEM или название" className={`${field} pl-9`} /></div>
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Статус" className={field}><option value="">Все позиции</option><option value="out">Нет в наличии</option><option value="low">Низкий остаток</option><option value="ok">В наличии</option></select>
       </div>
 

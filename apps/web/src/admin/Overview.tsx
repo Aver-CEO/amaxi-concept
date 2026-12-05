@@ -36,7 +36,7 @@ export default function Overview() {
   return (
     <>
       <PageHead title="Обзор" sub="Показатели считаются из текущего состояния склада в этом браузере." />
-      <Link href="/admin/requests" className={`${panel} mb-3 flex items-center justify-between gap-3 px-4 py-3 text-sm transition hover:border-ink-950`} data-testid="overview-requests">
+      <Link href="/admin/requests" className={`${panel} mb-3 flex items-center justify-between gap-3 px-4 py-3 text-sm transition-colors duration-150 hover:border-ink-950`} data-testid="overview-requests">
         <span>Новых заявок: <b className="font-mono">{newCount}</b> <span className="text-ink-600">из {requests.length}</span></span>
         <span className="font-bold underline underline-offset-4">Открыть заявки</span>
       </Link>
@@ -65,7 +65,7 @@ export default function Overview() {
                     <div className="flex items-center gap-2"><TypeBadge type={mv.type} /><span className="truncate font-semibold">{name(mv.productId)?.name}</span></div>
                     <p className="mt-0.5 text-xs text-ink-600">{fmtDateTime(mv.createdAt)} · {placeLabel(mv)}</p>
                   </div>
-                  <span className="shrink-0 font-mono font-semibold">{mv.quantity} шт.</span>
+                  <span className="shrink-0 font-semibold"><span className="font-mono">{mv.quantity}</span> шт.</span>
                 </li>
               ))}
             </ul>
@@ -83,7 +83,7 @@ export default function Overview() {
                 <li key={r.p.id} className="flex items-center gap-3 px-4 py-2.5">
                   <Thumb p={r.p} size="size-9" />
                   <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{r.p.name}</p><p className="font-mono text-xs text-ink-600">{r.p.article}</p></div>
-                  <div className="text-right"><StatusBadge available={r.available} /><p className="mt-0.5 font-mono text-xs text-ink-600">доступно {r.available}</p></div>
+                  <div className="text-right"><StatusBadge available={r.available} /><p className="mt-0.5 text-xs text-ink-600">доступно <span className="font-mono">{r.available}</span></p></div>
                 </li>
               ))}
             </ul>

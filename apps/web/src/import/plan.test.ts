@@ -28,7 +28,7 @@ describe('проверка строк', () => {
     const { valid, issues } = validate([['imp-a 1', ' Фильтр  масляный ', 'Демобренд', 'фильтры', 'Масляные', '1 290 ₽', '5', '']])
     expect(issues).toEqual([])
     expect(valid[0]).toMatchObject({ article: 'IMP-A1', name: 'Фильтр масляный', category: 'filters', sub: 'oil-filter', price: 1290, stock: { store: 5 } })
-    expect(valid[0].stock.warehouse).toBeUndefined() // пустая ячейка — остаток не меняется
+    expect(valid[0].stock.warehouse).toBeUndefined() // пустая ячейка - остаток не меняется
   })
   it.each([
     [['', 'Фильтр', 'Б', 'Фильтры', '', 100, 1, 1], 'Артикул', 'Пустой артикул'],
@@ -50,12 +50,12 @@ describe('проверка строк', () => {
     expect(valid).toEqual([])
     expect(issues.some((i) => i.field === field && i.message.includes(msg) && i.line === 2)).toBe(true)
   })
-  it('ячейка с формулой из Excel — ошибка, а не вычисленное значение', () => {
+  it('ячейка с формулой из Excel - ошибка, а не вычисленное значение', () => {
     const rows: Row[] = [{ line: 2, cells: ['A-1', 'Фильтр', 'Б', 'Фильтры', '', '100', '1', '1'].map((t, i) => (i === 5 ? { text: t, formula: true } : { text: t })) }]
     const { issues } = validateRows(rows, mapping, CATALOG_CATEGORIES)
     expect(issues[0]).toMatchObject({ field: 'Цена', message: expect.stringContaining('формула') })
   })
-  it('дубликаты ключа «артикул + бренд» с учётом нормализации: все такие строки — ошибки', () => {
+  it('дубликаты ключа «артикул + бренд» с учётом нормализации: все такие строки - ошибки', () => {
     const { valid, issues } = validate([
       ['ABC-1', 'Фильтр', 'Демобренд', 'Фильтры', '', 100, 1, 1],
       ['abc 1', 'Фильтр 2', ' демобренд ', 'Фильтры', '', 200, 1, 1],
@@ -98,17 +98,17 @@ describe('план изменений', () => {
     expect(p.updates[0]).toMatchObject({ id: 'base1', changes: [{ field: 'Цена', from: '500 ₽', to: '550 ₽' }], patch: { price: 550 } })
     expect(p.stockChanges).toEqual([expect.objectContaining({ productId: 'base1', locationId: 'store', from: 5, to: 7 })])
   })
-  it('без изменений — считается, но не попадает в план', () => {
+  it('без изменений - считается, но не попадает в план', () => {
     const p = plan([['TST-1', 'Базовый товар', 'Brenta', 'Фильтры', '', 500, 5, 10]])
     expect(p.unchanged).toBe(1)
     expect(p.updates).toEqual([]); expect(p.stockChanges).toEqual([])
   })
-  it('остаток меньше резерва — строка пропускается с понятной причиной', () => {
+  it('остаток меньше резерва - строка пропускается с понятной причиной', () => {
     const p = plan([['TST-1', 'Базовый товар', 'Brenta', 'Фильтры', '', 500, 1, 10]])
     expect(p.skipped[0].reason).toMatch(/меньше резерва 2/)
     expect(p.stockChanges).toEqual([])
   })
-  it('категория основного каталога не меняется (примечание), у импортированного — меняется', () => {
+  it('категория основного каталога не меняется (примечание), у импортированного - меняется', () => {
     const p = plan([
       ['TST-1', 'Базовый товар', 'Brenta', 'Аккумуляторы', '', 500, '', ''],
       ['IMP-2', 'Импортированный', 'Демобренд', 'Аккумуляторы', '', 300, '', ''],
@@ -120,7 +120,7 @@ describe('план изменений', () => {
     const lines = [['NEW-1', 'Новый', 'Демобренд', 'Фильтры', '', 100, 3, 0], ['TST-1', 'Базовый товар', 'Brenta', 'Фильтры', '', 999, '', '']]
     const p = plan(lines, { addNew: false, updateExisting: false })
     expect(p.creates).toEqual([]); expect(p.updates).toEqual([])
-    expect(p.skipped.map((s) => s.reason)).toEqual(['Новый товар — добавление выключено', 'Товар уже есть — обновление выключено'])
+    expect(p.skipped.map((s) => s.reason)).toEqual(['Новый товар, добавление выключено', 'Товар уже есть, обновление выключено'])
   })
 })
 

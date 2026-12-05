@@ -81,7 +81,7 @@ export function maskVin(v: unknown): string | undefined {
   return /^[A-HJ-NPR-Z0-9]{17}$/.test(s) ? `${s.slice(0, 11)}******` : undefined
 }
 
-/** Имя: тестовое сохраняется как есть, любое другое — только первой буквой. */
+/** Имя: тестовое сохраняется как есть, любое другое - только первой буквой. */
 export function pseudonymizeName(v: unknown): string | undefined {
   if (typeof v !== 'string') return undefined
   const s = v.trim().replace(/\s+/g, ' ')
@@ -169,7 +169,7 @@ export function sanitizeRequest(v: unknown, legacy = false): DemoRequest | null 
   return null
 }
 
-/** Читает данные версий 1 и 2. Повреждённые записи отбрасываются, чужие версии — игнорируются. */
+/** Читает данные версий 1 и 2. Повреждённые записи отбрасываются, чужие версии - игнорируются. */
 export function sanitizeRequests(raw: unknown): RequestsState {
   if (!isObj(raw)) return emptyRequests()
   const legacy = raw.schemaVersion === 1
@@ -200,7 +200,7 @@ export type RequestDraft = (NewOrderInput | NewPartsInput | NewServiceInput) & R
 export type NewRequestInput = RequestDraft & { now: string }
 
 /**
- * Добавляет заявку. Если заявка с таким ключом уже есть — возвращает её (created: false):
+ * Добавляет заявку. Если заявка с таким ключом уже есть - возвращает её (created: false):
  * так повторное нажатие или повторная отправка не создают дубликат.
  */
 export function addRequest(state: RequestsState, input: NewRequestInput): { state: RequestsState; request: DemoRequest; created: boolean } {

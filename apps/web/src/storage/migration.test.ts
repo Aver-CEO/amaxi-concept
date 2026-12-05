@@ -20,7 +20,7 @@ describe('хранилище склада: версия 2', () => {
     expect(s.productEdits[first.productId]).toEqual({ price: 777 })
   })
 
-  it('добавленные товары проверяются; у каждого — строки остатков; история корректировок сохраняет «было/стало»', () => {
+  it('добавленные товары проверяются; у каждого - строки остатков; история корректировок сохраняет «было/стало»', () => {
     const good = { id: 'imp-1-a', article: 'IMP-1', name: 'Товар', brand: 'Демо', category: 'filters', sub: 'oil-filter', price: 100, createdAt: '2026-11-10T10:00:00.000Z', source: 'a.csv' }
     const s = sanitizeState({
       schemaVersion: 2,
@@ -46,7 +46,7 @@ describe('хранилище склада: версия 2', () => {
     expect(s.movements[0]).toMatchObject({ type: 'adjustment', before: 0, after: 4 })
   })
 
-  it('неизвестная версия — начальные данные', () => {
+  it('неизвестная версия - начальные данные', () => {
     expect(sanitizeState({ schemaVersion: 3, stock: [] }).addedProducts).toEqual([])
   })
 })

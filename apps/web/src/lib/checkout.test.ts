@@ -19,7 +19,7 @@ describe('телефон', () => {
 })
 
 describe('проверка формы оформления', () => {
-  it('пустая форма — ошибки во всех обязательных полях', () => {
+  it('пустая форма - ошибки во всех обязательных полях', () => {
     const e = validateCheckout(EMPTY_FORM)
     expect(Object.keys(e).sort()).toEqual(['consent', 'fulfillment', 'name', 'phone'])
   })

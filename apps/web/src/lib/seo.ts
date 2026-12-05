@@ -1,23 +1,23 @@
 /**
  * SEO: метаданные страниц, robots.txt, sitemap и Schema.org.
- * Чистые функции без браузера и import.meta.env — их используют и сайт (apps/web/src/App.tsx),
+ * Чистые функции без браузера и import.meta.env - их используют и сайт (apps/web/src/App.tsx),
  * и сборка (vite.config.ts), и тесты. Конфигурация приходит параметром, см. seo-config.ts.
  *
  * Принципы:
  *  - пока каталог демонстрационный, каталог и карточки товаров закрыты от индексации (noindex) и не попадают в sitemap;
  *  - служебные страницы (/admin, /cart, /checkout, /account) закрыты всегда;
  *  - canonical и абсолютные URL появляются только при заданном домене (VITE_SITE_URL);
- *  - Schema.org — только организация с подтверждёнными контактами, без цен, наличия и отзывов.
+ *  - Schema.org - только организация с подтверждёнными контактами, без цен, наличия и отзывов.
  */
 
 export type SeoConfig = {
-  /** Домен без завершающего слэша, например https://amaxi.ru. Пусто — домен не задан. */
+  /** Домен без завершающего слэша, например https://amaxi.ru. Пусто - домен не задан. */
   siteUrl: string
   /** Разрешена ли индексация вообще. Без домена всегда false. */
   allowIndexing: boolean
-  /** Каталог содержит тестовые товары — не индексировать каталог и карточки. */
+  /** Каталог содержит тестовые товары - не индексировать каталог и карточки. */
   demoCatalog: boolean
-  /** Контакты подтверждены владельцем — можно отдавать их в Schema.org. */
+  /** Контакты подтверждены владельцем - можно отдавать их в Schema.org. */
   contactsConfirmed: boolean
 }
 
@@ -38,7 +38,7 @@ export function makeConfig(env: { siteUrl?: string; allowIndexing?: string; demo
   return {
     siteUrl,
     allowIndexing: env.allowIndexing === 'true' && !!siteUrl,
-    demoCatalog: env.demoCatalog !== 'false', // по умолчанию — демо
+    demoCatalog: env.demoCatalog !== 'false', // по умолчанию - демо
     contactsConfirmed: env.contactsConfirmed === 'true',
   }
 }
@@ -75,7 +75,7 @@ export function buildMeta(route: RouteInfo, path: string, cfg: SeoConfig, contac
   switch (route.kind) {
     case 'home':
       return {
-        title: 'AMAXI — автозапчасти и автосервис в Крымске',
+        title: 'AMAXI: автозапчасти и автосервис в Крымске',
         description: 'Магазин автозапчастей и автосервис AMAXI в Крымске: подбор по артикулу, VIN и автомобилю, расходники, ходовая, автохимия. Запись на ремонт и ТО.',
         robots: indexable(true),
         canonical: abs('/'),
@@ -84,7 +84,7 @@ export function buildMeta(route: RouteInfo, path: string, cfg: SeoConfig, contac
       }
     case 'service':
       return {
-        title: 'Автосервис AMAXI в Крымске — запись на ремонт и ТО',
+        title: 'Автосервис AMAXI в Крымске: запись на ремонт и ТО',
         description: 'Автосервис AMAXI в Крымске: слесарные работы, ТО, автоэлектрика, кондиционеры, кузовной ремонт, стёкла и тонировка. Запись онлайн и по телефону.',
         robots: indexable(true),
         canonical: abs('/service'),
@@ -98,9 +98,9 @@ export function buildMeta(route: RouteInfo, path: string, cfg: SeoConfig, contac
       const canonicalPath = '/catalog' + (q.toString() ? `?${q}` : '')
       const name = route.title ?? 'Каталог автозапчастей'
       return {
-        title: route.title ? `${route.title} — каталог AMAXI` : 'Каталог автозапчастей — AMAXI, Крымск',
+        title: route.title ? `${route.title} | каталог AMAXI` : 'Каталог автозапчастей | AMAXI, Крымск',
         description: clip(`${name} в магазине AMAXI, Крымск: поиск по артикулу и OEM-номеру, фильтры по бренду, цене и наличию. Применимость к автомобилю проверяет специалист.`),
-        // поиск, бренд, цена, сортировка — дубли: не индексируем; демо-каталог — не индексируем вовсе
+        // поиск, бренд, цена, сортировка - дубли: не индексируем; демо-каталог - не индексируем вовсе
         robots: indexable(!cfg.demoCatalog && !route.hasOtherFilters),
         canonical: abs(canonicalPath),
         ogType: 'website',
@@ -109,7 +109,7 @@ export function buildMeta(route: RouteInfo, path: string, cfg: SeoConfig, contac
     }
     case 'product':
       return {
-        title: `${route.name} ${route.brand}, арт. ${route.article} — AMAXI`,
+        title: `${route.name} ${route.brand}, арт. ${route.article} | AMAXI`,
         description: clip(`${route.name} ${route.brand}, артикул ${route.article}${route.categoryTitle ? `, раздел «${route.categoryTitle}»` : ''}. Магазин автозапчастей AMAXI в Крымске. Применимость к вашему автомобилю проверит специалист.`),
         robots: indexable(!cfg.demoCatalog),
         canonical: abs(path),
@@ -117,9 +117,9 @@ export function buildMeta(route: RouteInfo, path: string, cfg: SeoConfig, contac
         jsonLd: [], // без Product/Offer: цены и наличие тестовые
       }
     case 'private':
-      return { title: `${route.title} — AMAXI`, description: 'AMAXI — автозапчасти и автосервис в Крымске.', robots: ROBOTS_NOINDEX, canonical: null, ogType: 'website', jsonLd: [] }
+      return { title: `${route.title} | AMAXI`, description: 'AMAXI: автозапчасти и автосервис в Крымске.', robots: ROBOTS_NOINDEX, canonical: null, ogType: 'website', jsonLd: [] }
     case 'notFound':
-      return { title: 'Страница не найдена — AMAXI', description: 'Такой страницы нет. Перейдите в каталог или на главную AMAXI.', robots: ROBOTS_NOINDEX, canonical: null, ogType: 'website', jsonLd: [] }
+      return { title: 'Страница не найдена | AMAXI', description: 'Такой страницы нет. Перейдите в каталог или на главную AMAXI.', robots: ROBOTS_NOINDEX, canonical: null, ogType: 'website', jsonLd: [] }
   }
 }
 
@@ -167,7 +167,7 @@ export function robotsTxt(cfg: SeoConfig): string {
   return lines.join('\n')
 }
 
-/** Индексируемые страницы. Каталог и товары — только когда данные настоящие. */
+/** Индексируемые страницы. Каталог и товары - только когда данные настоящие. */
 export function sitemapPaths(cfg: SeoConfig, catalogPaths: string[] = []): string[] {
   if (!cfg.allowIndexing) return []
   return ['/', '/service', ...(cfg.demoCatalog ? [] : ['/catalog', ...catalogPaths])]

@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   readonly VITE_ALLOW_INDEXING?: string
   readonly VITE_DEMO_CATALOG?: string
   readonly VITE_CONTACTS_CONFIRMED?: string
+  /** api - каталог с сервера (apps/api); иначе - демо-каталог в браузере (src/catalog/mode.ts). */
+  readonly VITE_CATALOG?: string
 }
 
 interface ImportMeta {

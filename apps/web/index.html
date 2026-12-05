@@ -3,22 +3,23 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AMAXI — автозапчасти и автосервис в Крымске</title>
+    <title>AMAXI: автозапчасти и автосервис в Крымске</title>
     <meta name="description" content="Магазин автозапчастей и автосервис AMAXI в Крымске: подбор по артикулу, VIN и автомобилю, расходники, ходовая, автохимия. Запись на ремонт и ТО." />
-    <!-- Подставляется при сборке из конфигурации SEO (vite.config.ts). Пока сайт демонстрационный — noindex. -->
+    <!-- Подставляется при сборке из конфигурации SEO (vite.config.ts). Пока сайт демонстрационный - noindex. -->
     <meta name="robots" content="%AMAXI_ROBOTS%" />
     <meta name="theme-color" content="#1b1e23" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/hero/bmw-studio-start-compact.webp" type="image/webp" fetchpriority="high" media="(width < 1024px) and (prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="/hero/bmw-studio-start-wide.webp" type="image/webp" fetchpriority="high" media="(width >= 1024px) and (prefers-reduced-motion: no-preference)" />
+    <link rel="preload" as="image" href="/hero/bmw-studio-end-compact.webp" type="image/webp" fetchpriority="high" media="(width < 1024px) and (prefers-reduced-motion: reduce)" />
+    <link rel="preload" as="image" href="/hero/bmw-studio-end-wide.webp" type="image/webp" fetchpriority="high" media="(width >= 1024px) and (prefers-reduced-motion: reduce)" />
   </head>
   <body>
     <div id="root"></div>
     <noscript>
-      <h1>AMAXI — автозапчасти и автосервис в Крымске</h1>
+      <h1>AMAXI: автозапчасти и автосервис в Крымске</h1>
       <p>Для работы каталога и поиска включите JavaScript.</p>
-      <p>Адрес: г. Крымск, ул. Луначарского, 255. Ежедневно, 09:00–19:00.</p>
+      <p>Адрес: г. Крымск, ул. Луначарского, 255. Ежедневно, 09:00-19:00.</p>
       <p>Магазин: <a href="tel:+79881555552">+7 (988) 155-55-52</a>. Запись в автосервис: <a href="tel:+79284399255">+7 (928) 439-92-55</a>.</p>
       <p><a href="/catalog">Каталог</a> · <a href="/service">Автосервис</a></p>
     </noscript>

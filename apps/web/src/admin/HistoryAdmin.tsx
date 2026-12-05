@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Search } from 'lucide-react'
+import { IconSearch } from '../components/icons'
 import { getProducts, useInventory } from '../lib/store'
 import { matchesQuery } from '../lib/catalog'
 import { MAX_HISTORY } from '@amaxi/domain'
@@ -27,7 +27,7 @@ export default function HistoryAdmin() {
         <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Тип операции" className={field}>
           <option value="">Все типы</option>{types.map((t) => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
         </select>
-        <div className="relative"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Фильтр по товару" placeholder="Товар: артикул или название" className={`${field} pl-9`} /></div>
+        <div className="relative"><IconSearch size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Фильтр по товару" placeholder="Товар: артикул или название" className={`${field} pl-9`} /></div>
       </div>
 
       <div className={`${panel} overflow-x-auto`}>
@@ -50,7 +50,7 @@ export default function HistoryAdmin() {
                       ? <span title="Остаток до → после корректировки">{m.after > m.before ? '+' : '−'}{m.quantity}<span className="block text-xs font-normal text-ink-600">{m.before} → {m.after}</span></span>
                       : m.quantity}
                   </td>
-                  <td className="px-3 py-2 text-ink-600">{[m.reason, m.comment].filter(Boolean).join(' — ') || '—'}</td>
+                  <td className="px-3 py-2 text-ink-600">{[m.reason, m.comment].filter(Boolean).join('. ') || 'нет'}</td>
                 </tr>
               )
             })}

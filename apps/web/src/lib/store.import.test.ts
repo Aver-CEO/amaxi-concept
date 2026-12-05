@@ -29,7 +29,7 @@ const makePlan = (lines: (string | number)[][]) => {
 }
 
 describe('применение импорта', () => {
-  it('добавляет товары в общий каталог, остатки — корректировками в историю, сохраняет', () => {
+  it('добавляет товары в общий каталог, остатки - корректировками в историю, сохраняет', () => {
     const base = store.getProducts()[0]
     const plan = makePlan([
       ['NEW-100', 'Новый фильтр', 'Демобренд', 'Фильтры', 'Масляные', 450, 5, 12],
@@ -70,7 +70,7 @@ describe('применение импорта', () => {
     expect(JSON.stringify(store.inventoryStore.getState())).toBe(before)
   })
 
-  it('если браузер не сохранил — состояние в памяти не меняется', () => {
+  it('если браузер не сохранил - состояние в памяти не меняется', () => {
     const before = store.inventoryStore.getState()
     failSave = true
     const res = store.inventoryStore.applyImport(makePlan([['NEW-100', 'Новый фильтр', 'Демобренд', 'Фильтры', '', 450, 5, 3]]), 'test.csv')

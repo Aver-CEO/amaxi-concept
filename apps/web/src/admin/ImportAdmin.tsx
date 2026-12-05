@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type DragEvent, type ReactNode } from 'react'
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, Download, FileSpreadsheet, Info, Loader2, Upload } from 'lucide-react'
+import { IconAlert, IconSpinner } from '../components/icons'
 import { CATALOG_CATEGORIES } from '../data/products'
 import { getProducts, inventoryStore, isImported, useInventory, type ImportResult } from '../lib/store'
 import { Link } from '../lib/route'
@@ -28,7 +28,7 @@ function Stepper({ step }: { step: number }) {
       {STEPS.map((s, i) => (
         <li key={s} className="flex items-center gap-2" aria-current={i === step ? 'step' : undefined}>
           {i > 0 && <span className={`h-px w-4 sm:w-8 ${i <= step ? 'bg-ink-950' : 'bg-paper-200'}`} aria-hidden />}
-          <span className={`grid size-6 place-items-center rounded-full text-xs font-bold ${i === step ? 'bg-amaxi-400 text-ink-950' : i < step ? 'bg-ink-950 text-white' : 'bg-paper-200 text-ink-600'}`}>{i + 1}</span>
+          <span className={`grid size-6 place-items-center text-xs font-bold ${i === step ? 'bg-amaxi-400 text-ink-950' : i < step ? 'bg-ink-950 text-white' : 'bg-paper-200 text-ink-600'}`}>{i + 1}</span>
           <span className={i === step ? 'font-bold' : i < step ? 'font-semibold' : 'text-ink-600'}>{s}</span>
         </li>
       ))}
@@ -94,7 +94,7 @@ export default function ImportAdmin() {
     try {
       if (file.size > LIMITS.fileBytes) throw new ImportError(`Файл больше ${LIMITS.fileBytes / 1024 / 1024} МБ. Уменьшите его или разделите на части.`)
       const t = await readTable(file.name, new Uint8Array(await file.arrayBuffer()))
-      if (t.rows.length < 2) throw new ImportError('В файле нет строк с товарами — только одна строка.')
+      if (t.rows.length < 2) throw new ImportError('В файле нет строк с товарами: только одна строка.')
       setTable(t); setFileInfo({ name: file.name, size: file.size })
       setHasHeader(true)
       setMapping(guessMapping(t.rows[0].cells.map((c) => c.text)))
@@ -127,29 +127,29 @@ export default function ImportAdmin() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div>
             <label onDragOver={(e) => { e.preventDefault(); setDrag(true) }} onDragLeave={() => setDrag(false)} onDrop={onDrop}
-              className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed p-6 text-center transition-colors ${drag ? 'border-ink-950 bg-amaxi-50' : 'border-paper-200 bg-paper-0 hover:border-ink-400'}`}>
-              {loading ? <Loader2 size={32} className="animate-spin" /> : <Upload size={32} />}
+              className={`flex min-h-56 cursor-pointer flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed p-6 text-center transition-colors ${drag ? 'border-ink-950 bg-amaxi-50' : 'border-paper-200 bg-paper-0 hover:border-ink-400'}`}>
+              {loading && <IconSpinner size={32} className="animate-spin" />}
               <span className="text-base font-bold">{loading ? 'Читаем файл…' : 'Перетащите файл сюда или выберите на компьютере'}</span>
               <span className="text-sm text-ink-600">CSV или Excel (.xlsx), до {LIMITS.fileBytes / 1024 / 1024} МБ и {fmt(LIMITS.rows)} строк</span>
-              <span className={`${btnPrimary} mt-1`}><FileSpreadsheet size={16} /> Выбрать файл</span>
+              <span className={`${btnPrimary} mt-1`}>Выбрать файл</span>
               <input ref={inputRef} type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="sr-only"
                 onChange={(e) => void onFile(e.target.files?.[0])} data-testid="import-file" disabled={loading} />
             </label>
-            {error && <p role="alert" className="mt-3 flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><AlertTriangle size={17} className="mt-0.5 shrink-0" /> {error}</p>}
+            {error && <p role="alert" className="mt-3 flex gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800"><IconAlert size={17} className="mt-0.5 shrink-0" /> {error}</p>}
           </div>
           <aside className={`${panel} space-y-3 p-4 text-sm`}>
             <p className="font-bold">Как подготовить файл</p>
             <ul className="list-disc space-y-1.5 pl-5 text-ink-600">
-              <li>Первая строка — названия колонок.</li>
+              <li>В первой строке названия колонок.</li>
               <li>Обязательно: артикул, название, бренд, категория, цена.</li>
-              <li>Товар узнаётся по паре «артикул + бренд». Если такой уже есть — он обновится.</li>
-              <li>Пустая ячейка остатка — остаток не меняется.</li>
+              <li>Товар узнаётся по паре «артикул + бренд». Если такой уже есть, он обновится.</li>
+              <li>Если ячейка остатка пустая, остаток не меняется.</li>
               <li>Формулы не поддерживаются: вставьте значения.</li>
             </ul>
             <button type="button" onClick={() => download('amaxi-import-primer.csv', toCsv(SAMPLE_ROWS))} className={`${btnGhost} w-full`} data-testid="import-sample">
-              <Download size={15} /> Скачать пример CSV
+              Скачать пример CSV
             </button>
-            <p className="flex gap-2 text-xs text-ink-600"><Info size={14} className="mt-0.5 shrink-0" /> Файл никуда не отправляется. Демо: данные сохраняются только в этом браузере.</p>
+            <p className="flex gap-2 text-xs text-ink-600">Файл никуда не отправляется. Демо: данные сохраняются только в этом браузере.</p>
           </aside>
         </div>
       )}
@@ -158,10 +158,10 @@ export default function ImportAdmin() {
       {step === 1 && table && mapping && (
         <div className="space-y-4">
           <div className={`${panel} flex flex-wrap items-center justify-between gap-3 p-3 text-sm`}>
-            <span className="flex items-center gap-2"><FileSpreadsheet size={17} /> <b>{fileInfo?.name}</b> <span className="text-ink-600">— строк: {fmt(dataRows.length)}, колонок: {width}</span></span>
+            <span className="flex items-center gap-2"><b>{fileInfo?.name}</b> <span className="text-ink-600">строк: <span className="num">{fmt(dataRows.length)}</span>, колонок: <span className="num">{width}</span></span></span>
             <label className="flex cursor-pointer items-center gap-2">
               <input type="checkbox" checked={hasHeader} onChange={(e) => { setHasHeader(e.target.checked); if (e.target.checked) setMapping(guessMapping(table.rows[0].cells.map((c) => c.text))) }} className="size-4 accent-ink-950" />
-              Первая строка — заголовки
+              В первой строке заголовки
             </label>
           </div>
 
@@ -173,7 +173,7 @@ export default function ImportAdmin() {
                 <div key={f.key}>
                   <label htmlFor={`map-${f.key}`} className="mb-1 block text-sm font-semibold">{f.label}{f.required && <span className="text-red-600"> *</span>}</label>
                   <select id={`map-${f.key}`} value={mapping[f.key] ?? ''} onChange={(e) => setField(f.key, e.target.value)} className={field} data-testid={`map-${f.key}`}>
-                    <option value="">{f.required ? '— выберите колонку —' : '— не загружать —'}</option>
+                    <option value="">{f.required ? 'Выберите колонку' : 'Не загружать'}</option>
                     {header.map((h, i) => <option key={i} value={i}>{colName(i)}: {h.slice(0, 40)}</option>)}
                   </select>
                   <p className="mt-1 text-xs text-ink-600">{f.hint}</p>
@@ -208,8 +208,8 @@ export default function ImportAdmin() {
           </Section>
 
           <div className="flex justify-between gap-3">
-            <button type="button" onClick={reset} className={btnGhost}><ArrowLeft size={15} /> Другой файл</button>
-            <button type="button" onClick={() => setStep(2)} disabled={problems.length > 0} className={btnPrimary} data-testid="import-next-map">Проверить данные <ArrowRight size={15} /></button>
+            <button type="button" onClick={reset} className={btnGhost}>Другой файл</button>
+            <button type="button" onClick={() => setStep(2)} disabled={problems.length > 0} className={btnPrimary} data-testid="import-next-map">Проверить данные </button>
           </div>
         </div>
       )}
@@ -243,14 +243,14 @@ export default function ImportAdmin() {
                   {checked.issues.slice(0, MAX_SHOWN).map((i, k) => (
                     <tr key={k} className="border-t border-paper-200">
                       <td className="num px-3 py-2 font-semibold">{i.line}</td><td className="px-3 py-2">{i.field}</td>
-                      <td className="px-3 py-2 text-red-700">{i.message}</td><td className="max-w-[220px] truncate px-3 py-2 font-mono text-xs">{i.value || '—'}</td>
+                      <td className="px-3 py-2 text-red-700">{i.message}</td><td className="max-w-[220px] truncate px-3 py-2 text-xs">{i.value || 'пусто'}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-paper-200 p-3 text-xs text-ink-600">
                 <span>{checked.issues.length > MAX_SHOWN ? `Показаны первые ${MAX_SHOWN}.` : 'Исправьте файл и загрузите его снова или пропустите эти строки.'}</span>
-                <button type="button" className={btnGhost} onClick={() => download('amaxi-import-oshibki.csv', toCsv([['Строка', 'Поле', 'Ошибка', 'Значение'], ...checked.issues.map((i) => [i.line, i.field, i.message, i.value])]))}><Download size={14} /> Скачать список ошибок</button>
+                <button type="button" className={btnGhost} onClick={() => download('amaxi-import-oshibki.csv', toCsv([['Строка', 'Поле', 'Ошибка', 'Значение'], ...checked.issues.map((i) => [i.line, i.field, i.message, i.value])]))}>Скачать список ошибок</button>
               </div>
             </Section>
           )}
@@ -261,12 +261,12 @@ export default function ImportAdmin() {
             </Section>
           )}
 
-          {blockedByErrors && <p role="alert" className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm"><AlertTriangle size={17} className="mt-0.5 shrink-0 text-amber-700" /> В файле есть ошибки. Исправьте их или отметьте «Пропустить строки с ошибками».</p>}
-          {!blockedByErrors && planIsEmpty(plan) && <p className="flex gap-2 rounded-lg border border-paper-200 bg-paper-0 p-3 text-sm"><Info size={17} className="mt-0.5 shrink-0" /> Изменений нет: каталог уже совпадает с файлом.</p>}
+          {blockedByErrors && <p role="alert" className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm"><IconAlert size={17} className="mt-0.5 shrink-0 text-amber-700" /> В файле есть ошибки. Исправьте их или отметьте «Пропустить строки с ошибками».</p>}
+          {!blockedByErrors && planIsEmpty(plan) && <p className="flex gap-2 rounded-lg border border-paper-200 bg-paper-0 p-3 text-sm">Изменений нет: каталог уже совпадает с файлом.</p>}
 
           <div className="flex justify-between gap-3">
-            <button type="button" onClick={() => setStep(1)} className={btnGhost}><ArrowLeft size={15} /> К сопоставлению</button>
-            <button type="button" onClick={() => setStep(3)} disabled={blockedByErrors || planIsEmpty(plan)} className={btnPrimary} data-testid="import-next-check">Посмотреть изменения <ArrowRight size={15} /></button>
+            <button type="button" onClick={() => setStep(1)} className={btnGhost}>К сопоставлению</button>
+            <button type="button" onClick={() => setStep(3)} disabled={blockedByErrors || planIsEmpty(plan)} className={btnPrimary} data-testid="import-next-check">Посмотреть изменения </button>
           </div>
         </div>
       )}
@@ -274,7 +274,7 @@ export default function ImportAdmin() {
       {/* 4. Подтвердить */}
       {step === 3 && plan && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-amaxi-400 bg-amaxi-50 p-4 text-sm" data-testid="import-summary">
+          <div className="rounded-card border border-amaxi-400 bg-amaxi-50 p-4 text-sm" data-testid="import-summary">
             <p className="font-bold">Проверьте изменения перед применением</p>
             <p className="mt-1">
               Будет добавлено товаров: <b className="num">{plan.creates.length}</b>, изменено карточек: <b className="num">{plan.updates.length}</b>, корректировок остатков: <b className="num">{plan.stockChanges.length}</b>.
@@ -316,12 +316,12 @@ export default function ImportAdmin() {
             </Section>
           )}
 
-          {plan.notes.length > 0 && <ul className="space-y-1 text-xs text-ink-600">{plan.notes.map((n) => <li key={n.line} className="flex gap-1.5"><Info size={13} className="mt-0.5 shrink-0" /> Строка {n.line}: {n.message}</li>)}</ul>}
+          {plan.notes.length > 0 && <ul className="space-y-1 text-xs text-ink-600">{plan.notes.map((n) => <li key={n.line} className="flex gap-1.5">Строка {n.line}: {n.message}</li>)}</ul>}
 
           <div className="flex justify-between gap-3">
-            <button type="button" onClick={() => setStep(2)} className={btnGhost}><ArrowLeft size={15} /> Назад</button>
+            <button type="button" onClick={() => setStep(2)} className={btnGhost}>Назад</button>
             <button type="button" onClick={apply} disabled={applying} className={`${btnPrimary} h-11 px-6`} data-testid="import-apply">
-              {applying ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} Применить импорт
+              {applying && <IconSpinner size={16} className="animate-spin" />} Применить импорт
             </button>
           </div>
         </div>
@@ -332,8 +332,7 @@ export default function ImportAdmin() {
         <div className={`${panel} p-6 text-center`} data-testid="import-result">
           {result.ok ? (
             <>
-              <CheckCircle2 size={40} className="mx-auto text-emerald-700" />
-              <p className="mt-3 text-lg font-bold">Импорт выполнен</p>
+              <p className="text-lg font-bold">Импорт выполнен</p>
               <p className="mt-1 text-sm text-ink-600">Добавлено товаров: <b className="num">{result.created}</b>. Изменено карточек: <b className="num">{result.updated}</b>. Корректировок остатков: <b className="num">{result.adjustments}</b>.</p>
               <div className="mt-5 flex flex-wrap justify-center gap-2">
                 <Link href="/catalog" className={btnGhost}>Открыть каталог</Link>
@@ -344,11 +343,10 @@ export default function ImportAdmin() {
             </>
           ) : (
             <>
-              <AlertTriangle size={40} className="mx-auto text-red-700" />
-              <p className="mt-3 text-lg font-bold">Импорт не применён</p>
+              <p className="text-lg font-bold text-red-800">Импорт не применён</p>
               <p className="mt-1 text-sm text-red-800">{result.error}</p>
               <p className="mt-1 text-sm text-ink-600">Каталог и остатки не изменились.</p>
-              <button type="button" onClick={() => setStep(2)} className={`${btnGhost} mt-5`}><ArrowLeft size={15} /> Вернуться к проверке</button>
+              <button type="button" onClick={() => setStep(2)} className={`${btnGhost} mt-5`}>Вернуться к проверке</button>
             </>
           )}
         </div>

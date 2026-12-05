@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
 import { useInventory } from './store'
-import { availableQty, getProduct } from './catalog'
+import { availableQty, getProduct, productState } from './catalog'
+import { useRemoteVersion } from '../catalog/remote'
 
 /**
- * Корзина демо-магазина. Хранит только пары «товар — количество» в localStorage.
+ * Корзина демо-магазина. Хранит только пары «товар - количество» в localStorage.
  * Корзина НЕ резервирует товар и НЕ меняет остатки.
+ * В режиме серверного каталога товары догружаются по id: пока товар загружается, строка сохраняется
+ * без изменений; удаляется только товар, которого нет в каталоге.
  */
 export type CartLine = { productId: string; qty: number }
 
@@ -16,16 +19,24 @@ const clamp = (productId: string, qty: number) => {
   return Math.max(0, Math.min(n, max))
 }
 
+/** Верхняя граница количества, пока остаток товара ещё не известен (защита от мусора в хранилище). */
+const MAX_UNKNOWN_QTY = 999
+
 function sanitize(raw: unknown): CartLine[] {
   if (!Array.isArray(raw)) return []
   const merged = new Map<string, number>()
   for (const l of raw) {
     if (!l || typeof l !== 'object') continue
     const { productId, qty } = l as Partial<CartLine>
-    if (typeof productId !== 'string' || typeof qty !== 'number' || !getProduct(productId)) continue
+    if (typeof productId !== 'string' || typeof qty !== 'number' || productState(productId) === 'missing') continue
     merged.set(productId, (merged.get(productId) ?? 0) + qty)
   }
-  return [...merged].map(([productId, qty]) => ({ productId, qty: clamp(productId, qty) })).filter((l) => l.qty > 0)
+  return [...merged]
+    .map(([productId, qty]) => ({
+      productId,
+      qty: productState(productId) === 'ready' ? clamp(productId, qty) : Math.max(0, Math.min(Number.isFinite(qty) ? Math.floor(qty) : 0, MAX_UNKNOWN_QTY)),
+    }))
+    .filter((l) => l.qty > 0)
 }
 
 function load(): CartLine[] {
@@ -54,9 +65,9 @@ function reducer(state: CartState, a: Action): CartState {
     const changed = state.lines.filter((l) => (byId.get(l.productId) ?? 0) !== l.qty)
     if (!changed.length) return state
     const notice = 'Количество в корзине изменено по текущим остаткам: ' + changed.map((l) => {
-      const name = getProduct(l.productId)?.name ?? l.productId
+      const name = getProduct(l.productId)?.name ?? 'товар, которого больше нет в каталоге'
       const now = byId.get(l.productId) ?? 0
-      return name + (now === 0 ? ' — нет в наличии, удалён из корзины' : ` — было ${l.qty}, стало ${now}`)
+      return name + (now === 0 ? ': нет в наличии, удалён из корзины' : `: было ${l.qty}, стало ${now}`)
     }).join('; ')
     return { lines: fixed, notice }
   }
@@ -95,6 +106,8 @@ type CartCtx = {
   clear: () => void
   notice: string | null
   dismissNotice: () => void
+  /** Часть товаров корзины ещё загружается с сервера (сумма и состав пока неполные). */
+  pending: boolean
 }
 
 const Ctx = createContext<CartCtx | null>(null)
@@ -102,9 +115,11 @@ const Ctx = createContext<CartCtx | null>(null)
 export function CartProvider({ children }: { children: ReactNode }) {
   const [{ lines, notice }, dispatch] = useReducer(reducer, undefined, (): CartState => ({ lines: load(), notice: null }))
   const inv = useInventory()
+  const remote = useRemoteVersion()
 
-  // Остатки могли измениться (в админке или другой вкладке): приводим корзину к доступному количеству.
-  useEffect(() => { dispatch({ type: 'sync' }) }, [inv])
+  // Остатки могли измениться (в админке, другой вкладке или на сервере) или товары догрузились:
+  // приводим корзину к доступному количеству.
+  useEffect(() => { dispatch({ type: 'sync' }) }, [inv, remote])
 
   useEffect(() => {
     try { window.localStorage.setItem(KEY, JSON.stringify(lines)) } catch { /* хранилище недоступно */ }
@@ -121,13 +136,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const remove = useCallback((id: string) => dispatch({ type: 'remove', productId: id }), [])
   const clear = useCallback(() => dispatch({ type: 'clear' }), [])
 
+  // считаются на каждой отрисовке: цены и товары могут прийти с сервера или измениться в админке без смены строк корзины
+  const total = lines.reduce((s, l) => s + l.qty * (getProduct(l.productId)?.price ?? 0), 0)
+  const pending = lines.some((l) => productState(l.productId) === 'pending')
+
   const value = useMemo<CartCtx>(() => ({
     lines,
     count: lines.reduce((n, l) => n + l.qty, 0),
-    total: lines.reduce((s, l) => s + l.qty * (getProduct(l.productId)?.price ?? 0), 0),
+    total,
     qtyOf: (id) => lines.find((l) => l.productId === id)?.qty ?? 0,
     add, setQty, remove, clear, notice, dismissNotice: () => dispatch({ type: 'dismiss' }),
-  }), [lines, add, setQty, remove, clear, notice])
+    pending,
+  }), [lines, total, pending, add, setQty, remove, clear, notice])
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

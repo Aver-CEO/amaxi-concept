@@ -38,7 +38,7 @@ export function runSearch(raw: string, mode: SearchMode): SearchOutcome {
     return {
       status: 'invalid',
       message:
-        'Не похоже на артикул или VIN. VIN — 17 символов без букв I, O, Q; артикул — 4–25 символов (буквы, цифры, дефис).',
+        'Не похоже на артикул или VIN. VIN: 17 символов без букв I, O, Q; артикул: 4-25 символов (буквы, цифры, дефис).',
     }
   if (mode === 'abcp')
     return {

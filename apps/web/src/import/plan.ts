@@ -1,7 +1,7 @@
 /**
  * Импорт каталога: сопоставление колонок, проверка строк, план изменений.
- * Чистые функции: на вход — таблица и текущий каталог, на выход — план. Ничего не сохраняют.
- * Применение плана — inventoryStore.applyImport (lib/store.ts), остатки — через корректировки applyBatch.
+ * Чистые функции: на вход - таблица и текущий каталог, на выход - план. Ничего не сохраняют.
+ * Применение плана - inventoryStore.applyImport (lib/store.ts), остатки - через корректировки applyBatch.
  */
 import { normalizeCode, type LocationId, type StockLevel } from '@amaxi/domain'
 import type { CatalogCategory } from '@amaxi/demo-data'
@@ -17,11 +17,11 @@ export const FIELDS: { key: FieldKey; label: string; required: boolean; hint: st
   { key: 'category', label: 'Категория', required: true, hint: 'как в каталоге: «Фильтры», «Аккумуляторы»…', aliases: ['категория', 'category', 'раздел', 'группа'] },
   { key: 'sub', label: 'Подкатегория', required: false, hint: 'необязательно', aliases: ['подкатегория', 'подраздел', 'subcategory', 'подгруппа'] },
   { key: 'price', label: 'Цена, ₽', required: true, hint: 'целое число рублей', aliases: ['цена', 'price', 'стоимость', 'цена руб', 'цена, ₽', 'цена, руб', 'розница'] },
-  { key: 'store', label: 'Остаток в магазине', required: false, hint: 'целое число от 0; пусто — не менять', aliases: ['остаток в магазине', 'магазин', 'остаток магазин', 'store', 'в магазине'] },
-  { key: 'warehouse', label: 'Остаток на складе', required: false, hint: 'целое число от 0; пусто — не менять', aliases: ['остаток на складе', 'склад', 'остаток склад', 'warehouse', 'на складе'] },
+  { key: 'store', label: 'Остаток в магазине', required: false, hint: 'целое число от 0; если пусто, не менять', aliases: ['остаток в магазине', 'магазин', 'остаток магазин', 'store', 'в магазине'] },
+  { key: 'warehouse', label: 'Остаток на складе', required: false, hint: 'целое число от 0; если пусто, не менять', aliases: ['остаток на складе', 'склад', 'остаток склад', 'warehouse', 'на складе'] },
 ]
 
-/** Номер колонки файла для каждого поля; null — поле не загружается. */
+/** Номер колонки файла для каждого поля; null - поле не загружается. */
 export type Mapping = Record<FieldKey, number | null>
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9]+/g, ' ').trim()
@@ -66,13 +66,13 @@ export const productKey = (article: string, brand: string) =>
   `${normalizeCode(article)}|${brand.toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, ' ').trim()}`
 
 const ARTICLE_RE = /^[A-Z0-9][A-Z0-9\-./]{1,39}$/
-// Похоже на формулу Excel/LibreOffice — такие значения не принимаем (защита от CSV-инъекций при последующей выгрузке).
+// Похоже на формулу Excel/LibreOffice - такие значения не принимаем (защита от CSV-инъекций при последующей выгрузке).
 const FORMULA_LIKE = /^[=+@\t\r]/
 
 // eslint-disable-next-line no-control-regex -- удаляем управляющие символы из ячеек
 const cleanText = (s: string) => s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').replace(/\s+/g, ' ').trim()
 
-/** Число из ячейки: пробелы-разделители тысяч, запятая или точка, «₽»/«руб.» в конце. null — не число. */
+/** Число из ячейки: пробелы-разделители тысяч, запятая или точка, «₽»/«руб.» в конце. null - не число. */
 export function parseNumber(raw: string): number | null {
   const s = raw.replace(/[\s\u00A0\u202F]/g, '').replace(/(₽|руб\.?|р\.)$/i, '').replace(',', '.')
   if (!/^-?\d+(\.\d+)?$/.test(s)) return null
@@ -99,7 +99,7 @@ export function validateRows(rows: Row[], m: Mapping, categories: CatalogCategor
       if (c.formula) { add(label, 'В ячейке формула. Вставьте значения вместо формул', c.text); return null }
       if (c.text.length > LIMITS.cellChars) { add(label, `Слишком длинное значение (больше ${LIMITS.cellChars} символов)`, c.text); return null }
       const v = cleanText(c.text)
-      if (FORMULA_LIKE.test(v)) { add(label, 'Значение начинается с =, + или @ — похоже на формулу', v); return null }
+      if (FORMULA_LIKE.test(v)) { add(label, 'Значение начинается с =, + или @ и похоже на формулу', v); return null }
       return v
     }
 
@@ -133,7 +133,7 @@ export function validateRows(rows: Row[], m: Mapping, categories: CatalogCategor
       const n = parseNumber(priceRaw)
       if (n === null) add('Цена', 'Неверный формат числа', priceRaw)
       else if (n < 0) add('Цена', 'Цена не может быть отрицательной', priceRaw)
-      else if (!Number.isInteger(n)) add('Цена', 'Цена — целое число рублей, без копеек', priceRaw)
+      else if (!Number.isInteger(n)) add('Цена', 'Цена: целое число рублей, без копеек', priceRaw)
       else if (n > 10_000_000) add('Цена', 'Цена больше 10 000 000 ₽', priceRaw)
       else price = n
     }
@@ -141,11 +141,11 @@ export function validateRows(rows: Row[], m: Mapping, categories: CatalogCategor
     const stock: Partial<Record<LocationId, number>> = {}
     for (const [k, label] of [['store', 'Остаток в магазине'], ['warehouse', 'Остаток на складе']] as const) {
       const v = text(k, label)
-      if (v === null || v === '') continue // колонка не выбрана или ячейка пустая — остаток не меняется
+      if (v === null || v === '') continue // колонка не выбрана или ячейка пустая - остаток не меняется
       const n = parseNumber(v)
       if (n === null) add(label, 'Неверный формат числа', v)
       else if (n < 0) add(label, 'Отрицательный остаток', v)
-      else if (!Number.isInteger(n)) add(label, 'Остаток — целое число', v)
+      else if (!Number.isInteger(n)) add(label, 'Остаток: целое число', v)
       else if (n > 1_000_000) add(label, 'Остаток больше 1 000 000', v)
       else stock[k] = n
     }
@@ -154,7 +154,7 @@ export function validateRows(rows: Row[], m: Mapping, categories: CatalogCategor
     candidates.push({ line: row.line, key: productKey(article, brand), article, name, brand, category: cat!.slug, sub, price, stock })
   }
 
-  // дубликаты ключа внутри файла: все такие строки — ошибочные, чтобы ни одна не перезаписала другую молча
+  // дубликаты ключа внутри файла: все такие строки - ошибочные, чтобы ни одна не перезаписала другую молча
   const byKey = new Map<string, number[]>()
   for (const r of candidates) byKey.set(r.key, [...(byKey.get(r.key) ?? []), r.line])
   const valid: CleanRow[] = []
@@ -199,13 +199,13 @@ export function buildPlan(
   const byKey = new Map(catalog.map((p) => [productKey(p.article, p.brand), p]))
   const level = (id: string, loc: LocationId) => stock.find((s) => s.productId === id && s.locationId === loc) ?? { onHand: 0, reserved: 0 }
   const catTitle = (slug: string) => categories.find((c) => c.slug === slug)?.title ?? slug
-  const subTitle = (cat: string, sub: string) => categories.find((c) => c.slug === cat)?.subs.find((s) => s.slug === sub)?.title ?? '—'
+  const subTitle = (cat: string, sub: string) => categories.find((c) => c.slug === cat)?.subs.find((s) => s.slug === sub)?.title ?? 'нет'
   const plan: ImportPlan = { creates: [], updates: [], stockChanges: [], unchanged: 0, skipped: [], notes: [] }
 
   for (const r of rows) {
     const existing = byKey.get(r.key)
     if (!existing) {
-      if (!opts.addNew) { plan.skipped.push({ line: r.line, reason: 'Новый товар — добавление выключено' }); continue }
+      if (!opts.addNew) { plan.skipped.push({ line: r.line, reason: 'Новый товар, добавление выключено' }); continue }
       const id = importedId(r.key)
       plan.creates.push({ ...r, id })
       for (const loc of ['store', 'warehouse'] as const)
@@ -237,7 +237,7 @@ export function buildPlan(
     if (blocked) { plan.skipped.push({ line: r.line, reason: blocked }); continue }
 
     if (!changes.length && !stockChanges.length) { plan.unchanged++; continue }
-    if (!opts.updateExisting) { plan.skipped.push({ line: r.line, reason: 'Товар уже есть — обновление выключено' }); continue }
+    if (!opts.updateExisting) { plan.skipped.push({ line: r.line, reason: 'Товар уже есть, обновление выключено' }); continue }
     if (changes.length) plan.updates.push({ id: existing.id, line: r.line, label: `${existing.article} ${existing.name}`, added: existing.added, changes, patch })
     plan.stockChanges.push(...stockChanges)
   }

@@ -1,14 +1,32 @@
 import { CATALOG_CATEGORIES, type Product } from '../data/products'
 import { getProducts, inventoryStore } from './store'
 import { LOCATIONS, availableOf, totalAvailable, type StockLevel, type InventoryService } from '@amaxi/domain'
+import { isApiCatalog } from '../catalog/mode'
+import { remoteCatalog } from '../catalog/remote'
 
 export const fmtPrice = (n: number) => `${n.toLocaleString('ru-RU')} ₽`
-export const getProduct = (id: string) => getProducts().find((p) => p.id === id)
+
+/**
+ * Товар по id. Режим demo - локальный каталог (тестовые данные + правки админки).
+ * Режим api - кэш серверного каталога: незнакомый id ставится в загрузку, до ответа возвращается undefined
+ * (см. productState, чтобы отличить «загружается» от «нет в каталоге»).
+ */
+export const getProduct = (id: string): Product | undefined => (isApiCatalog ? remoteCatalog.get(id) : getProducts().find((p) => p.id === id))
 export const getCategory = (slug?: string | null) => CATALOG_CATEGORIES.find((c) => c.slug === slug)
 export const getSub = (cat?: string | null, sub?: string | null) => getCategory(cat)?.subs.find((s) => s.slug === sub)
 
-export const stockOf = (id: string): StockLevel[] => inventoryStore.getState().stock.filter((s) => s.productId === id)
-export const availableQty = (id: string) => totalAvailable(stockOf(id))
+/** В режиме api - доступное количество по местам (физический остаток и резерв публично не отдаются). */
+export const stockOf = (id: string): StockLevel[] =>
+  isApiCatalog ? remoteCatalog.levels(id) : inventoryStore.getState().stock.filter((s) => s.productId === id)
+export const availableQty = (id: string) => (isApiCatalog ? remoteCatalog.available(id) : totalAvailable(stockOf(id)))
+
+export type ProductState = 'ready' | 'pending' | 'missing'
+
+/** ready - товар известен; pending - загружается с сервера или сервер временно недоступен; missing - товара нет в каталоге. */
+export function productState(id: string): ProductState {
+  if (getProduct(id)) return 'ready'
+  return isApiCatalog && !remoteCatalog.isMissing(id) ? 'pending' : 'missing'
+}
 
 /**
  * Демонстрационная реализация чтения остатков. Мутаций нет намеренно:
@@ -23,7 +41,7 @@ export { LOCATIONS, availableOf }
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[\s\-_./]+/g, '')
 
-/** Поиск по артикулу, OEM-номеру и названию. Пустая строка — все товары. */
+/** Поиск по артикулу, OEM-номеру и названию. Пустая строка - все товары. */
 export function matchesQuery(p: Product, q: string): boolean {
   const n = norm(q)
   if (!n) return true

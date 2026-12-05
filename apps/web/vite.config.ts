@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -38,20 +39,27 @@ export default defineConfig(({ mode }) => {
     siteUrl: env.VITE_SITE_URL, allowIndexing: env.VITE_ALLOW_INDEXING,
     demoCatalog: env.VITE_DEMO_CATALOG, contactsConfirmed: env.VITE_CONTACTS_CONFIRMED,
   })
+  // Серверный каталог (VITE_CATALOG=api или `vite --mode api`): сайт обращается к /api на своём же адресе,
+  // dev-сервер и `vite preview` передают такие запросы локальному API (apps/api, по умолчанию 127.0.0.1:3001).
+  const apiProxy = { '/api': { target: process.env.AMAXI_API_ORIGIN ?? 'http://127.0.0.1:3001', changeOrigin: false } }
   return {
+    server: { allowedHosts: true, proxy: apiProxy },
+    preview: { proxy: apiProxy },
     plugins: [react(), tailwindcss(), seoFiles(seo)],
     build: {
       // Единственный крупный чанк — three.js (~190 КБ gzip: React Three Fiber использует всё пространство имён THREE).
-      // Он ленивый: загружается только на странице «Автосервис» и только при наличии WebGL.
       chunkSizeWarningLimit: 800,
       rolldownOptions: {
+        input: {
+          main: fileURLToPath(new URL('./index.html', import.meta.url)),
+          bmwPreview: fileURLToPath(new URL('./bmw-preview.html', import.meta.url)),
+        },
         output: {
           // Библиотеки — отдельными чанками: они меняются реже кода сайта и дольше живут в кэше браузера.
           codeSplitting: {
             groups: [
               { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
               { name: 'motion', test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/ },
-              // three.js загружается только на странице автосервиса (динамический import в ServiceHero3D)
               // (только ядро: загрузчик GLB остаётся отдельным чанком и грузится, лишь если задана модель)
               { name: 'three', test: /node_modules[\\/]three[\\/]build[\\/]/ },
             ],

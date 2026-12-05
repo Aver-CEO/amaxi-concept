@@ -5,15 +5,19 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:catalog-api": "vite --mode api",
     "build": "tsc -b && vite build",
+    "build:catalog-api": "tsc -b && vite build --mode api",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@amaxi/demo-data": "*",
     "@amaxi/domain": "*",
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/onest": "^5.3.1",
     "@react-three/fiber": "9.8.2",
-    "lucide-react": "^1.70.0",
+    "gsap": "^3.15.1",
     "motion": "^14.11.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

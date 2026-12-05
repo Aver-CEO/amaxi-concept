@@ -1,14 +1,14 @@
 /**
  * Применение метаданных к <head> в браузере + разбор маршрута для SEO.
- * Конфигурация домена — переменные окружения (docs/SEO.md):
- *   VITE_SITE_URL           https://… — домен сайта; без него canonical и абсолютные URL не выводятся
- *   VITE_ALLOW_INDEXING     true — открыть индексацию (только вместе с VITE_SITE_URL)
- *   VITE_DEMO_CATALOG       false — каталог настоящий, можно индексировать товары (по умолчанию true)
- *   VITE_CONTACTS_CONFIRMED true — контакты подтверждены владельцем, можно отдавать Schema.org
+ * Конфигурация домена - переменные окружения (docs/SEO.md):
+ *   VITE_SITE_URL           https://… - домен сайта; без него canonical и абсолютные URL не выводятся
+ *   VITE_ALLOW_INDEXING     true - открыть индексацию (только вместе с VITE_SITE_URL)
+ *   VITE_DEMO_CATALOG       false - каталог настоящий, можно индексировать товары (по умолчанию true)
+ *   VITE_CONTACTS_CONFIRMED true - контакты подтверждены владельцем, можно отдавать Schema.org
  */
 import { CONTACTS } from '../data/content'
 import { buildMeta, isPrivatePath, makeConfig, SITE_NAME, type PageMeta, type RouteInfo } from './seo'
-import { getCategory, getProduct, getSub, parseQuery } from './catalog'
+import { getCategory, getProduct, getSub, parseQuery, productState } from './catalog'
 import { safeDecode } from './route'
 
 export const seoConfig = makeConfig({
@@ -19,11 +19,13 @@ export const seoConfig = makeConfig({
 })
 
 const PRIVATE_TITLES: Record<string, string> = { '/cart': 'Корзина', '/checkout': 'Оформление заявки', '/account': 'Мои заявки' }
+const LEGAL_TITLES: Record<string, string> = { '/privacy': 'Политика конфиденциальности', '/consent': 'Согласие на обработку персональных данных' }
 
 export function routeInfo(path: string, search: string): RouteInfo {
   if (path === '/') return { kind: 'home' }
   if (path === '/service') return { kind: 'service' }
   if (path.startsWith('/admin')) return { kind: 'private', title: 'Админ-панель (демо)' }
+  if (LEGAL_TITLES[path]) return { kind: 'private', title: LEGAL_TITLES[path] }
   if (isPrivatePath(path)) return { kind: 'private', title: PRIVATE_TITLES[path] ?? SITE_NAME }
   if (path === '/catalog') {
     const f = parseQuery(search)
@@ -34,8 +36,11 @@ export function routeInfo(path: string, search: string): RouteInfo {
     }
   }
   if (path.startsWith('/product/')) {
-    const p = getProduct(safeDecode(path.slice('/product/'.length)))
-    return p ? { kind: 'product', name: p.name, brand: p.brand, article: p.article, categoryTitle: getCategory(p.category)?.title } : { kind: 'notFound' }
+    const id = safeDecode(path.slice('/product/'.length))
+    const p = getProduct(id)
+    if (p) return { kind: 'product', name: p.name, brand: p.brand, article: p.article, categoryTitle: getCategory(p.category)?.title }
+    // серверный каталог: пока карточка загружается, временные метаданные без индексации; после загрузки App применит итоговые
+    return productState(id) === 'pending' ? { kind: 'private', title: SITE_NAME } : { kind: 'notFound' }
   }
   return { kind: 'notFound' }
 }

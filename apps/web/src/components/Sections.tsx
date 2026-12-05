@@ -1,5 +1,5 @@
-import { ArrowRight, MessageCircle, Phone, Search, Headset, UserCheck, MapPin, Clock, CheckCircle2, Wrench, Globe } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { IconClock, IconPhone, IconPin, IconWhatsApp, type IconProps } from './icons'
+import type { ComponentType, ReactNode } from 'react'
 import { motion } from 'motion/react'
 import { revealItem, revealList, revealViewport } from '../lib/motion'
 import { CATEGORIES, STEPS, CONTACTS } from '../data/content'
@@ -7,6 +7,8 @@ import { CATALOG_CATEGORIES } from '../data/products'
 import { getProducts } from '../lib/store'
 import { Link } from '../lib/route'
 import { catalogUrl } from '../lib/catalog'
+import { isApiCatalog } from '../catalog/mode'
+import { countsFromTree, useCategoryTree } from '../catalog/server'
 import { PartArt } from './Parts'
 import { Logo, NAV } from './Header'
 
@@ -24,19 +26,23 @@ export function SectionHead({ title, text, action }: { title: string; text?: str
 }
 
 export function Categories() {
+  // серверный каталог: количество товаров из дерева категорий API (пока не загружено - без числа)
+  const tree = useCategoryTree()
+  const counts = isApiCatalog ? countsFromTree(tree?.data) : null
+  const countOf = (slug: string) => (isApiCatalog ? counts?.[slug] ?? '' : getProducts().filter((p) => p.category === slug).length)
   return (
     <section id="catalog" className="py-16 sm:py-20">
       <div className="container-x">
         <SectionHead title="Категории товаров" text="Расходники, детали ходовой и всё для комплектации автомобиля."
-          action={<Link href="/catalog" className="btn btn-outline h-11 self-start text-sm sm:self-auto">Весь каталог <ArrowRight size={16} /></Link>} />
+          action={<Link href="/catalog" className="btn btn-outline h-11 self-start text-sm sm:self-auto">Весь каталог</Link>} />
         <motion.ul className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" initial="hidden" whileInView="show" viewport={revealViewport} variants={revealList}>
           {CATEGORIES.map(({ title, art, slug }) => {
             const cat = CATALOG_CATEGORIES.find((c) => c.slug === slug)
-            const count = getProducts().filter((p) => p.category === slug).length
+            const count = countOf(slug)
             return (
               <motion.li key={slug} variants={revealItem}>
                 <Link href={catalogUrl({ cat: slug })}
-                  className="lift group flex h-full flex-col overflow-hidden rounded-card border border-paper-200 bg-paper-0 hover:border-ink-400">
+                  className="flex h-full flex-col overflow-hidden rounded-card border border-paper-200 bg-paper-0 transition-colors duration-150 hover:border-ink-950">
                   <span className="art-tile aspect-[16/11]">
                     <PartArt name={art} className="absolute inset-0 m-auto h-[78%] w-[78%]" />
                   </span>
@@ -62,7 +68,7 @@ export function HowToOrder({ onLead }: { onLead: () => void }) {
     <section id="how" className="border-y border-paper-200 bg-paper-0 py-16 sm:py-20">
       <div className="container-x">
         <SectionHead title="Как заказать запчасть" text="От поиска до получения. Условия оплаты и доставки согласуются с магазином."
-          action={<button onClick={onLead} className="btn btn-dark h-11 self-start text-sm sm:self-auto"><Headset size={17} /> Спросить специалиста</button>} />
+          action={<button onClick={onLead} className="btn btn-dark h-11 self-start text-sm sm:self-auto">Спросить специалиста</button>} />
         <ol className="grid gap-x-6 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
           {STEPS.map((s, i) => (
             <li key={s.n} className="relative border-t-2 border-paper-200 pt-5">
@@ -80,28 +86,25 @@ export function HowToOrder({ onLead }: { onLead: () => void }) {
 
 const MAP_HREF = 'https://yandex.ru/maps/?text=' + encodeURIComponent('Крымск, улица Луначарского, 255')
 
-function Row({ icon: Icon, label, value, note, href, external }: { icon: typeof Phone; label: string; value: string; note?: string; href?: string; external?: boolean }) {
+function Row({ icon: Icon, label, value, note, href, external, mono }: { icon?: ComponentType<IconProps>; label: string; value: string; note?: string; href?: string; external?: boolean; mono?: boolean }) {
   const body = (
     <>
-      <span className="grid size-10 shrink-0 place-items-center rounded-field bg-paper-50 text-ink-950 transition-colors group-hover:bg-amaxi-400"><Icon size={18} /></span>
-      <span className="min-w-0">
-        <span className="block text-[13px] text-ink-600">{label}</span>
-        <span className="num block font-semibold">{value}</span>
-        {note && <span className="mt-0.5 block text-[13px] text-ink-600">{note}</span>}
-      </span>
+      <span className="flex items-center gap-1.5 text-[13px] text-ink-600">{Icon && <Icon size={15} />}{label}</span>
+      <span className={`mt-0.5 block font-semibold ${mono ? 'num' : ''}`}>{value}</span>
+      {note && <span className="mt-0.5 block text-[13px] text-ink-600">{note}</span>}
     </>
   )
   return href
-    ? <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer noopener' } : {})} className="group flex items-start gap-3.5 rounded-field p-3 transition-colors hover:bg-paper-50">{body}</a>
-    : <div className="flex items-start gap-3.5 p-3">{body}</div>
+    ? <a href={href} {...(external ? { target: '_blank', rel: 'noreferrer noopener' } : {})} className="block rounded-field p-3 transition-colors duration-150 hover:bg-paper-50">{body}</a>
+    : <div className="p-3">{body}</div>
 }
 
 export function Contacts({ onLead }: { onLead: () => void }) {
   const flow = [
-    { icon: Search, t: 'Вы', s: 'артикул, VIN или фото шильдика' },
-    { icon: MessageCircle, t: 'Канал связи', s: 'сайт, телефон или WhatsApp' },
-    { icon: UserCheck, t: 'Менеджер', s: 'подбор и проверка' },
-    { icon: CheckCircle2, t: 'Ответ', s: 'варианты, цена, срок' },
+    { t: 'Вы', s: 'артикул, VIN или фото шильдика' },
+    { t: 'Канал связи', s: 'сайт, телефон или WhatsApp' },
+    { t: 'Менеджер', s: 'подбор и проверка' },
+    { t: 'Ответ', s: 'варианты, цена, срок' },
   ]
   return (
     <section id="contacts" className="py-16 sm:py-20">
@@ -109,21 +112,21 @@ export function Contacts({ onLead }: { onLead: () => void }) {
         <SectionHead title="Контакты" text="Магазин автозапчастей и автосервис AMAXI в Крымске." />
         <div className="grid gap-4 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
           <div className="grid content-start gap-1 rounded-card border border-paper-200 bg-paper-0 p-2 sm:grid-cols-2 sm:p-3">
-            <Row icon={Phone} label="Магазин запчастей" value={CONTACTS.phoneDisplay} href={CONTACTS.phoneHref} />
-            <Row icon={MessageCircle} label="WhatsApp" value="Написать в WhatsApp" href={CONTACTS.whatsappHref} external />
-            <Row icon={MapPin} label="Адрес" value={CONTACTS.address} note="Открыть на карте" href={MAP_HREF} external />
-            <Row icon={Clock} label="Режим работы" value={CONTACTS.hours} />
-            <Row icon={Wrench} label="Запись в автосервис" value={CONTACTS.servicePhoneDisplay} href={CONTACTS.servicePhoneHref} />
-            <Row icon={Globe} label="Сайт магазина" value={CONTACTS.siteLabel} href={CONTACTS.site} external />
+            <Row icon={IconPhone} label="Магазин запчастей" value={CONTACTS.phoneDisplay} href={CONTACTS.phoneHref} mono />
+            <Row icon={IconWhatsApp} label="WhatsApp" value="Написать в WhatsApp" href={CONTACTS.whatsappHref} external />
+            <Row icon={IconPin} label="Адрес" value={CONTACTS.address} note="Открыть на карте" href={MAP_HREF} external />
+            <Row icon={IconClock} label="Режим работы" value={CONTACTS.hours} />
+            <Row icon={IconPhone} label="Запись в автосервис" value={CONTACTS.servicePhoneDisplay} href={CONTACTS.servicePhoneHref} mono />
+            <Row label="Сайт магазина" value={CONTACTS.siteLabel} href={CONTACTS.site} external />
           </div>
 
           <div className="flex flex-col rounded-card bg-ink-950 p-6 text-white sm:p-7">
             <h3 className="text-lg font-bold">Как проходит обращение</h3>
             <ol className="mt-6 flex-1">
-              {flow.map(({ icon: Icon, t, s }, i) => (
+              {flow.map(({ t, s }, i) => (
                 <li key={t} className="relative flex gap-4 pb-5 last:pb-0">
                   {i < flow.length - 1 && <span className="absolute left-[17px] top-10 h-[calc(100%-2.25rem)] w-px bg-ink-800" aria-hidden />}
-                  <span className={`grid size-9 shrink-0 place-items-center rounded-full ${i === 0 ? 'bg-amaxi-400 text-ink-950' : 'border border-ink-800 text-ink-400'}`}><Icon size={16} /></span>
+                  <span className={`grid size-9 shrink-0 place-items-center text-sm font-bold ${i === 0 ? 'bg-amaxi-400 text-ink-950' : 'border border-ink-800 text-ink-400'}`}>{i + 1}</span>
                   <span><b className="block font-semibold">{t}</b><span className="text-sm text-ink-400">{s}</span></span>
                 </li>
               ))}
@@ -150,17 +153,17 @@ export function Footer() {
           <nav aria-label="Разделы" className="text-sm">
             <b className="mb-3 block font-semibold text-white">Разделы</b>
             <ul className="space-y-2">
-              {NAV.map((n) => <li key={n.href}><Link href={n.href} className="transition-colors hover:text-amaxi-400">{n.label}</Link></li>)}
-              <li><Link href="/account" className="transition-colors hover:text-amaxi-400">Мои заявки</Link></li>
+              {NAV.map((n) => <li key={n.href}><Link href={n.href} className="transition-colors duration-150 hover:text-amaxi-400">{n.label}</Link></li>)}
+              <li><Link href="/account" className="transition-colors duration-150 hover:text-amaxi-400">Мои заявки</Link></li>
             </ul>
           </nav>
           <div className="text-sm">
             <b className="mb-3 block font-semibold text-white">Связь</b>
             <ul className="space-y-2">
-              <li><a href={CONTACTS.phoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a> <span className="text-ink-400">— магазин</span></li>
-              <li><a href={CONTACTS.servicePhoneHref} className="num transition-colors hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a> <span className="text-ink-400">— автосервис</span></li>
-              <li><a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-amaxi-400">WhatsApp</a></li>
-              <li><a href={CONTACTS.site} target="_blank" rel="noreferrer noopener" className="transition-colors hover:text-amaxi-400">{CONTACTS.siteLabel}</a></li>
+              <li>Магазин: <a href={CONTACTS.phoneHref} className="num whitespace-nowrap text-white transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.phoneDisplay}</a></li>
+              <li>Автосервис: <a href={CONTACTS.servicePhoneHref} className="num whitespace-nowrap text-white transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.servicePhoneDisplay}</a></li>
+              <li><a href={CONTACTS.whatsappHref} target="_blank" rel="noreferrer noopener" className="transition-colors duration-150 hover:text-amaxi-400">WhatsApp</a></li>
+              <li><a href={CONTACTS.site} target="_blank" rel="noreferrer noopener" className="transition-colors duration-150 hover:text-amaxi-400">{CONTACTS.siteLabel}</a></li>
             </ul>
           </div>
         </div>
@@ -168,14 +171,18 @@ export function Footer() {
           <span>© AMAXI, Крымск</span>
           <span>Демонстрационная версия сайта: цены, наличие и заявки не настоящие.</span>
         </div>
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+          <Link href="/privacy" className="transition-colors duration-150 hover:text-amaxi-400">Политика конфиденциальности</Link>
+          <Link href="/consent" className="transition-colors duration-150 hover:text-amaxi-400">Согласие на обработку данных</Link>
+        </div>
         {/* атрибуция по лицензии CC BY 4.0 для 3D-модели автомобиля (видео на главной, 3D на «Автосервисе») */}
         <details className="mt-3 text-xs" data-testid="credits">
-          <summary className="cursor-pointer text-ink-400 hover:text-white">Источники материалов</summary>
+          <summary className="cursor-pointer text-ink-400 transition-colors duration-150 hover:text-white">Источники материалов</summary>
           <p className="mt-2 max-w-3xl leading-relaxed text-ink-400">
-            3D-модель автомобиля — «Car Concept», © 2024 Darmstadt Graphics Group GmbH, модель и текстуры — Eric Chadwick,{' '}
+            3D-модель автомобиля: «Car Concept», © 2024 Darmstadt Graphics Group GmbH, модель и текстуры: Eric Chadwick,{' '}
             <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noreferrer noopener" className="underline hover:text-white">источник</a>,{' '}
             лицензия <a href="https://creativecommons.org/licenses/by/4.0/deed.ru" target="_blank" rel="noreferrer noopener" className="underline hover:text-white">CC BY 4.0</a>.
-            Изменено: удалены логотипы и номерной знак, графитовая окраска, сжатие для сайта; анимация и рендер — AMAXI.
+            Изменено: удалены логотипы и номерной знак, графитовая окраска, сжатие для сайта. Анимация и рендер: AMAXI.
           </p>
         </details>
       </div>

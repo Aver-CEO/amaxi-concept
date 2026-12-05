@@ -3,7 +3,7 @@ import { buildMeta, isPrivatePath, makeConfig, normalizeSiteUrl, robotsTxt, site
 
 const contacts: Contacts = {
   phoneDisplay: '+7 (988) 155-55-52', phoneHref: 'tel:+79881555552', servicePhoneHref: 'tel:+79284399255',
-  address: 'г. Крымск, ул. Луначарского, 255', hours: 'Ежедневно, 09:00–19:00', site: 'https://amaxi.ru',
+  address: 'г. Крымск, ул. Луначарского, 255', hours: 'Ежедневно, 09:00-19:00', site: 'https://amaxi.ru',
 }
 const demo = makeConfig({}) // как сейчас: домен не задан
 const prod = makeConfig({ siteUrl: 'https://example.ru/', allowIndexing: 'true', contactsConfirmed: 'true' })
@@ -55,13 +55,13 @@ describe('метаданные', () => {
     expect(buildMeta({ kind: 'catalog', hasOtherFilters: false }, '/catalog', prod).robots).toBe('noindex, nofollow')
     expect(buildMeta({ kind: 'product', name: 'a', brand: 'b', article: 'c' }, '/product/x', prod).robots).toBe('noindex, nofollow')
   })
-  it('настоящий каталог: категория индексируется, фильтры и поиск — нет; canonical без лишних параметров', () => {
+  it('настоящий каталог: категория индексируется, фильтры и поиск - нет; canonical без лишних параметров', () => {
     const cat = buildMeta({ kind: 'catalog', title: 'Фильтры', cat: 'filters', sub: 'oil-filter', hasOtherFilters: false }, '/catalog', prodRealCatalog)
     expect(cat.robots).toBe('index, follow')
     expect(cat.canonical).toBe('https://example.ru/catalog?cat=filters&sub=oil-filter')
     expect(buildMeta({ kind: 'catalog', cat: 'filters', hasOtherFilters: true }, '/catalog', prodRealCatalog).robots).toBe('noindex, nofollow')
   })
-  it('служебные и 404 — noindex всегда', () => {
+  it('служебные и 404 - noindex всегда', () => {
     expect(buildMeta({ kind: 'private', title: 'Корзина' }, '/cart', prod).robots).toBe('noindex, nofollow')
     expect(buildMeta({ kind: 'notFound' }, '/x', prod).robots).toBe('noindex, nofollow')
   })
@@ -97,7 +97,7 @@ describe('robots.txt и sitemap', () => {
     expect(r).toContain('Sitemap: https://example.ru/sitemap.xml')
     expect(sitemapPaths(prod)).toEqual(['/', '/service'])
   })
-  it('sitemap — корректный XML с абсолютными адресами', () => {
+  it('sitemap - корректный XML с абсолютными адресами', () => {
     const x = sitemapXml(prodRealCatalog, sitemapPaths(prodRealCatalog, ['/catalog?cat=filters&sub=oil']))
     expect(x).toContain('<loc>https://example.ru/catalog?cat=filters&amp;sub=oil</loc>')
     expect(x.startsWith('<?xml')).toBe(true)

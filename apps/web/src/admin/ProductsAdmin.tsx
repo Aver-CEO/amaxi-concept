@@ -1,5 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { Search } from 'lucide-react'
+import { IconSearch } from '../components/icons'
 import { CATALOG_CATEGORIES, type Product } from '../data/products'
 import { Link } from '../lib/route'
 import { fmtPrice, getCategory, getSub, matchesQuery } from '../lib/catalog'
@@ -40,7 +40,7 @@ function ProductModal({ id, onClose }: { id: string; onClose: () => void }) {
       <div className="flex items-center gap-3">
         <Thumb p={p} size="size-16" />
         <div className="min-w-0">
-          <p className="font-mono text-xs text-ink-600">{p.article} · OEM {p.oem.join(', ')}</p>
+          <p className="text-xs text-ink-600"><span className="font-mono">{p.article}</span> · OEM <span className="font-mono">{p.oem.join(', ')}</span></p>
           <p className="text-sm text-ink-600">{cat?.title} › {sub?.title}</p>
           <div className="mt-1 flex flex-wrap gap-1.5"><LocalBadge />{edited && <LocalBadge>Изменено локально</LocalBadge>}</div>
         </div>
@@ -109,7 +109,7 @@ export default function ProductsAdmin() {
     <>
       <PageHead title="Товары" sub="Откройте строку, чтобы увидеть подробности и изменить данные (только локально)." />
       <div className={`${panel} mb-4 grid gap-2 p-3 sm:grid-cols-2 lg:grid-cols-[1fr_180px_160px_190px]`}>
-        <div className="relative"><Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск товаров" placeholder="Артикул, OEM или название" className={`${field} pl-9`} /></div>
+        <div className="relative"><IconSearch size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" /><input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Поиск товаров" placeholder="Артикул, OEM или название" className={`${field} pl-9`} /></div>
         <select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Категория" className={field}><option value="">Все категории</option>{CATALOG_CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.title}</option>)}</select>
         <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Статус остатка" className={field}><option value="">Любой остаток</option><option value="ok">В наличии</option><option value="low">Низкий</option><option value="out">Нет</option></select>
         <select value={sort} onChange={(e) => setSort(e.target.value as Sort)} aria-label="Сортировка" className={field}>
@@ -124,7 +124,7 @@ export default function ProductsAdmin() {
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.p.id} onClick={() => setOpen(r.p.id)} className="cursor-pointer border-b border-paper-200 transition last:border-0 hover:bg-amaxi-400/10">
+              <tr key={r.p.id} onClick={() => setOpen(r.p.id)} className="cursor-pointer border-b border-paper-200 transition-colors duration-150 last:border-0 hover:bg-amaxi-400/10">
                 <td className="px-3 py-2"><Thumb p={r.p} /></td>
                 <td className="px-2 py-2"><button onClick={(e) => { e.stopPropagation(); setOpen(r.p.id) }} className="text-left font-semibold hover:underline">{r.p.name}</button>{inv.productEdits[r.p.id] && <span className="ml-2 align-middle"><LocalBadge>изменено</LocalBadge></span>}</td>
                 <td className="px-2 py-2 text-ink-600">{r.p.brand}</td>
@@ -140,7 +140,7 @@ export default function ProductsAdmin() {
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-xs text-ink-600">Показано: {rows.length}. «Магазин» и «Склад» — доступное количество (физический остаток минус резерв).</p>
+      <p className="mt-2 text-xs text-ink-600">Показано: {rows.length}. «Магазин» и «Склад»: доступное количество (физический остаток минус резерв).</p>
 
       <Modal open={!!open} onClose={() => setOpen(null)} title={open ? getProducts().find((p) => p.id === open)?.name ?? '' : ''} wide>
         {open && <ProductModal key={open} id={open} onClose={() => setOpen(null)} />}

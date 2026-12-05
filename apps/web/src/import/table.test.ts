@@ -80,11 +80,11 @@ describe('XLSX', () => {
     expect(t.rows[2].cells[0]).toEqual({ text: 'AB', formula: true })
     expect(t.rows[2].cells[2]).toEqual({ text: '2', formula: true })
   })
-  it('повреждённый архив — понятная ошибка', async () => {
+  it('повреждённый архив - понятная ошибка', async () => {
     const bad = (await zip(BOOK)).slice(0, 200)
     await expect(readTable('x.xlsx', bad)).rejects.toThrow(/повреждён|не \.xlsx/)
   })
-  it('без книги — ошибка', async () => {
+  it('без книги - ошибка', async () => {
     await expect(readTable('x.xlsx', await zip({ 'a.txt': 'x' }))).rejects.toThrow(/нет книги/)
   })
   it('вспомогательные функции', () => {

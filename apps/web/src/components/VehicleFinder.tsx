@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from 'react'
 import { motion } from 'motion/react'
-import { Car, Search, Info } from 'lucide-react'
 
 const BRANDS = ['Audi', 'BMW', 'Chevrolet', 'Citroën', 'Ford', 'Honda', 'Hyundai', 'Kia', 'Lada (ВАЗ)', 'Mazda', 'Mercedes-Benz', 'Mitsubishi', 'Nissan', 'Opel', 'Peugeot', 'Renault', 'Skoda', 'Subaru', 'Suzuki', 'Toyota', 'Volkswagen', 'Volvo']
 const YEARS = Array.from({ length: 2026 - 1989 }, (_, i) => 2026 - i)
@@ -22,13 +21,10 @@ export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) =
   return (
     <section id="vehicle" className="relative z-10 -mt-16 pb-6">
       <div className="container-x">
-        <div className="rounded-panel border border-paper-200 bg-paper-0 p-5 shadow-[0_24px_48px_-32px_rgba(27,30,35,0.45)] sm:p-7">
-          <div className="flex items-start gap-3.5">
-            <span className="grid size-11 shrink-0 place-items-center rounded-field bg-amaxi-400 text-ink-950"><Car size={22} /></span>
-            <div>
-              <h2 className="text-xl font-bold sm:text-[22px]">Подбор по автомобилю</h2>
-              <p className="mt-1 text-sm text-ink-600">Укажите марку, модель и год — передадим данные специалисту для подбора.</p>
-            </div>
+        <div className="rounded-panel border border-paper-200 bg-paper-0 p-5 sm:p-7">
+          <div>
+            <h2 className="text-xl font-bold sm:text-[22px]">Подбор по автомобилю</h2>
+            <p className="mt-1 text-sm text-ink-600">Укажите марку, модель и год, и мы передадим данные специалисту для подбора.</p>
           </div>
           <form onSubmit={submit} noValidate className="mt-6 grid gap-3 md:grid-cols-[1fr_1fr_0.7fr_auto]">
             <div>
@@ -50,15 +46,14 @@ export default function VehicleFinder({ onLead }: { onLead: (prefill?: string) =
               </select>
             </div>
             <button type="submit" className="btn btn-dark self-end px-6">
-              <Search size={18} /> Найти запчасти
+              Найти запчасти
             </button>
           </form>
           {err && <p role="alert" className="mt-3 text-sm font-semibold text-red-600">{err}</p>}
           {done && (
             <motion.div role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-5 flex flex-col gap-3 rounded-field bg-paper-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex gap-3 text-sm text-ink-600">
-                <Info size={18} className="mt-0.5 shrink-0 text-ink-950" />
-                <span>Автомобиль: <b className="text-ink-950">{done}</b>. Детали под конкретный автомобиль подбирает специалист — передайте ему данные, он проверит совместимость.</span>
+              <p className="text-sm text-ink-600">
+                Автомобиль: <b className="text-ink-950">{done}</b>. Детали под конкретный автомобиль подбирает специалист: передайте ему данные, он проверит совместимость.
               </p>
               <button onClick={() => onLead(done)} type="button" className="btn btn-primary shrink-0 text-sm">Передать специалисту</button>
             </motion.div>

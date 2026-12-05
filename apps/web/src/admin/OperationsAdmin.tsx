@@ -1,9 +1,8 @@
 import { useMemo, useState, type FormEvent } from 'react'
-import { CheckCircle2 } from 'lucide-react'
 import { availableOf, LOCATIONS, type LocationId } from '@amaxi/domain'
 import { applyOperation, levelOf, parseQuantity, type Operation, type OperationType } from '@amaxi/domain'
 
-/** Операции этой формы — с количеством (корректировка остатка выполняется импортом). */
+/** Операции этой формы - с количеством (корректировка остатка выполняется импортом). */
 type QuantityOperation = Exclude<Operation, { type: 'adjustment' }>
 import { getProducts, inventoryStore, useInventory } from '../lib/store'
 import { matchesQuery } from '../lib/catalog'
@@ -86,7 +85,7 @@ export default function OperationsAdmin() {
           <div role="group" aria-label="Тип операции" className="flex flex-wrap gap-1.5">
             {TABS.map((t) => (
               <button key={t.id} type="button" aria-pressed={type === t.id} onClick={() => { setType(t.id); setError(''); setDone(null) }}
-                className={`h-9 rounded-lg px-3 text-sm font-bold transition ${type === t.id ? 'bg-ink-950 text-white' : 'border border-paper-200 hover:border-ink-950'}`}>{t.label}</button>
+                className={`h-9 rounded-lg px-3 text-sm font-bold transition-colors duration-150 ${type === t.id ? 'bg-ink-950 text-white' : 'border border-paper-200 hover:border-ink-950'}`}>{t.label}</button>
             ))}
           </div>
 
@@ -95,7 +94,7 @@ export default function OperationsAdmin() {
               <label htmlFor="op-filter" className="mb-1 block text-xs font-bold">Товар</label>
               <input id="op-filter" value={filter} onChange={(e) => onFilter(e.target.value)} placeholder="Найти по артикулу или названию" className={`${field} mb-2`} />
               <select id="op-product" aria-label="Выбор товара" value={productId} onChange={(e) => { setProductId(e.target.value); setError(''); setDone(null) }} className={field}>
-                {options.map((p) => <option key={p.id} value={p.id}>{p.article} — {p.name}</option>)}
+                {options.map((p) => <option key={p.id} value={p.id}>{p.article}, {p.name}</option>)}
               </select>
             </div>
 
@@ -128,7 +127,7 @@ export default function OperationsAdmin() {
 
           <div className="mt-4 min-h-6" aria-live="polite">
             {(error || (preview && 'error' in preview && preview.error)) && <p role="alert" data-testid="op-error" className="text-sm font-semibold text-red-600">{error || (preview && 'error' in preview ? preview.error : '')}</p>}
-            {done && <p role="status" data-testid="op-done" className="flex items-center gap-2 text-sm font-semibold text-emerald-700"><CheckCircle2 size={16} /> {done}</p>}
+            {done && <p role="status" data-testid="op-done" className="flex items-center gap-2 text-sm font-semibold text-emerald-700">{done}</p>}
           </div>
           <button type="submit" className={`${btnPrimary} mt-2 w-full sm:w-auto`}>Выполнить операцию</button>
         </form>

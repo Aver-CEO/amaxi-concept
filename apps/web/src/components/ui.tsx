@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { X } from 'lucide-react'
+import { IconClose } from './icons'
 
 export function DemoBadge({ children = 'Демо', dark = false }: { children?: ReactNode; dark?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+      className={`inline-flex items-center rounded-[4px] px-2 py-0.5 text-[11px] font-semibold ${
         dark ? 'bg-amaxi-400/15 text-amaxi-400' : 'bg-amaxi-50 text-ink-950 ring-1 ring-amaxi-400/60'
       }`}
     >
@@ -50,7 +50,7 @@ export function Modal({
     <AnimatePresence>
       {open && (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center bg-ink-950/70 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+          className="fixed inset-0 z-[60] flex items-end justify-center bg-ink-950/80 p-0 sm:items-center sm:p-4"
           initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
           onMouseDown={(e) => e.target === e.currentTarget && onClose()}
         >
@@ -64,8 +64,8 @@ export function Modal({
             <div className="mb-5 flex items-start justify-between gap-4">
               <h2 className="text-xl font-bold tracking-tight">{title}</h2>
               <button onClick={onClose} aria-label="Закрыть"
-                className="grid size-9 shrink-0 place-items-center rounded-full bg-paper-50 transition hover:bg-paper-200">
-                <X size={18} />
+                className="grid size-9 shrink-0 place-items-center rounded-field bg-paper-50 transition-colors duration-150 hover:bg-paper-200">
+                <IconClose size={18} />
               </button>
             </div>
             {children}

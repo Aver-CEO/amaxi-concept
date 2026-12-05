@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { cartReducer, sanitizeCart } from './cart'
 import { availableQty } from './catalog'
 
-// t1005 — тестовый антифриз: 5 шт. в магазине, 0 на складе
+// t1005 - тестовый антифриз: 5 шт. в магазине, 0 на складе
 const ID = 't1005'
 const empty = { lines: [], notice: null }
 

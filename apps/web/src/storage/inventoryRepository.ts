@@ -1,9 +1,9 @@
 /**
  * Слой хранения. Интерфейс InventoryRepository рассчитан на замену localStorage
  * серверным API: достаточно написать другую реализацию (например, HttpInventoryRepository).
- * localStorage здесь — ТОЛЬКО демонстрационный механизм, не многопользовательская база.
+ * localStorage здесь - ТОЛЬКО демонстрационный механизм, не многопользовательская база.
  *
- * Версии схемы: 1 — остатки, история, правки товаров; 2 — плюс товары, добавленные импортом.
+ * Версии схемы: 1 - остатки, история, правки товаров; 2 - плюс товары, добавленные импортом.
  * Данные версии 1 переносятся в версию 2 без потерь.
  */
 import { MAX_HISTORY, isValidLevel, type AddedProduct, type InventoryState, type ProductEdit } from '@amaxi/domain'
@@ -17,9 +17,9 @@ export const STORAGE_KEY = 'amaxi-demo-inventory'
 export const MAX_ADDED_PRODUCTS = 5000
 
 export interface InventoryRepository {
-  /** persist=false — только прочитать (например, по событию из другой вкладки), не перезаписывая хранилище. */
+  /** persist=false - только прочитать (например, по событию из другой вкладки), не перезаписывая хранилище. */
   load(persist?: boolean): InventoryState
-  /** false — браузер не дал сохранить (переполнение, приватный режим). */
+  /** false - браузер не дал сохранить (переполнение, приватный режим). */
   save(state: InventoryState): boolean
   reset(): InventoryState
 }
@@ -56,7 +56,7 @@ export function sanitizeState(raw: unknown): InventoryState {
   const addedProducts = raw.schemaVersion === 1 ? [] : sanitizeAdded(raw.addedProducts, baseIds) // миграция 1 → 2
   const ids = new Set([...baseIds, ...addedProducts.map((p) => p.id)])
 
-  // у каждого товара — строки остатков в обоих местах хранения
+  // у каждого товара - строки остатков в обоих местах хранения
   const template: StockLevel[] = [
     ...seed.stock,
     ...addedProducts.flatMap((p) => (['store', 'warehouse'] as const).map((locationId) => ({ productId: p.id, locationId, onHand: 0, reserved: 0 }))),

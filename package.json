@@ -12,6 +12,9 @@
   "scripts": {
     "dev": "npm run dev -w @amaxi/web --",
     "dev:api": "npm run dev -w @amaxi/api",
+    "dev:api:local": "npm run dev:local -w @amaxi/api",
+    "dev:catalog-api": "npm run dev:catalog-api -w @amaxi/web --",
+    "db:setup:local": "npm run db:migrate:local -w @amaxi/api && npm run db:seed:local -w @amaxi/api",
     "build": "npm run build -w @amaxi/web && npm run build -w @amaxi/api",
     "preview": "npm run preview -w @amaxi/web --",
     "typecheck": "npm run typecheck --workspaces --if-present",
