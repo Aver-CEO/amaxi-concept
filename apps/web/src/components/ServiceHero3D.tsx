@@ -57,6 +57,9 @@ export default function ServiceHero3D({ selected, onSelect, externalZone, onBook
   const show3d = can3d && !failed && near
   const onReady = useCallback(() => setReady(true), [])
   const onError = useCallback(() => setFailed(true), [])
+  // после восстановления WebGL-контекста холст создаётся заново: модель уже в кэше браузера
+  const [canvasKey, setCanvasKey] = useState(0)
+  const onRestore = useCallback(() => { setReady(false); setCanvasKey(k => k + 1) }, [])
 
   useEffect(() => {
     if (!candidate) { suppress.current = null; return }
@@ -90,7 +93,7 @@ export default function ServiceHero3D({ selected, onSelect, externalZone, onBook
             const point = hoverAnchor.current
             if (point && Math.hypot(event.clientX - point.x, event.clientY - point.y) > 70) clearCarHover()
           }}>
-          <ServiceCanvasBoundary onError={onError}>
+          <ServiceCanvasBoundary key={canvasKey} onError={onError}>
           <Suspense fallback={null}>
             <ServiceCar3D active={active} hover={hover3d ?? externalZone} quality={quality} reducedMotion={reduced} stageRef={stageRef}
               onPick={(id) => selected === id ? reset() : onSelect(id)} onHover={(id, point) => {
@@ -98,7 +101,7 @@ export default function ServiceHero3D({ selected, onSelect, externalZone, onBook
                 hoverAnchor.current = point
                 setHover3d(id)
               }}
-              onReady={onReady} onShade={onShade} onError={onError}
+              onReady={onReady} onShade={onShade} onError={onError} onRestore={onRestore}
               onState={(s, phase) => { if (rootRef.current) { rootRef.current.dataset.scene = s; rootRef.current.dataset.phase = phase } setSettledZone(s.endsWith('|done') ? s.split('|')[0] : null) }} />
           </Suspense>
           </ServiceCanvasBoundary>

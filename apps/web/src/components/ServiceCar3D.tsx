@@ -28,25 +28,33 @@ type Props = {
   onReady: () => void
   onShade: (opacity: number) => void
   onError: () => void
+  /** WebGL-контекст вернулся после потери: сцену нужно создать заново. */
+  onRestore: () => void
   /** Состояние сцены для тестов и подписи: «узел|run» или «узел|done». */
   onState?: (state: string, phase: string) => void
 }
 
-function disposeRig(root: THREE.Object3D) {
-  const geometries = new Set<THREE.BufferGeometry>()
-  const materials = new Set<THREE.Material>()
-  const textures = new Set<THREE.Texture>()
-  root.traverse(node => {
+type Resources = { geometries: Set<THREE.BufferGeometry>; materials: Set<THREE.Material>; textures: Set<THREE.Texture> }
+
+function collect(roots: (THREE.Object3D | undefined)[]): Resources {
+  const out: Resources = { geometries: new Set(), materials: new Set(), textures: new Set() }
+  for (const root of roots) root?.traverse(node => {
     if (!(node instanceof THREE.Mesh)) return
-    geometries.add(node.geometry)
+    out.geometries.add(node.geometry)
     for (const material of (Array.isArray(node.material) ? node.material : [node.material])) {
-      materials.add(material)
-      for (const val of Object.values(material)) if (val instanceof THREE.Texture) textures.add(val)
+      out.materials.add(material)
+      for (const val of Object.values(material)) if (val instanceof THREE.Texture) out.textures.add(val)
     }
   })
-  geometries.forEach(geometry => geometry.dispose())
-  materials.forEach(material => material.dispose())
-  textures.forEach(texture => texture.dispose())
+  return out
+}
+
+/** Освобождает ресурсы root; keep — то, что ещё нужно машине (клон материала делит с ней текстуры). */
+function disposeRig(root: THREE.Object3D, keep?: Resources) {
+  const own = collect([root])
+  own.geometries.forEach(geometry => { if (!keep?.geometries.has(geometry)) geometry.dispose() })
+  own.materials.forEach(material => { if (!keep?.materials.has(material)) material.dispose() })
+  own.textures.forEach(texture => { if (!keep?.textures.has(texture)) texture.dispose() })
 }
 
 function useCarModel(onError: () => void) {
@@ -86,7 +94,8 @@ function useOperations(rig: MercedesRig, selected: ZoneId | null) {
     const discard = () => {
       if (!pending) return
       pending.removeFromParent()
-      disposeRig(pending)
+      // операция клонирует материалы кузова и стёкол: общие текстуры машины не трогаем
+      disposeRig(pending, collect([rig.scene, rig.source, rig.vehicle]))
       pending = undefined
     }
     void loadOperation(selected).then(async ({ default: create }) => {
@@ -191,7 +200,7 @@ function Car({ rig, onPick, onHover }: { rig: MercedesRig } & Pick<Props, 'onPic
   </>
 }
 
-function CanvasReady({ onReady, onError }: Pick<Props, 'onReady' | 'onError'>) {
+function CanvasReady({ onReady, onError, onRestore }: Pick<Props, 'onReady' | 'onError' | 'onRestore'>) {
   const { gl, invalidate } = useThree()
   const first = useRef(true)
   const request = useRef(0)
@@ -203,12 +212,21 @@ function CanvasReady({ onReady, onError }: Pick<Props, 'onReady' | 'onError'>) {
   useEffect(() => {
     const canvas = gl.domElement
     invalidate()
-    canvas.addEventListener('webglcontextlost', onError)
+    // Браузер может ненадолго отобрать WebGL-контекст (нагрузка на GPU при компиляции шейдеров).
+    // three.js не даёт контексту пропасть насовсем: ждём восстановления и пересоздаём сцену;
+    // статичная картинка - только если контекст не вернулся.
+    let timer = 0
+    const lost = () => { window.clearTimeout(timer); timer = window.setTimeout(onError, 4000) }
+    const restored = () => { window.clearTimeout(timer); onRestore() }
+    canvas.addEventListener('webglcontextlost', lost)
+    canvas.addEventListener('webglcontextrestored', restored)
     return () => {
       cancelAnimationFrame(request.current)
-      canvas.removeEventListener('webglcontextlost', onError)
+      window.clearTimeout(timer)
+      canvas.removeEventListener('webglcontextlost', lost)
+      canvas.removeEventListener('webglcontextrestored', restored)
     }
-  }, [gl, invalidate, onError])
+  }, [gl, invalidate, onError, onRestore])
   return null
 }
 
@@ -395,7 +413,7 @@ export default function ServiceCar3D(props: Props) {
       <Framing stageRef={props.stageRef} frame={frame} />
       <Studio quality={quality} />
       {rig && <Car rig={rig} onPick={props.onPick} onHover={props.onHover} />}
-      {rig && <CanvasReady onReady={props.onReady} onError={props.onError} />}
+      {rig && <CanvasReady onReady={props.onReady} onError={props.onError} onRestore={props.onRestore} />}
       {rig && <Director key={rig.scene.uuid} rig={rig} active={props.active} hover={props.hover} reducedMotion={props.reducedMotion} frame={frame} onState={props.onState} onShade={props.onShade} />}
     </Canvas>
   )
