@@ -1,81 +1,56 @@
-import { Component, lazy, memo, Suspense, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
-import { useNearScreen } from '../lib/useNearScreen'
-
+import { useSyncExternalStore } from 'react'
 import { asset } from '../lib/route'
 
-const BMWScene = lazy(() => import('../bmw-preview/BMWScene'))
-const stacked = window.matchMedia('(width < 1024px)')
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-const narrow = window.matchMedia('(width < 768px)')
+/**
+ * Фон первого экрана главной: кадр, отрендеренный в Blender (tools/blender/render_hero.py):
+ * автомобиль стоит справа в тёмной студии в ракурсе 3/4. Без видео и 3D, только фото.
+ *
+ *  - десктоп (от 1200 px): фото на весь первый экран, слева кадр уходит в графит под текст и поиск;
+ *  - телефоны и планшеты: отдельная композиция под поиском (HeroCarMobile).
+ * Модель «Car Concept» (CC BY 4.0), см. подвал сайта.
+ */
+const DESKTOP = '(min-width: 1200px)'
 
-function useMedia(query: MediaQueryList) {
+function useMedia(query: string): boolean {
   return useSyncExternalStore(
-    (notify) => {
-      query.addEventListener('change', notify)
-      return () => query.removeEventListener('change', notify)
-    },
-    () => query.matches,
+    (cb) => { const m = window.matchMedia(query); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) },
+    () => window.matchMedia(query).matches,
+    () => false,
   )
 }
 
-function StudioPoster({ mobile, final }: { mobile: boolean; final: boolean }) {
-  const shot = final ? 'end' : 'start'
-  const framing = mobile ? 'compact' : 'wide'
+const srcSet = (name: string, widths: number[], ext: 'avif' | 'webp') =>
+  widths.map((w) => `${asset(`hero/${name}-${w}.${ext}`)} ${w}w`).join(', ')
+
+export function HeroVisual() {
+  const desktop = useMedia(DESKTOP)
   return (
-    <div className="hero-bmw-poster absolute inset-0 overflow-hidden">
-      <img src={asset(`hero/bmw-studio-${shot}-${framing}.webp`)} alt="" fetchPriority="high"
-        width={mobile ? 1050 : 2340} height={mobile ? 420 : 900} />
+    <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden bg-[#08090b]" aria-hidden data-testid="hero-visual">
+      {desktop && (
+        <picture>
+          <source type="image/avif" srcSet={srcSet('hero-end', [1280, 1920], 'avif')} sizes="100vw" />
+          <source type="image/webp" srcSet={srcSet('hero-end', [1280, 1920], 'webp')} sizes="100vw" />
+          <img src={asset('hero/hero-end-1920.jpg')} alt="" width={1920} height={1080} decoding="async" fetchPriority="high"
+            className="hero-photo absolute inset-0 h-full w-full" />
+        </picture>
+      )}
+      <div className="hero-photo-shade absolute inset-0" />
     </div>
   )
 }
 
-class SceneBoundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() { return { failed: true } }
-  render() { return this.state.failed ? this.props.fallback : this.props.children }
-}
-
-function ScenePresentation({ mobile, reduced }: { mobile: boolean; reduced: boolean }) {
-  const [ready, setReady] = useState(false)
-  const [failed, setFailed] = useState(false)
-  const startAfterCommit = useRef<(() => void) | null>(null)
-  const onError = useCallback(() => setFailed(true), [])
-  const onReady = useCallback((start: () => void) => {
-    startAfterCommit.current = start
-    setReady(true)
-  }, [])
-  useLayoutEffect(() => {
-    if (!ready || failed) return
-    const start = startAfterCommit.current
-    startAfterCommit.current = null
-    start?.()
-  }, [ready, failed])
-
-  const fallback = <StudioPoster mobile={mobile} final />
+/** Телефоны и планшеты: статичная композиция (машина по центру) под поиском. */
+export function HeroCarMobile() {
+  const desktop = useMedia(DESKTOP)
+  if (desktop) return null
   return (
-    <SceneBoundary fallback={fallback}>
-      {!failed && <Suspense fallback={null}>
-        <BMWScene mobile={mobile} context reduced={reduced} onReady={onReady} onError={onError} />
-      </Suspense>}
-      {failed ? fallback : !ready && <StudioPoster mobile={mobile} final={reduced} />}
-    </SceneBoundary>
-  )
-}
-
-export default memo(function HeroVisual() {
-  const mobile = useMedia(stacked)
-  const reduced = useMedia(reducedMotion)
-  const small = useMedia(narrow)
-  const ref = useRef<HTMLDivElement>(null)
-  // 3D (three.js и модель) грузится, только когда блок подходит к экрану; на узких экранах и при
-  // уменьшенном движении вместо сцены статичный кадр припаркованной машины.
-  const near = useNearScreen(ref)
-  const static3d = small || reduced
-  return (
-    <div ref={ref} className="hero-bmw-visual pointer-events-none overflow-hidden" aria-hidden="true">
-      {static3d ? <StudioPoster mobile={mobile} final />
-        : near ? <ScenePresentation key={`${mobile}:${reduced}`} mobile={mobile} reduced={reduced} />
-        : <StudioPoster mobile={mobile} final={false} />}
+    <div className="relative -mx-4 mt-6 overflow-hidden sm:mx-0 sm:rounded-panel" aria-hidden data-testid="hero-car-mobile">
+      <picture>
+        <source type="image/avif" srcSet={srcSet('hero-mobile', [960, 1280], 'avif')} sizes="100vw" />
+        <source type="image/webp" srcSet={srcSet('hero-mobile', [960, 1280], 'webp')} sizes="100vw" />
+        <img src={asset('hero/hero-mobile-1280.webp')} alt="" width={1280} height={800} decoding="async" loading="lazy"
+          className="block aspect-[2/1] h-auto w-full object-cover object-[50%_78%]" />
+      </picture>
     </div>
   )
-})
+}

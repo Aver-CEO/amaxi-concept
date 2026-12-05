@@ -72,7 +72,7 @@ export default function Header({ onLead }: { onLead: () => void }) {
   return (
     <header className={`sticky top-0 z-50 border-b bg-ink-950 transition-colors duration-150 ${scrolled ? 'border-ink-800' : 'border-transparent'}`}>
       <div className="container-x flex h-16 items-center justify-between gap-4">
-        <div className="flex items-center gap-3"><Logo /><span className="rounded-[4px] border border-white/15 px-2 py-0.5 whitespace-nowrap text-[11px] font-semibold text-ink-400"><span className="xl:hidden">Демо-проект</span><span className="hidden xl:inline">Демонстрационный проект</span></span></div>
+        <div className="flex items-center gap-3"><Logo /></div>
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Основная навигация">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path === n.href ? 'page' : undefined} className={`whitespace-nowrap rounded-field px-3 py-2 text-sm font-semibold transition-colors duration-150 hover:bg-ink-800 hover:text-white ${path === n.href ? 'text-amaxi-400' : 'text-ink-400'}`}>{n.label}</Link>

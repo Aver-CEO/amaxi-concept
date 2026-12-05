@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import HeroVisual from './HeroScene'
+import { HeroCarMobile, HeroVisual } from './HeroScene'
 import { IconAlert, IconClock, IconPhone, IconPin, IconSearch, IconSpinner } from './icons'
 import { runSearch, type SearchMode, type SearchOutcome } from '../lib/search'
 import { CONTACTS } from '../data/content'
@@ -211,9 +211,10 @@ function SearchPanel({ onLead }: Props) {
 
 export default function Hero({ onLead }: Props) {
   return (
-    <section id="top" className="hero-bmw relative isolate overflow-hidden bg-[#191b1d] text-white">
-      <div className="container-x relative z-10 pb-5 pt-12 sm:pt-16 lg:pb-24 lg:pt-20">
-        <div className="max-w-[880px] lg:max-w-[min(620px,46%)]">
+    <section id="top" className="hero-home relative isolate overflow-hidden text-white">
+      <HeroVisual />
+      <div className="container-x relative pb-24 pt-12 sm:pt-16 lg:pb-28 lg:pt-20">
+        <div className="max-w-[880px] lg:max-w-[620px]">
           <h1 className="max-w-[16em] text-display font-bold">Подберём запчасти для вашего автомобиля</h1>
           <p className="mt-4 max-w-[36em] text-base leading-relaxed text-ink-400 sm:text-lg">
             Ищите по артикулу, марке автомобиля или VIN. Если сомневаетесь в подборе, его проверит специалист магазина.
@@ -225,12 +226,9 @@ export default function Hero({ onLead }: Props) {
             <li><a href={CONTACTS.phoneHref} className="inline-flex items-center gap-2 font-semibold text-white transition-colors duration-150 hover:text-amaxi-400"><IconPhone size={16} className="text-amaxi-400" /> <span className="num">{CONTACTS.phoneDisplay}</span></a></li>
             <li className="sm:ml-auto"><Link href="/catalog" className="font-semibold text-white underline underline-offset-4 transition-colors duration-150 hover:text-amaxi-400">Открыть каталог</Link></li>
           </ul>
+          <HeroCarMobile />
         </div>
       </div>
-      <HeroVisual />
-      <p className="container-x relative z-10 pb-3 text-[10px] text-white/45">
-        Автомобильная модель: <a className="underline underline-offset-2 hover:text-white/75" href="https://sketchfab.com/3d-models/5142078aebec406688e19401985050ec" target="_blank" rel="noreferrer">BMW X3 2020, tonielpro520</a> · <a className="underline underline-offset-2 hover:text-white/75" href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>
-      </p>
     </section>
   )
 }

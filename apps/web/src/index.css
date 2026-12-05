@@ -131,27 +131,14 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
 .art-dark { --art-fill: var(--color-ink-900); --art-bg: var(--color-ink-950); --art-accent: var(--color-amaxi-400); color: #c3c9d2; }
 .art .art-cl { opacity: 0.35; }
 
-/* BMW studio stays below the interactive content, including on narrow screens. */
-.hero-bmw-visual { position: relative; height: clamp(200px, 56vw, 420px); }
-.hero-bmw-visual, .hero-bmw-poster { background: #191b1d; }
-.hero-bmw-poster img {
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  width: auto;
-  height: 100%;
-  max-width: none;
+/* Фото первого экрана главной: машина справа, слева кадр уходит в графит под текст и поиск. */
+.hero-photo { object-fit: cover; object-position: 64% 52%; }
+.hero-photo-shade {
+  background:
+    linear-gradient(90deg, rgb(8 9 11 / .92) 0%, rgb(8 9 11 / .78) 30%, rgb(8 9 11 / .2) 52%, transparent 66%),
+    linear-gradient(0deg, rgb(8 9 11 / .7) 0%, transparent 22%);
 }
-@media (min-width: 1024px) {
-  .hero-bmw { min-height: max(650px, 48vw); }
-  .hero-bmw-visual { position: absolute; inset: 0; height: auto; }
-  .hero-bmw-visual::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, rgb(24 26 27 / .82), rgb(24 26 27 / .72) 30%, rgb(24 26 27 / .45) 48%, transparent 59%);
-  }
-}
+@media (max-width: 1199px) { .hero-photo-shade { background: none; } }
 /*
  * Уменьшенное движение: убираем перемещения, вращения и масштаб,
  * но оставляем короткие смены цвета и прозрачности: обратная связь на наведение остаётся.
@@ -199,6 +186,6 @@ h1, h2, h3 { letter-spacing: -0.02em; text-wrap: balance; }
   mask-image: radial-gradient(56% 58% at 50% 54%, #000 40%, transparent 100%);
 }
 @media (max-width: 359px) {
-  body:has(.hero-bmw) header > .container-x { padding-inline: 6px; gap: 4px; }
-  body:has(.hero-bmw) header > .container-x > :first-child { gap: 6px; }
+  body:has(.hero-home) header > .container-x { padding-inline: 6px; gap: 4px; }
+  body:has(.hero-home) header > .container-x > :first-child { gap: 6px; }
 }
